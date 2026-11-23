@@ -28,6 +28,7 @@
 
 - 倒裝看的是**句首第一個字**，不是句子中間有沒有否定詞。
   She hardly ever complains.（句首不是否定詞）→ 不倒裝。
+- **修法程序（11-23 確立）：先寫正常句，再把助動詞搬到主詞前。** 助動詞 = 正常句本來那個（have/did/does/had/were），不要直接從錨點表猜。
 - 助動詞帶時態：過去完成動作用 had，一般過去用 did，現在用 do/does/have。
 - 兩個過去動作時，hardly/no sooner 子句用 **had + p.p.**（先發生），when/than 子句用過去簡單式。細節見 [03-past-perfect.md](03-past-perfect.md)。
 

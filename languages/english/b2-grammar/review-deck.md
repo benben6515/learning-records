@@ -1,6 +1,6 @@
 # 錯題自測本（Review Deck）
 
-用法：遮住答案行 → 念出正確形式 → 對答案。全錯題來源：2026-10-27 ～ 11-11 練習紀錄。
+用法：遮住答案行 → 念出正確形式 → 對答案。全錯題來源：2026-10-27 ～ 11-23 練習紀錄。
 規則忘了 → [cheatsheet](cheatsheet.md)；要完整講解 → 各主題檔。
 
 ## 01 假設語氣與條件句
@@ -78,7 +78,7 @@
        → **had known**｜事已發生 → had + p.p.
     對照背：knew（現在）/ had known（過去）
 29. I wish my boss ___ (give) me clearer instructions.（11-18 二輪寫 would had given）
-    → **would give**｜路三 = wish + 人 + would + 原形，就這樣；**would 後面永遠只接原形**——would give ✓、would had ✗、would given ✗。would had 這個錯塊已三次現身（11-16 #27、11-18 #29 #30b）
+    → **would give**｜路三 = wish + 人 + would + 原形，就這樣；**would 後面永遠只接原形**——would give ✓、would had ✗、would given ✗。would 錯塊軌跡：11-16 #27 would had、11-18 #29 would had、#30b would be（滲進對過去）
 30. 同框對照（11-18 二輪：#a 對、#b 寫 would be）：
     a. I wish it ___ (be) Friday today.
        → **were**｜現在 → were 萬用
@@ -96,7 +96,6 @@
        → **would tell**｜路三三件套 wish + 人 + would + 原形：would 不能省（本次錯）也不能加東西（11-18 would had）
     b. I wish you ___ (tell) me sooner — the party was last Saturday.
        → **had told**｜路二；tell-told-**told**（had tell 三態回退，11-13 同款）
-
 ## 02 動名詞 vs 不定詞
 
 1. He denied ___ the money.（當時選 to steal）
@@ -139,6 +138,10 @@
 
 ## 04 倒裝
 
+倒裝新修法（11-23 確立）：**先寫正常句，再把助動詞搬到主詞前**——助動詞 = 正常句本來那個，不要直接猜錨點。
+例：I have never heard... → Never have I heard｜The tickets were expensive → Not only were the tickets expensive
+補課驗收（11-23）：錨點判斷 4/4 全對 ✓（轉換法當天生效）；形狀層仍崩（did + 原形、had + p.p.、be 不找 does）→ 殘留歸 §08 管
+
 1. Not only ___ the exam, but she also got the highest score.（當時選 she passed）
    → **did she pass**｜Not only 開頭必倒裝
 2. 改錯：Not only the food was cold, but the service was also slow.
@@ -174,6 +177,22 @@
        → **have I met**｜無錨 → have ✓；三態 meet-met-**met**（寫 ~~meeted~~，自創形）
 14. Seldom ___ (we / see) such talent in one so young.（11-16 複習寫 had we seen，錨點判斷回退）
     → **have we seen**｜無錨 → have + p.p.；三態 see-saw-seen（形狀對）。11-13 雙對後隔 3 天又回退 → 判斷層同樣要每日掃，不是只背形狀
+15. Never ___ (I / hear) such a loud snore.（11-23 寫 had I hear——wish 訓練副作用：had 黏著症）
+    → **have I heard**｜無錨至今經驗 → have + p.p.；三態 hear-heard-**heard**（過去式 = p.p. 同形）
+16. Not until the show ended ___ (we / leave) our seats.（11-23 寫 had we left）
+    → **did we leave**｜具體那次（結束才離開）→ did + 原形；had 是 No sooner/Hardly「先發生」的專利，Not until 不用
+17. Seldom ___ (I / witness) such generosity.（11-23 寫 had I witnessed）
+    → **have I witnessed**｜無錨 → have；witness 規則動詞
+18. Not only ___ the tickets expensive, but the seats were terrible too.（11-23 寫 had been）
+    → **were**｜真實過去事實（複數）→ were 直接提前；對照 #8（單數 was）。正常句 The tickets were expensive → 倒裝 Not only were...
+19. Seldom ___ (he / take) the last train home, so last night's taxi was unusual.（11-23 寫 did he take）
+    → **does he take**｜習慣（現在）→ does + 原形；last night 的計程車是常態的例外，習慣本身在現在
+20. Not until midnight ___ (the baby / fall) asleep.（11-23 補課寫 did the baby ~~fell~~）
+    → **did the baby fall**｜did 判斷 ✓；did + 原形（§08 鐵律）；fall-fell-**fallen**
+21. Never ___ (she / ride) a horse before that day.（11-23 補課寫 had she ~~ride~~）
+    → **had she ridden**｜before that day → had ✓；ride-rode-**ridden**
+22. Seldom ___ (the kitchen / be) so clean.（11-23 補課寫 ~~deos~~ the kitchen be）
+    → **is the kitchen so clean**｜be 自己就是助動詞，直接搬家，不找 does；正常句 The kitchen **is** seldom so clean → Seldom **is** the kitchen...
 
 ## 05 片語動詞
 
@@ -242,8 +261,30 @@
    → **did I wake**｜did 後面動詞還原
 2. 改錯：She have left the office at 6 p.m. yesterday.（11-04）
    → **She left the office at 6 p.m. yesterday.**｜yesterday 明確過去 → 簡單過去式，不用完成式；She 也不配 have
-3. 不規則三態（11-04 自創形：leaved、saw 當 p.p.、losen、writen）：
-   see-saw-**seen**｜leave-left-left｜lose-lost-lost｜write-wrote-**written**（雙 t）｜break-broke-broken｜fall-fell-fallen｜go-went-gone｜take-took-taken｜steal-stole-stolen｜choose-chose-chosen｜sit-sat-**sat**（11-12 第二輪 No sooner 寫 had she sit，p.p. 誤用原形）｜meet-met-**met**（11-13 自創 meeted）｜drink-drank-**drunk**（11-13 drank 當 p.p.）｜pay-paid-**paid**（11-13 拼 paied）｜tell-told-**told**（11-13 had tell）｜raise-raised-**raised**（規則動詞，11-16 自創 raisen）｜come-came-**come**（11-16 寫 came 當遺憾答案；p.p. 與原形同形）｜wear-wore-**worn**（11-18 自創 worned）
+3. 不規則三態（★ = 錯過或易錯的 p.p.，註記 = 自創形歷史；遮表自測：蓋住右兩欄）：
+
+   | 原形 | 過去式 | p.p. | 註記 |
+   |---|---|---|---|
+   | see | saw | ★seen | 11-04 saw 當 p.p. |
+   | leave | left | left | 11-04 自創 leaved |
+   | lose | lost | lost | 11-04 自創 losen |
+   | write | wrote | ★written（雙 t） | 11-04 自創 writen |
+   | break | broke | broken | |
+   | fall | fell | fallen | 11-23 did 後誤用 fell |
+   | go | went | gone | |
+   | take | took | taken | |
+   | steal | stole | stolen | |
+   | choose | chose | ★chosen | 11-16 自創 choosen |
+   | sit | sat | ★sat | 11-12 p.p. 誤用原形 sit |
+   | meet | met | met | 11-13 自創 meeted |
+   | drink | drank | ★drunk | 11-13 drank 當 p.p. |
+   | pay | paid | ★paid | 11-13 拼 paied |
+   | tell | told | told | 11-13、11-20 had 後誤用原形 tell |
+   | raise | raised | raised | 規則動詞；11-16 自創 raisen |
+   | come | came | ★come | p.p. 與原形同形；11-16 had came |
+   | wear | wore | ★worn | 11-18 自創 worned |
+   | hear | heard | heard | 過去式 = p.p. 同形；11-23 未穩 |
+   | ride | rode | ★ridden | 11-23 p.p. 誤用原形 ride |
 4. 假設 were vs 事實 was（11-04 混淆）：The waiter **was** rude（真實過去事實 → 正常搭配）vs If I **were** you / I wish I **were**（假設 → were 萬用）
    判斷：這件事真的發生過嗎？真的 → was/were 正常搭配；假的、許願 → were
 
