@@ -5,6 +5,10 @@
 
 ## 01 假設語氣與條件句
 
+判斷流程：wish 先問「**已發生嗎？**」→ 已發生：had + p.p.｜現在狀態：過去式｜抱怨別人/外部未來行為：would + 原形。wish 後面沒有現在式。
+主句口訣（遮 if 子句，圈時間詞）：**now → would + 原形｜then → would have + p.p.**
+規則全文 → [主題檔 01](topics/01-conditionals-wish.md)
+
 1. If I ___ more time, I would have finished the report.（當時選 had）
    → **had had**｜主句第三條件句，if 子句配 had + p.p.，前後一致
 2. I'd rather you ___ anything about it.（當時選 don't say）
@@ -40,7 +44,6 @@
        → **would be**｜遮住 if 子句，圈時間詞：by now = 現在結果
     b. If I had set an alarm last night, I ___ at work on time **that morning**.
        → **would have been**｜that morning = 過去結果
-    口訣：if 子句固定 had + p.p.，判斷前先遮住它，只看主句時間詞
 17. I wish you ___ (tell) me about the problem yesterday.（11-04 綜合寫 have tell）
     → **had told**｜wish + 過去時間詞 = 過去遺憾，had + p.p.；且 have 後面也只能接 p.p.，不能接原式
 18. I wish I ___ my umbrella — look at me, I'm soaking wet!（11-05 綜合選 bought）
@@ -52,7 +55,6 @@
        → **had accepted**｜when I had the chance = 事已發生 → 過去遺憾
     b. I wish I ___ (know) the answer right now.
        → **knew**｜right now = 現在願望 → 過去式
-    口訣：wish 先停一拍，第一問「這件事已經發生了嗎？」發生過 → had + p.p.；還沒發生/現在狀態 → 過去式
 21. If I had gone to bed earlier, I ___ (not / be) so tired now.（11-12 第二輪寫 wouldn't been）
     → **wouldn't be**｜遮住 if 子句，圈時間詞 now = 現在結果 → would not be；形狀鐵律：would 後面只有兩種——would + 原形 或 would + have + p.p.，沒有 wouldn't been
 22. 同框對照（11-13：#a 對、#b 形狀崩）：
@@ -60,13 +62,12 @@
        → **would be**｜now = 現在結果 → would + 原形
     b. If we had booked earlier, we ___ (pay) half the price then.
        → **would have paid**｜then = 過去結果 → would + have + p.p.（11-13 寫 would ~~paied~~：缺 have + paid 拼字）
-    口訣：主句圈時間詞 now → would + 原形；then / at that time → would have + p.p.
 23. I wish I ___ (tell) her the truth last week.（11-13 寫 had tell）
     → **had told**｜had 位置對 ✓，p.p. 形狀：tell-told-told；had 後面只接 p.p.
 24. I wish you ___ (come) to the party last night.（11-16 複習寫 came，第 4 次回退）
     → **had come**｜last night = 事已發生的遺憾 → had + p.p.；三態 come-came-**come**（p.p. 和原形同形，別寫 had came）
 25. If I had listened to her advice, I ___ (make) fewer mistakes then.（11-16 複習寫 would make，#22b 同款二犯）
-    → **would have made**｜then = 過去結果 → would + have + p.p.；make-made-**made**。口訣再唸：now → would + 原形；then → would have + p.p.
+    → **would have made**｜then；make-made-**made**（同款二犯 #22b）
 26. I wish my neighbor ___ (play) music at night. It's so annoying.（11-16 專練寫 plays）
     → **wouldn't play**｜未來/別人行為的抱怨 → wish + would + 原形（同款：I wish it would stop raining）；wish 後面三種形式：過去式 / had + p.p. / would + 原形，沒有現在式
 27. 改錯：I wish I would have booked the tickets earlier.（11-16 專練改成 would had booked——would 誤入 wish 子句第 4 次）
@@ -78,7 +79,7 @@
        → **had known**｜事已發生 → had + p.p.
     對照背：knew（現在）/ had known（過去）
 29. I wish my boss ___ (give) me clearer instructions.（11-18 二輪寫 would had given）
-    → **would give**｜路三 = wish + 人 + would + 原形，就這樣；**would 後面永遠只接原形**——would give ✓、would had ✗、would given ✗。would 錯塊軌跡：11-16 #27 would had、11-18 #29 would had、#30b would be（滲進對過去）
+    → **would give**｜would 後面只接原形（見節頭）；錯塊軌跡：11-16 #27 would had、11-18 #29 would had、#30b would be 滲漏
 30. 同框對照（11-18 二輪：#a 對、#b 寫 would be）：
     a. I wish it ___ (be) Friday today.
        → **were**｜現在 → were 萬用
@@ -116,6 +117,8 @@
    → **to lock**｜remember to-V = 記得要做（還沒做）；remember V-ing = 記得做過了
 
 ## 03 過去完成式
+
+核心：兩個過去動作，**先發生加 had**。No sooner 開頭 → 手先寫 had（+ p.p. 倒裝），than 後面才是過去簡單式。
 
 1. By the time we arrived at the station, the train ___.（leave）
    → **had left**｜先開走，先發生加 had
