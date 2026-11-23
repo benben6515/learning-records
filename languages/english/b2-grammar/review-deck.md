@@ -1,7 +1,7 @@
 # 錯題自測本（Review Deck）
 
 用法：遮住答案行 → 念出正確形式 → 對答案。全錯題來源：2026-10-27 ～ 11-23 練習紀錄。
-規則忘了 → [cheatsheet](cheatsheet.md)；要完整講解 → 各主題檔。
+規則忘了 → [cheatsheet](cheatsheet.md)；要完整講解 → 各主題檔。每節頭部有該家族口訣。
 
 ## 01 假設語氣與條件句
 
@@ -10,93 +10,79 @@
 規則全文 → [主題檔 01](topics/01-conditionals-wish.md)
 
 1. If I ___ more time, I would have finished the report.（當時選 had）
-   → **had had**｜主句第三條件句，if 子句配 had + p.p.，前後一致
+   → **had had**｜第三條件句，前後一致
 2. I'd rather you ___ anything about it.（當時選 don't say）
-   → **didn't say**｜would rather + 人 + 過去式 = 現在願望
+   → **didn't say**｜would rather + 人 + 過去式
 3. 改錯：I wish I would had studied harder.
    → **I wish I had studied**｜would 不進 wish 子句
 4. 改錯：If I would had known about the party, I would have come.
    → **If I had known**｜would 只住主句
 5. I wish I ___ you were coming; I would have picked you up.
-   → **had known**｜主句 would have + p.p. 鎖定過去
+   → **had known**｜主句 would have 鎖定過去
 6. I wish I ___ more careful with my password; someone hacked it last week.
-   → **had been**｜last week = 過去遺憾，非 were
+   → **had been**｜last week = 過去遺憾
 7. My parents wish they ___ more about technology when they were younger.
-   → **had learned**｜時間訊號 when they were younger
+   → **had learned**｜時間訊號
 8. Jane wishes she ___ better prepared for the interview — she didn't get the job.
-   → **had been**｜過去結果鎖定過去遺憾
+   → **had been**｜過去遺憾
 9. I look terrible in this photo — I wish I ___ that ridiculous hat!
-   → **hadn't worn**｜照片已拍完，過去動作
+   → **hadn't worn**｜已發生
 10. Sam regrets not accepting the offer. = Sam wishes he ___ the offer.
-    → **had accepted**｜regret 的對象在過去
+    → **had accepted**｜regret 對象在過去
 11. If you ___ harder last year, you ___ in a better position now.
-    → **had worked / would be**｜混合：過去條件 + 現在結果
+    → **had worked / would be**｜混合
 12. If the storm ___ tonight, the ferry ___ tomorrow morning.
     → **stops / will leave**｜第一條件句，if 子句不用 will
-13. I wish I ___ him the truth earlier.（11-02 綜合選 have told）
-    → **had told**｜earlier + 主句 would have saved = 過去遺憾
-14. If she hadn't missed the bus, she ___ here by now.（11-02 綜合選 would have been）
-    → **would be**｜混合：過去條件 + 現在結果（by now）
-15. If he had saved more when he was young, he ___ comfortably now.（11-02 再選 would have been，第三踩）
-    → **would be**｜主句旁掃時間詞：now/by now/today → would be；then/at that time → would have been
+13. I wish I ___ him the truth earlier.（11-02 寫 have told）
+    → **had told**
+14. If she hadn't missed the bus, she ___ here by now.（11-02 寫 would have been）
+    → **would be**｜圈 by now
+15. If he had saved more when he was young, he ___ comfortably now.（11-02 三踩）
+    → **would be**｜圈 now
 16. 同框對照（11-03 全對）：
-    a. If I had set an alarm last night, I ___ at work **by now**.
-       → **would be**｜遮住 if 子句，圈時間詞：by now = 現在結果
-    b. If I had set an alarm last night, I ___ at work on time **that morning**.
-       → **would have been**｜that morning = 過去結果
-17. I wish you ___ (tell) me about the problem yesterday.（11-04 綜合寫 have tell）
-    → **had told**｜wish + 過去時間詞 = 過去遺憾，had + p.p.；且 have 後面也只能接 p.p.，不能接原式
-18. I wish I ___ my umbrella — look at me, I'm soaking wet!（11-05 綜合選 bought）
-    → **had brought**｜淋濕 = 過去沒帶傘的結果 → 過去遺憾 had + p.p.（回退）；動詞是 bring（bring-brought-brought），bought 是 buy
-19. I wish I ___ (not / eat) that second cake — I feel sick now.（11-12 綜合寫 didn't eat，第 3 次回退）
-    → **hadn't eaten**｜feel sick now = 過去吃下的結果 → 過去遺憾 had + p.p.；wish 家族判斷法：後果在現在，遺憾在過去 → had + p.p.
-20. 同框對照（11-12 第二輪雙對，wish 判斷已啟動）：
-    a. I wish I ___ (accept) that job offer when I had the chance.
-       → **had accepted**｜when I had the chance = 事已發生 → 過去遺憾
-    b. I wish I ___ (know) the answer right now.
-       → **knew**｜right now = 現在願望 → 過去式
-21. If I had gone to bed earlier, I ___ (not / be) so tired now.（11-12 第二輪寫 wouldn't been）
-    → **wouldn't be**｜遮住 if 子句，圈時間詞 now = 現在結果 → would not be；形狀鐵律：would 後面只有兩種——would + 原形 或 would + have + p.p.，沒有 wouldn't been
-22. 同框對照（11-13：#a 對、#b 形狀崩）：
-    a. If she had studied medicine, she ___ (be) a doctor now.
-       → **would be**｜now = 現在結果 → would + 原形
-    b. If we had booked earlier, we ___ (pay) half the price then.
-       → **would have paid**｜then = 過去結果 → would + have + p.p.（11-13 寫 would ~~paied~~：缺 have + paid 拼字）
+    a. If I had set an alarm last night, I ___ at work **by now**. → **would be**
+    b. If I had set an alarm last night, I ___ at work on time **that morning**. → **would have been**
+17. I wish you ___ (tell) me about the problem yesterday.（11-04 寫 have tell）
+    → **had told**
+18. I wish I ___ my umbrella — look at me, I'm soaking wet!（11-05 選 bought）
+    → **had brought**｜bring-brought-brought（≠ buy）
+19. I wish I ___ (not / eat) that second cake — I feel sick now.（11-12 寫 didn't eat，第 3 犯）
+    → **hadn't eaten**
+20. 同框對照（11-12 雙對）：
+    a. I wish I ___ (accept) that job offer when I had the chance. → **had accepted**
+    b. I wish I ___ (know) the answer right now. → **knew**
+21. If I had gone to bed earlier, I ___ (not / be) so tired now.（11-12 寫 wouldn't been）
+    → **wouldn't be**｜would 後面只有原形或 have + p.p.
+22. 同框對照（11-13 #b 崩形狀）：
+    a. If she had studied medicine, she ___ (be) a doctor now. → **would be**
+    b. If we had booked earlier, we ___ (pay) half the price then.（11-13 寫 would ~~paied~~）→ **would have paid**
 23. I wish I ___ (tell) her the truth last week.（11-13 寫 had tell）
-    → **had told**｜had 位置對 ✓，p.p. 形狀：tell-told-told；had 後面只接 p.p.
-24. I wish you ___ (come) to the party last night.（11-16 複習寫 came，第 4 次回退）
-    → **had come**｜last night = 事已發生的遺憾 → had + p.p.；三態 come-came-**come**（p.p. 和原形同形，別寫 had came）
-25. If I had listened to her advice, I ___ (make) fewer mistakes then.（11-16 複習寫 would make，#22b 同款二犯）
-    → **would have made**｜then；make-made-**made**（同款二犯 #22b）
-26. I wish my neighbor ___ (play) music at night. It's so annoying.（11-16 專練寫 plays）
-    → **wouldn't play**｜未來/別人行為的抱怨 → wish + would + 原形（同款：I wish it would stop raining）；wish 後面三種形式：過去式 / had + p.p. / would + 原形，沒有現在式
-27. 改錯：I wish I would have booked the tickets earlier.（11-16 專練改成 would had booked——would 誤入 wish 子句第 4 次）
-    → **I wish I had booked the tickets earlier.**｜鐵律：would 只住主句。修法程序化：wish 子句見 would → 第一動作刪掉 → 看時間 → 過去語境 → had + p.p.；且 would had 組合不存在（11-17 補課驗收同型題改對 ✓，鐵律修復）
-28. 同框對照（11-16 專練：#b 對、#a 寫 have known）：
-    a. I wish I ___ (know) the answer now.
-       → **knew**｜現在願望 = 過去式 backshift，不是現在完成式
-    b. I wish I ___ (know) the answer during the exam.
-       → **had known**｜事已發生 → had + p.p.
-    對照背：knew（現在）/ had known（過去）
-29. I wish my boss ___ (give) me clearer instructions.（11-18 二輪寫 would had given）
-    → **would give**｜would 後面只接原形（見節頭）；錯塊軌跡：11-16 #27 would had、11-18 #29 would had、#30b would be 滲漏
-30. 同框對照（11-18 二輪：#a 對、#b 寫 would be）：
-    a. I wish it ___ (be) Friday today.
-       → **were**｜現在 → were 萬用
-    b. I wish it ___ (be) Friday yesterday.
-       → **had been**｜yesterday 已發生 → 路二；would 不進對過去的 wish 子句。對照記憶：today → were / yesterday → had been
-31. 改錯：If I would have seen you, I would have said hello.（11-20 寫 If I ~~have seen~~ you——半修：would 刪了，had 沒補）
-    → **If I had seen you, I would have said hello.**｜if 子句對過去 = had + p.p.；刪 would 後補 had，不是 have。記法：過去的 if 只認 had
-32. 同框對照（11-20：#a 寫 would be，would 滲進對現在子句）：
-    a. I wish the weather ___ (be) nicer today.
-       → **were**｜對現在 = 過去式/were；would 的居住地只有主句和路三
-    b. I wish the weather ___ (be) nicer last weekend.
-       → **had been** ✓
-33. 同框對照（11-20：同一句框、錨點不同 → 答案不同）：
-    a. I wish you ___ (tell) me sooner — the party is next Saturday.
-       → **would tell**｜路三三件套 wish + 人 + would + 原形：would 不能省（本次錯）也不能加東西（11-18 would had）
-    b. I wish you ___ (tell) me sooner — the party was last Saturday.
-       → **had told**｜路二；tell-told-**told**（had tell 三態回退，11-13 同款）
+    → **had told**｜tell-told-told
+24. I wish you ___ (come) to the party last night.（11-16 寫 came，第 4 犯）
+    → **had come**｜come-came-come（p.p. = 原形）
+25. If I had listened to her advice, I ___ (make) fewer mistakes then.（11-16 寫 would make，二犯 #22b）
+    → **would have made**｜make-made-made
+26. I wish my neighbor ___ (play) music at night. It's so annoying.（11-16 寫 plays）
+    → **wouldn't play**｜路三
+27. 改錯：I wish I would have booked the tickets earlier.（11-16 改成 would had，第 4 犯；11-17 驗收同型題改對）
+    → **I wish I had booked the tickets earlier.**｜wish 子句見 would 先刪，過去語境補 had
+28. 同框對照（11-16 #a 寫 have known）：
+    a. I wish I ___ (know) the answer now. → **knew**（backshift，非現在完成式）
+    b. I wish I ___ (know) the answer during the exam. → **had known**
+29. I wish my boss ___ (give) me clearer instructions.（11-18 寫 would had given）
+    → **would give**｜would 後面只接原形（見節頭）
+30. 同框對照（11-18 #b 寫 would be）：
+    a. I wish it ___ (be) Friday today. → **were**
+    b. I wish it ___ (be) Friday yesterday. → **had been**
+31. 改錯：If I would have seen you, I would have said hello.（11-20 寫 If I ~~have seen~~ you）
+    → **If I had seen you, I would have said hello.**｜過去的 if 只認 had
+32. 同框對照（11-20 #a 寫 would be）：
+    a. I wish the weather ___ (be) nicer today. → **were**
+    b. I wish the weather ___ (be) nicer last weekend. → **had been**
+33. 同框對照（11-20 同句框、錨點不同答案不同）：
+    a. I wish you ___ (tell) me sooner — the party is next Saturday. → **would tell**
+    b. I wish you ___ (tell) me sooner — the party was last Saturday. → **had told**（寫 had ~~tell~~）
+
 ## 02 動名詞 vs 不定詞
 
 1. He denied ___ the money.（當時選 to steal）
@@ -121,81 +107,77 @@
 核心：兩個過去動作，**先發生加 had**。No sooner 開頭 → 手先寫 had（+ p.p. 倒裝），than 後面才是過去簡單式。
 
 1. By the time we arrived at the station, the train ___.（leave）
-   → **had left**｜先開走，先發生加 had
+   → **had left**
 2. When I got home, I realized I ___ my wallet at the restaurant.
-   → **had left**｜先掉錢包，後發現
+   → **had left**｜先掉後發現
 3. Hardly ___ the office when the alarm went off.（當時選 did she leave）
-   → **had she left**｜倒裝 + 先發生動作用過去完成式
+   → **had she left**｜Hardly 配 when，先發生
 4. No sooner ___ the plane than it started to rain.
-   → **had we landed**｜No sooner + had + p.p. ... than + 過去簡單式
+   → **had we landed**｜No sooner...than
 5. We ___ the early train; this one is so crowded.
-   → **should have taken**｜本應該做卻沒做
-6. No sooner ___ the tickets than the website crashed.（11-02 選 did we buy；11-04 三踩 did he got）
-   → **had we bought**｜No sooner 子句先發生 → had + p.p.（倒裝對但時態淺，已三踩）
-7. No sooner ___ the film than my phone rang.（11-05 綜合選 did start）
-   → **had the film started**｜第四踩、錯法同款：倒裝抓到（did 開頭），時態又淺掉 → No sooner = had + p.p. 倒裝，than 後面才是過去簡單式
-8. No sooner ___ (the meeting / begin) than my laptop died.（11-12 綜合寫 did the meeting begin，第 5 踩）
-   → **had the meeting begun**｜No sooner 後面 = 先發生動作 = had + p.p. 倒裝；begin-began-**begun**。口訣：No sooner 開頭 → 手先寫 had
+   → **should have taken**｜本應該沒做
+6. No sooner ___ the tickets than the website crashed.（11-02 選 did we buy；11-04 三踩）
+   → **had we bought**
+7. No sooner ___ the film than my phone rang.（11-05 選 did start，四踩）
+   → **had the film started**
+8. No sooner ___ (the meeting / begin) than my laptop died.（11-12 寫 did the meeting begin，第 5 踩）
+   → **had the meeting begun**｜begin-began-**begun**
 9. No sooner ___ (he / drink) his coffee than the bell rang.（11-13 寫 had he drank）
-   → **had he drunk**｜had 位置對 ✓；三態 drink-drank-**drunk**。對照 #8：had 位置已穩（口訣生效），p.p. 形狀成為最後一關
+   → **had he drunk**｜drink-drank-**drunk**
 
 ## 04 倒裝
 
-倒裝新修法（11-23 確立）：**先寫正常句，再把助動詞搬到主詞前**——助動詞 = 正常句本來那個，不要直接猜錨點。
-例：I have never heard... → Never have I heard｜The tickets were expensive → Not only were the tickets expensive
-補課驗收（11-23）：錨點判斷 4/4 全對 ✓（轉換法當天生效）；形狀層仍崩（did + 原形、had + p.p.、be 不找 does）→ 殘留歸 §08 管
+轉換法（11-23 確立）：**先寫正常句，再把助動詞搬到主詞前**——助動詞 = 正常句本來那個，不要直接猜錨點。
+助動詞分佈：無錨至今經驗 → have/has｜具體那次過去 → did｜習慣現在 → do/does｜先發生（No sooner/Hardly/before + 過去點）→ had｜be 句 → was/were/is 直接提前（不找 do）
+補課驗收（11-23）：錨點 4/4 全對 ✓；形狀層仍崩 → 歸 §08 管
+規則全文 → [主題檔 04](topics/04-inversion.md)
 
 1. Not only ___ the exam, but she also got the highest score.（當時選 she passed）
    → **did she pass**｜Not only 開頭必倒裝
 2. 改錯：Not only the food was cold, but the service was also slow.
-   → **Not only was the food cold**｜助動詞提前
+   → **Not only was the food cold**
 3. Rarely ___ the chance to work abroad, so she took it immediately.
-   → **did she have**｜否定副詞開頭倒裝
+   → **did she have**｜有錨 so she took it
 4. Not until I saw the bill ___ how expensive the meal was.
-   → **did I realize**｜Not until 開頭倒裝
+   → **did I realize**
 5. Never ___ such a mess.（see）
-   → **have I seen**｜Never 開頭倒裝
+   → **have I seen**
 6. Never ___ (I / hear) such a ridiculous excuse.（11-04 寫 did I hear）
-   → **have I heard**｜至今經驗（無時間錨）→ 現在完成式倒裝
+   → **have I heard**｜hear-heard-**heard**
 7. Rarely ___ (he / make) such a careless mistake.（11-04 寫 did he make）
-   → **has he made**｜選 did 還是 has？具體那次過去事件（如 §03 #3「so she took it」）→ did；無時間錨講至今經驗 → has + p.p.
+   → **has he made**｜無錨至今經驗
 8. Not only ___ the waiter rude, but the food was cold too.（11-04 兩次寫 were）
-   → **was**｜真實過去事實 → 單數 was；were 萬用只屬於假設語氣（If I were you），見 §08 #4
-9. Not until she checked the receipt ___ (she / notice) the extra charge.（11-04 綜合寫 than she relax）
-   → **did she notice**｜具體那次 → did + 原式倒裝；Not until 後面不加連接詞（than 是 No sooner 的）
-10. Seldom ___ the chance to speak at an international conference, so she grabbed it.（11-05 綜合選 had have）
-    → **did she have**｜seldom 是否定副詞（cheatsheet 觸發詞清單上有），開頭必倒裝；後半 so she grabbed it 鎖定過去簡單式 → did + 主詞 + 原形
-11. Seldom ___ (I / see) such a well-organized event.（11-12 綜合寫 I saw，二犯：倒裝沒觸發 + 時態錯）
-    → **have I seen**｜兩步：① Seldom 開頭 → 倒裝（助動詞提到主詞前）② 無時間錨講至今經驗 → have + p.p.。對照 §04 #10：有 so she grabbed it → did；無錨 → have
-12. 同框對照（11-12 第二輪兩題反向錯：#a 應 have 選 did、#b 應 did 選 had → 判斷混亂，待重練）：
-    a. Seldom ___ (we / receive) such positive feedback.
-       → **have we received**｜句尾無錨點，泛指至今經驗 → have + p.p.（拼字：receive，i 在 e 前、c 後）
-    b. Seldom ___ (he / raise) his voice, but yesterday he did.
-       → **did he raise**｜yesterday he did 直接指名那次事件 → did + 原形
-    判斷順序：倒裝（已穩）→ 掃句尾找錨點 → 有錨 did + 原形；沒錨 have/has + p.p.
-13. 同框複檢（11-13：錨點判斷雙對 ✓，兩題都崩在動詞形狀）：
-    a. Seldom ___ (he / complain) out loud, but yesterday he did.
-       → **did he complain**｜有錨 → did ✓；did + 原式（寫 ~~complained~~）
-    b. Seldom ___ (I / meet) anyone so generous.
-       → **have I met**｜無錨 → have ✓；三態 meet-met-**met**（寫 ~~meeted~~，自創形）
-14. Seldom ___ (we / see) such talent in one so young.（11-16 複習寫 had we seen，錨點判斷回退）
-    → **have we seen**｜無錨 → have + p.p.；三態 see-saw-seen（形狀對）。11-13 雙對後隔 3 天又回退 → 判斷層同樣要每日掃，不是只背形狀
-15. Never ___ (I / hear) such a loud snore.（11-23 寫 had I hear——wish 訓練副作用：had 黏著症）
-    → **have I heard**｜無錨至今經驗 → have + p.p.；三態 hear-heard-**heard**（過去式 = p.p. 同形）
+   → **was**｜真實過去單數；were 萬用只屬假設（§08 #4）
+9. Not until she checked the receipt ___ (she / notice) the extra charge.（11-04 寫 than she relax）
+   → **did she notice**｜Not until 不加 than
+10. Seldom ___ the chance to speak at an international conference, so she grabbed it.（11-05 選 had have）
+    → **did she have**｜有錨
+11. Seldom ___ (I / see) such a well-organized event.（11-12 寫 I saw，倒裝沒觸發）
+    → **have I seen**｜無錨
+12. 同框對照（11-12 反向雙錯）：
+    a. Seldom ___ (we / receive) such positive feedback. → **have we received**（無錨）
+    b. Seldom ___ (he / raise) his voice, but yesterday he did. → **did he raise**（有錨）
+13. 同框複檢（11-13 錨點雙對 ✓、形狀雙崩）：
+    a. Seldom ___ (he / complain) out loud, but yesterday he did. → **did he complain**（寫 ~~complained~~）
+    b. Seldom ___ (I / meet) anyone so generous. → **have I met**（寫 ~~meeted~~）
+14. Seldom ___ (we / see) such talent in one so young.（11-16 寫 had we seen，錨點回退）
+    → **have we seen**｜無錨
+15. Never ___ (I / hear) such a loud snore.（11-23 寫 had I hear，had 黏著症）
+    → **have I heard**｜無錨
 16. Not until the show ended ___ (we / leave) our seats.（11-23 寫 had we left）
-    → **did we leave**｜具體那次（結束才離開）→ did + 原形；had 是 No sooner/Hardly「先發生」的專利，Not until 不用
+    → **did we leave**｜had 是 No sooner/Hardly 專利
 17. Seldom ___ (I / witness) such generosity.（11-23 寫 had I witnessed）
-    → **have I witnessed**｜無錨 → have；witness 規則動詞
+    → **have I witnessed**｜無錨
 18. Not only ___ the tickets expensive, but the seats were terrible too.（11-23 寫 had been）
-    → **were**｜真實過去事實（複數）→ were 直接提前；對照 #8（單數 was）。正常句 The tickets were expensive → 倒裝 Not only were...
+    → **were**｜複數真實過去；對照 #8 單數 was
 19. Seldom ___ (he / take) the last train home, so last night's taxi was unusual.（11-23 寫 did he take）
-    → **does he take**｜習慣（現在）→ does + 原形；last night 的計程車是常態的例外，習慣本身在現在
+    → **does he take**｜習慣現在
 20. Not until midnight ___ (the baby / fall) asleep.（11-23 補課寫 did the baby ~~fell~~）
-    → **did the baby fall**｜did 判斷 ✓；did + 原形（§08 鐵律）；fall-fell-**fallen**
+    → **did the baby fall**｜fall-fell-fallen
 21. Never ___ (she / ride) a horse before that day.（11-23 補課寫 had she ~~ride~~）
-    → **had she ridden**｜before that day → had ✓；ride-rode-**ridden**
+    → **had she ridden**｜before that day → had；ride-rode-ridden
 22. Seldom ___ (the kitchen / be) so clean.（11-23 補課寫 ~~deos~~ the kitchen be）
-    → **is the kitchen so clean**｜be 自己就是助動詞，直接搬家，不找 does；正常句 The kitchen **is** seldom so clean → Seldom **is** the kitchen...
+    → **is the kitchen so clean**｜be 直接提前，不找 does
 
 ## 05 片語動詞
 
@@ -252,18 +234,18 @@
 8. The paramedic attended ___ the injured driver.（11-02 選 with）
    → **to**｜attend to = 照顧、處理；記法：pay attention TO = attend TO
 9. Housing prices in the city have ___ sharply this year.（11-05 綜合再選 raised）
-   → **risen**｜與 #5 同家族二犯：價格自己漲 → rise（rise-rose-risen）；raise 要有施動者拉高受詞
-10. The temple is over a thousand years old and is very ___.（11-12 綜合選 historical，二犯）
-    → **historic**｜historic = 有歷史意義（temple、moment、victory）；historical = 有關歷史的（novels、documents）。記法：histor**ic** = 里程碑那種「重要時刻」感
+   → **risen**｜與 #5 同家族二犯：價格自己漲 → rise；raise 要施動者
+10. The temple is over a thousand years old and is very ___.（11-12 選 historical，二犯）
+    → **historic**｜histor**ic** = 里程碑「重要時刻」感；historical = 有關歷史
 
 ## 08 動詞形狀與三態
 
-形狀鐵律：**did/do/does + 原式**｜**have/has/had + p.p.**｜**be 動詞 + 形容詞或 p.p.**（11-04 確立：倒裝、had 位置都會了，壞在最後一步動詞形狀）
+形狀鐵律：**did/do/does + 原式**｜**have/has/had + p.p.**｜**be 動詞 + 形容詞或 p.p.**（11-04 確立：結構全會，壞在最後一步動詞形狀——至今仍是最大瓶頸）
 
 1. Not until the second alarm rang ___ (I / wake) up.（11-04 寫 did I woke）
-   → **did I wake**｜did 後面動詞還原
+   → **did I wake**｜did + 原式
 2. 改錯：She have left the office at 6 p.m. yesterday.（11-04）
-   → **She left the office at 6 p.m. yesterday.**｜yesterday 明確過去 → 簡單過去式，不用完成式；She 也不配 have
+   → **She left the office at 6 p.m. yesterday.**｜yesterday → 過去簡單式；She 不配 have
 3. 不規則三態（★ = 錯過或易錯的 p.p.，註記 = 自創形歷史；遮表自測：蓋住右兩欄）：
 
    | 原形 | 過去式 | p.p. | 註記 |
@@ -288,25 +270,26 @@
    | wear | wore | ★worn | 11-18 自創 worned |
    | hear | heard | heard | 過去式 = p.p. 同形；11-23 未穩 |
    | ride | rode | ★ridden | 11-23 p.p. 誤用原形 ride |
-4. 假設 were vs 事實 was（11-04 混淆）：The waiter **was** rude（真實過去事實 → 正常搭配）vs If I **were** you / I wish I **were**（假設 → were 萬用）
-   判斷：這件事真的發生過嗎？真的 → was/were 正常搭配；假的、許願 → were
+
+4. 假設 were vs 事實 was（11-04 混淆）：The waiter **was** rude（真實過去事實）vs If I **were** you / I wish I **were**（假設 → were 萬用）
+   判斷：真的發生過嗎？真的 → was/were；假的、許願 → were
 
 ## 09 寫作診斷新家族
 
-來源：11-11 CEFR 寫作診斷（中翻英 5 題 + 80 字短文）。語法題答對率不錯的結構，一進自由寫作就現出原形 → 產出型弱點，要用寫作來修。
+來源：11-11 CEFR 寫作診斷（中翻英 5 題 + 80 字短文）。語法題會的結構一進自由寫作就現形 → 產出型弱點，要用寫作修。本節規則為單一來源（無對應主題檔）。
 
 1. 改錯：I bought three apple at the market.
-   → **three apples**｜數字 > 1 → 名詞加 s（本次測驗最高頻錯誤）
+   → **three apples**｜數字 > 1 → 名詞加 s
 2. 改錯：There are some pros and cons of the two case.
-   → **the two options / both options**｜可數名詞不能光溜溜，要有限定詞或複數
+   → **the two options / both options**｜可數名詞不能光溜溜，要限定詞或複數
 3. 改錯：As for the lazy team, go to office is better.
    → **going to the office is better**｜動作當主詞 → V-ing；辦公室要 the
 4. 改錯：From my perspective, it is work nicely at the first time.
-   → **it works well at first**｜be 後面不接原形（形狀鐵律 §08：be + 形容詞/p.p.）；at first = 一開始
+   → **it works well at first**｜be + 形容詞/p.p.（§08 鐵律）；at first = 一開始
 5. 改錯：We still need considering the potential risk.
-   → **need to consider**｜§02 #3「need + V-ing = 需被」過度類推：主詞是「人」且意思主動 → need to V（The report needs finishing 才是需被）
+   → **need to consider**｜主詞是人且意思主動 → need to V；物才 need + V-ing（§02 #3）
 6. I have learned English ___ five years.
-   → **for**｜for + 期間（five years）；since + 起點（2015）
+   → **for**｜for + 期間；since + 起點
 7. 改錯：This new policy is consider of the diverting attention of public.
-   → **is seen as an attempt to divert public attention**｜被動語態 = be + p.p.；divert attention from = 轉移注意力（C1 題，結構崩壞正常，這題照天花板）
-8. 拼字清單（11-11 寫錯）：rainy、tomorrow、picnic、ambitious、perspective、colleague（≠ college）、pandemic、economic（≠ economical）、compensation；+ receive（11-12 i/e 順序）、newspapers、every（11-16）
+   → **is seen as an attempt to divert public attention**｜被動 = be + p.p.；divert attention from（C1 題，照天花板）
+8. 拼字清單：rainy、tomorrow、picnic、ambitious、perspective、colleague（≠ college）、pandemic、economic（≠ economical）、compensation、receive、newspapers、every
