@@ -8,6 +8,79 @@ import { pathToFileURL } from 'node:url'
 const PORT = process.env.PORT ?? 3322
 const SECURE = process.env.NODE_ENV === "production" ? "; Secure" : ""
 
+// lesson 11 queue
+const sleep = (ms) => new Promise(res => setTimeout(res, ms))
+
+// async function sendWelcomeEmail(email) {
+//   await sleep(2000)
+//   console.log(`welcome email sent to ${email}`)
+// }
+
+const handlers = {
+  welcome_email: async (payload) => {
+    await sleep(2000)
+    console.log(`welcome to ${payload.email}`)
+  },
+  export_notes: async (payload) => {
+    await sleep(1000)
+    console.log(`notes exported for user ${payload.userId}`)
+  }
+}
+
+async function tick() {
+  const {rows} = await pool.query(`
+    UPDATE jobs SET status = 'running', started_at = now()
+    WHERE id = (
+      SELECT id FROM jobs WHERE status = 'pending'
+      ORDER BY id LIMIT 1 FOR UPDATE SKIP LOCKED
+    )
+    RETURNING *`)
+  return rows?.[0] ?? null
+}
+
+async function runWorker(name = "w1") {
+  // Note: same as `while(true)`
+  for (;;) {
+    const job = await tick()
+    if (!job) {
+      await sleep(500)
+      continue
+    }
+    console.log(`${name} claimed job #${job.id} (${job.type})`)
+    try {
+      await handlers[job.type](job.payload)
+      await pool.query("UPDATE jobs SET status = 'done', finished_at = now() WHERE id = $1", [job.id])
+    } catch (err) {
+      console.error(err)
+      await pool.query("UPDATE jobs SET status = 'failed', finished_at = now() WHERE id = $1", [job.id])
+    }
+  }
+}
+runWorker()
+
+async function postExport(req, res) {
+  const me = await getUser(req)
+  if (!me) return fail(res, 401, "UNAUTHENTICATED", "log in first")
+  const { rows } = await pool.query(
+    "INSERT INTO jobs (type, payload) VALUES ('export_notes', $1) RETURNING id",
+    [JSON.stringify({userId: me.id})]
+  )
+  return json(res, 200, {id: rows[0].id, status: "pending" },
+    { location: `/jobs/${rows[0].id}` })
+}
+
+async function getJobById(req, res, p) {
+  const me = await getUser(req)
+  if (!me) return fail(res, 401, "UNAUTHENTICATED", "log in first")
+  const { rows } = await pool.query("SELECT * FROM jobs WHERE id = $1", [Number(p.id)])
+  const job = rows[0]
+  if (!job) return fail(res, 404, "NOT_FOUND", "no such job")
+  if (job.payload.userId !== me.id ) return fail(res, 403, "FORBIDDEN", "not your job")
+  return json(res, 200, job)
+}
+
+// lesson 11 queue end
+
 
 // ----- auth -----
 const scrypt = promisify(_scrypt)
@@ -100,6 +173,11 @@ async function register(req, res) {
       "INSERT INTO users (email, password_hash) VALUES ($1, $2) RETURNING id, email",
       [body.email, await hashPassword(body.password)]
     )).rows[0];
+    await pool.query(
+      "INSERT INTO jobs (type, payload) VALUES ('welcome_email', $1)",
+      [JSON.stringify({email: u.email})]
+    )
+    // await sendWelcomeEmail(u.email)
     return json(res, 201, u)
   } catch (err) {
     if (err.code === "23505") return fail(res, 409, "EMAIL_TAKEN", "this email")
@@ -171,7 +249,6 @@ async function postNote(req, res) {
   }
 }
 
-
 async function putNoteById(req, res, p) {
   const id = Number(p.id)
   const note = parseJson(await readBody(req))
@@ -197,7 +274,6 @@ async function checkHealth(_req, res) {
   }
 }
 
-
 const routes = [
   // auth
   { method: "POST", pattern: "/auth/register", handler: register },
@@ -212,6 +288,9 @@ const routes = [
   { method: "DELETE", pattern: "/notes/:id", handler: deleteNoteById },
   // health
   { method: "GET", pattern: "/health", handler: checkHealth },
+  // job
+  { method: "POST", pattern: "/exports", handler: postExport },
+  { method: "GET", pattern: "/jobs/:id", handler: getJobById },
 ]
 
 const toRegex = (pattern) => new RegExp("^" + pattern.replace(/:(\w+)/g, "(?<$1>\\d+)") + "/?$")
