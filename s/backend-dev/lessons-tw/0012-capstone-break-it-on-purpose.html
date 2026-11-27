@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 12 課 · 期末專題：故意弄壞它 — Backend Fluency</title>
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/theme.js"></script>
+</head>
+<body>
+<article class="sheet">
+
+<p class="eyebrow">第 12 課 · 期末專題（capstone）</p>
+<h1>期末專題：故意弄壞它</h1>
+<p class="lead">server7 通過了每一條快樂路徑（happy path）。今天它一條都拿不到。你親手注入五種故障（fault）——陌生人的一個奇怪請求、一篇不屬於你的筆記、一次資料庫重啟、工作做到一半的 crash、一次部署訊號——每一種都會在「你和我寫的程式碼」裡找到一個真實的漏洞。其中兩個出在我為第 11 課寫的程式碼裡，而那一課的文字向你保證的恰好相反。逐一修好、逐一證明，最後用一次全綠的測試套件（suite），把這門課的每一課綁在一起。</p>
+<p class="badges">
+  <span class="badge">約 90 分鐘 · 三個時段</span>
+  <span class="badge">動手做</span>
+  <span class="badge">維運</span>
+</p>
+
+<h2>為什麼是這一課</h2>
+<p>「在我機器上跑得動」的意思是「什麼都沒出錯時跑得動」。正式環境（production）則是出錯之後發生的事——而這些錯都是日常：用戶端送來一個你從沒想過的 id、Postgres 重啟、平台在你工作跑到一半時換掉你的行程。問題從來不是這些事<em>會不會</em>發生，而是發生時你的服務做什麼：回一個 <code>500</code> 然後繼續服務，還是直接死掉；把工作救回來，還是把它晾在那裡。</p>
+<p>第 08 課測的是你寫下來的合約。合約遇上一個你沒寫下來的失敗時會怎樣，從來沒有被測過。故意去做這件事，有個名字：<strong>故障注入（fault injection）</strong>——在網際網路意外出手之前，先由你自己、以可控的方式把系統弄壞。</p>
+
+<h2>核心觀念</h2>
+<p><strong>每一種失敗都需要一個主人。</strong>reject 的 promise 需要 <code>catch</code>。<code>'error'</code> 事件需要監聽器（listener）。被遺棄的工作需要期限。陌生人需要檢查。Node 對「沒有主人的失敗」的規則是結束行程——而這條規則是對的：狀態不明的行程不該繼續服務。要做的事，是替每一種你叫得出名字的失敗找到主人，如此一來，只有叫不出名字的那些才會致命。</p>
+
+<div class="callout">
+  <span class="label">方法——五個動作，每種故障都一樣</span>
+  <p style="margin:0"><strong>注入。</strong>照著寫的一步不差地執行探針（probe）；先什麼都別修。<strong>觀察。</strong>三個地方：用戶端拿到什麼、伺服器終端機印了什麼、資料庫裡還留著什麼。<strong>診斷。</strong>把錯誤讀到最後一幀，找出讓它逃出去的那一行。<strong>修復。</strong>能替這個失敗找到主人的最小改動。<strong>證明。</strong>再跑一次同一個探針——同樣的輸入、不同的結果，才是證據。這就是第 08 課的紅綠習慣，套用在維運上。</p>
+</div>
+<p>開始每一種故障之前，先確認 <code>bd-fresh</code> 在跑、伺服器也在跑（<code>npm start</code>）。需要 session 的探針，請先登入並留下 cookie；下面的 <code>YOUR_SID</code> 代表它的值。</p>
+<pre><code><span class="p">$</span> curl -s -i -X POST -H 'content-type: application/json' \
+    -d '{"email":"you@example.dev","password":"…"}' http://localhost:3322/auth/login
+<span class="c"># 從 set-cookie 標頭複製 sid=… 的值，然後：</span>
+<span class="p">$</span> curl -i -b "sid=YOUR_SID" http://localhost:3322/auth/me</code></pre>
+
+<h2>故障一——一個請求弄死伺服器</h2>
+<p><strong>注入。</strong>不帶 cookie、不登入：</p>
+<pre><code><span class="p">$</span> curl -i -X DELETE http://localhost:3322/notes/99999999999999999999
+curl: (52) Empty reply from server</code></pre>
+<p><strong>觀察。</strong>用戶端什麼都沒拿到。伺服器終端機以 <code>error: value "100000000000000000000" is out of range for type integer</code> 結束，最後一行是 <code>Node.js v26.12.1</code>。行程沒了：在同一個終端機裡執行 <code>echo $?</code> 會印出 <code>1</code>。</p>
+<p><strong>診斷。</strong>二十位數塞不進 Postgres 的 <code>integer</code>，所以查詢 reject——完全正確。問題不在查詢，而在於這個 rejection 去了哪裡：哪裡都沒去。第 03 課建了錯誤防護網，也替它的絆線命了名：<code>return await route.handler(…)</code>。<code>await</code> 正是把 reject 的 promise 拉進 <code>catch</code> 的東西。你的派發那一行，從 server3 開始一直寫成 <code>return route.handler(…)</code>——沒有 <code>await</code>。只有「在呼叫 處理器 當下同步丟出」的錯誤進得了那個 <code>catch</code>。你的 處理器 都是 <code>async</code>，所以裡面的每一種失敗都變成 reject 的 promise，而你 <code>return</code> 的 promise 永遠不會穿過 <code>catch</code>；只有 <code>await</code> 的才會。這個 rejection 一路上到行程頂端，而 Node 對未處理的 rejection（unhandled rejection）的預設行為，就是把它當成未捕捉的例外（uncaught exception）丟出來。</p>
+<p>自從第 04 課讓畸形的 JSON 有自己的 <code>400</code> 之後，就沒有任何練習或測試看過錯誤防護網回 <code>500</code>。真的讓 處理器 reject 過的兩個練習——第 09 課的地雷、第 11 課的耦合稅——都讓行程直接死掉，而 crash 被當成了 bug 本身。一張死掉的防護網，看起來跟一張活的一模一樣。</p>
+<p><strong>修復。</strong>一個詞：</p>
+<pre><code>      if (req.method !== route.method) continue
+      return await route.handler(req, res, match.groups ?? {})   <span class="c">// await 就是絆線（L03）</span></code></pre>
+<p><strong>證明。</strong>重啟。同一條 curl 現在回 <code>HTTP/1.1 500 Internal Server Error</code>，內文是 <code>{"error":{"code":"INTERNAL","message":"internal error"}}</code>，而 <code>curl -i http://localhost:3322/health</code> 回 <code>200</code>。<code>500</code> 不是好答案。但對一個你沒預料到的請求來說，它是對的答案：對那個用戶端誠實，對其他所有人無害。</p>
+
+<h2>故障二——陌生人</h2>
+<p><strong>注入。</strong>登入，建一篇用完即丟的筆記；記下它的 id（這裡是 <code>1</code>）。接著<strong>不帶 cookie</strong>：</p>
+<pre><code><span class="p">$</span> curl -i -X PUT -H 'content-type: application/json' \
+    -d '{"title":"hijacked"}' http://localhost:3322/notes/1
+HTTP/1.1 200 OK
+location: /notes/1
+
+<span class="p">$</span> curl -i -X DELETE http://localhost:3322/notes/1
+HTTP/1.1 204 No Content</code></pre>
+<p><strong>觀察。</strong>筆記被覆寫，然後消失。再建一篇用完即丟的筆記，換第二個使用者登入做一次：同樣兩個結果。陌生人需要的只有 id。</p>
+<p><strong>診斷。</strong><code>putNoteById</code> 跟 <code>deleteNoteById</code> 沒有 <code>getUser</code> 檢查，也沒有所有權檢查。它們是在第 04 課寫的，那時候還沒有帳號；第 07 課把檢查加到讀取與建立的 處理器 上，就停在那裡。沒有任何測試涵蓋 PUT 或 DELETE，所以沒人發現——也沒人發現它們的錯誤碼從來就沒符合過第 04 課的合約（<code>"validation"</code>，而不是 <code>"VALIDATION"</code>）。沒被測試涵蓋到的程式碼，不會保持正確。</p>
+<p><strong>修復。</strong>兩個處理器都補上「每個處理有主人資源的處理器」早已有的那幾行。PUT 還多需要在 SQL 裡做一件事：</p>
+<pre><code>async function putNoteById(req, res, p) {
+  const me = await getUser(req)
+  if (!me) return fail(res, 401, "UNAUTHENTICATED", "log in first")
+  const id = Number(p.id)
+  const note = parseJson(await readBody(req))
+  if (note === null) return fail(res, 400, "BAD_JSON", "body is not valid JSON")
+  if (!note?.title) return fail(res, 400, "VALIDATION", "title is required")
+  const existed = await q.has(id)
+  try {
+    const saved = await q.upsert(id, note.title, me.id)   <span class="c">// 沒有回傳資料列 = 那篇筆記不是你的</span>
+    if (!saved) return fail(res, 403, "FORBIDDEN", "not your note")
+    return json(res, existed ? 200 : 201, saved, { location: `/notes/${id}` })
+  } catch (error) {
+    if (error.code === '23514') return fail(res, 400, "VALIDATION", "title must be 1-200 chars")
+    throw error
+  }
+}
+
+async function deleteNoteById(req, res, p) {
+  const me = await getUser(req)
+  if (!me) return fail(res, 401, "UNAUTHENTICATED", "log in first")
+  const note = await q.get(Number(p.id))
+  if (!note) return fail(res, 404, "NOT_FOUND", "note not found")
+  if (note.user_id !== me.id) return fail(res, 403, "FORBIDDEN", "not your note")
+  await q.del(note.id)
+  json(res, 204)
+}</code></pre>
+<p>而 <code>utils/db.mjs</code> 裡的 upsert 學會了誰可以更新一列資料：</p>
+<pre><code><span class="c">// 在 sql 裡——INSERT 帶著擁有者；UPDATE 只在擁有者相同時發生</span>
+  upsert: `INSERT INTO notes (id, title, user_id) VALUES ($1, $2, $3)
+           ON CONFLICT (id) DO UPDATE SET title = excluded.title
+           WHERE notes.user_id = excluded.user_id
+           RETURNING *`,
+
+<span class="c">// 在 q 裡——現在要帶擁有者</span>
+  upsert: async (id, title, userId) =&gt; (await pool.query(sql.upsert, [id, title, userId])).rows[0],</code></pre>
+<p>真正關鍵的是 <code>WHERE notes.user_id = excluded.user_id</code> 這一行。少了它，陌生人的 PUT 通過了 <code>401</code> 檢查，upsert 照樣覆寫那一列，<code>RETURNING *</code> 還把它交回去：一道 JavaScript 裡的檢查，被 SQL 無視。又是第 07 課的那條規則——授權住在 <code>WHERE</code> 子句裡。</p>
+<p><strong>證明。</strong>重啟。換一篇新的用完即丟筆記，同樣兩個請求不帶 cookie 現在回 <code>401 UNAUTHENTICATED</code>；以第二個使用者的身分則回 <code>403 FORBIDDEN</code>。擁有者的 <code>GET /notes/1</code> 顯示的仍是原本的標題。而第 06 課的 CHECK 限制，現在在 PUT 上也回 <code>400</code>，跟 POST 一樣。</p>
+
+<h2>故障三——資料庫眨了一下眼</h2>
+<p><strong>注入。</strong>伺服器在跑、沒事做的時候：</p>
+<pre><code><span class="p">$</span> docker restart bd-fresh</code></pre>
+<p><strong>觀察。</strong>伺服器終端機，一眨眼的功夫：</p>
+<pre><code>    throw er; // Unhandled 'error' event
+          ^
+
+error: terminating connection due to administrator command</code></pre>
+<p>結束碼 1——大約在資料庫消失後 60 毫秒，遠早於任何請求進來。</p>
+<p><strong>診斷。</strong>那一行裡藏著三種失敗：</p>
+<ul>
+  <li><strong>連線池（pool）。</strong><code>pg.Pool</code> 保留著閒置的連線。當其中一條失去連線，連線池會發出 <code>'error'</code>——而沒有監聽器的 <code>'error'</code> 事件就是未捕捉的例外。最先弄死你的是這一個。</li>
+  <li><strong>工作者。</strong><code>await tick()</code> 不在任何 <code>try</code> 裡。資料庫一消失，<code>tick()</code> 就 reject——而 <code>runWorker()</code> 是一個沒被接住的 promise（floating promise）：沒人 await 它、沒人 catch 它。它排在連線池後面幾百毫秒，照樣會要你的命。</li>
+  <li><strong>請求。</strong>停頓期間任何會下查詢的請求也會 reject。那條路屬於故障一，它的修法已經會回 <code>500</code> 了。</li>
+</ul>
+<p>從你加上工作者的那天起，測試套件就一直把它回報給你：</p>
+<pre><code>ℹ Error: A resource generated asynchronous activity after the test ended.
+This activity created the error "Error: Cannot use a pool after calling end on the pool"
+which triggered an unhandledRejection event
+✖ tests/app.test.mjs</code></pre>
+<p><strong>修復，第一部分</strong>——<code>utils/db.mjs</code>，建立連線池之後馬上：</p>
+<pre><code><span class="c">// 失去連線的閒置連線，會在連線池上發出 "error"。</span>
+<span class="c">// 沒有監聽器時，Node 把它當成未捕捉的例外——然後結束。</span>
+pool.on("error", (err) =&gt; console.error("idle client dropped:", err.message))</code></pre>
+<p><strong>修復，第二部分</strong>——工作者。你原本處理工作的 <code>try/catch</code> 原封不動搬進 <code>runJob</code>；外面那個迴圈拿到屬於自己的：</p>
+<pre><code>async function runJob(job, name) {
+  console.log(`${name} claimed job #${job.id} (${job.type})`)
+  try {
+    await handlers[job.type](job.payload)
+    await pool.query("UPDATE jobs SET status = 'done', finished_at = now() WHERE id = $1", [job.id])
+  } catch (err) {
+    console.error(err)
+    await pool.query("UPDATE jobs SET status = 'failed', finished_at = now() WHERE id = $1", [job.id])
+  }
+}
+
+let stopping = false
+
+async function runWorker(name = "w1") {
+  while (!stopping) {
+    try {
+      const job = await tick()
+      if (!job) {
+        await sleep(500)
+        continue
+      }
+      await runJob(job, name)
+    } catch (err) {
+      console.error(`${name}: queue unreachable — retrying`, err.message)
+      await sleep(500)
+    }
+  }
+}
+const worker = runWorker()
+
+export async function stopWorker() {
+  stopping = true
+  await worker
+}</code></pre>
+<p><code>stopping</code> 跟 <code>stopWorker()</code> 在這裡出現，理由很單純：一個什麼都撐得過的迴圈，也必須能夠停下來。測試今天就需要它；故障五的部署訊號也需要它。所以 <code>tests/app.test.mjs</code> 的收尾多了一行、一個 import：</p>
+<pre><code>import { start, stopWorker } from "../server7.mjs"
+…
+test.after(async () =&gt; {
+  await stopWorker()
+  app?.closeAllConnections()
+  await app?.close()
+  await pool.end()
+})</code></pre>
+<p>三個資源，三次關閉：伺服器、工作者、連線池。第 08 課的收尾只關了其中兩個。</p>
+<p><strong>證明。</strong>再一次 <code>docker restart bd-fresh</code>。伺服器還活著，終端機上看得見兩個新主人各自在做工：</p>
+<pre><code>idle client dropped: terminating connection due to administrator command
+w1: queue unreachable — retrying …</code></pre>
+<p>Postgres 還沒回來的時候，<code>curl -i http://localhost:3322/health</code> 回 <code>503 UNHEALTHY</code>——第 09 課的健康檢查，終於開得了口；在此之前，行程總是在它開口之前就死了。需要資料庫的請求回 <code>500 INTERNAL</code>，而行程活了下來。Postgres 回來之後，<code>/health</code> 回 <code>200</code>，佇列接著消化。</p>
+<p><code>docker restart</code> 太快，來不及看到 <code>503</code>。想不用搶時間就看得到：<code>docker stop bd-fresh</code>，curl <code>/health</code>（<code>503</code>），<code>docker start bd-fresh</code>，再 curl 一次（<code>200</code>）。</p>
+
+<h2>故障四——工作做到一半時 crash</h2>
+<p><strong>注入。</strong>送出一次匯出，在狀態變成 <code>running</code> 的那一瞬間砍掉行程，然後重啟，再開第二個終端機看那一列——先把 pid 取好，因為匯出只跑一秒：</p>
+<pre><code><span class="p">$</span> curl -s -i -X POST -b "sid=YOUR_SID" http://localhost:3322/exports
+<span class="c"># 記下 Location 標頭，例如 /jobs/12</span>
+<span class="p">$</span> JOB=http://localhost:3322/jobs/12
+<span class="p">$</span> PID=$(lsof -ti :3322 -sTCP:LISTEN)
+<span class="p">$</span> until curl -s -b "sid=YOUR_SID" $JOB | grep -q '"status":"running"'; do sleep 0.1; done
+<span class="p">$</span> kill -9 $PID
+<span class="p">$</span> npm start
+<span class="p">$</span> docker exec -it bd-fresh psql -U postgres
+postgres=# SELECT id, status, started_at FROM jobs ORDER BY id DESC LIMIT 3;</code></pre>
+<p><strong>觀察。</strong>那一列寫著 <code>running</code>。等一分鐘。它還是寫著 <code>running</code>。沒有任何工作者在跑它，以後也不會有。</p>
+<p><strong>診斷。</strong><code>tick()</code> 找的是 <code>status = 'pending'</code>。crash 之前被認領的工作是 <code>running</code>，所以新的工作者永遠看不到它。重啟救得回排隊中的工作，救不回進行中的工作。</p>
+<p>第 11 課跟你說的恰恰相反——工作做到一半被砍、重啟之後，新的工作者會把那份工作做完。那是錯的，那一頁現在已經更正。沒有期限的認領不是持久性；它是一列會說謊的資料。</p>
+<p><strong>修復——租約（lease）。</strong><em><code>running</code> 的時間超過 <code>LEASE_MS</code>，就代表沒人在跑它。</em>把被遺棄的工作放回隊伍——但不能永遠放：每次認領都算一次嘗試，嘗試次數（attempts）用完的工作就放棄。新的 migration <code>utils/migrations/0006_job_attempts.sql</code>，然後 <code>node --env-file=.env utils/migrate.mjs</code>：</p>
+<pre><code>ALTER TABLE jobs ADD COLUMN attempts INT NOT NULL DEFAULT 0;</code></pre>
+<p>工作者裡，<code>tick()</code> 的上方：</p>
+<pre><code><span class="c">// 工作者死掉的工作回到隊伍——但只有這麼多次</span>
+const LEASE_MS = 10_000
+const MAX_ATTEMPTS = 3
+
+async function reap() {
+  const {rows} = await pool.query(
+    "UPDATE jobs SET status = 'pending' WHERE status = 'running' AND started_at &lt; $1 RETURNING id",
+    [new Date(Date.now() - LEASE_MS)])
+  for (const {id} of rows) console.log(`job #${id} was abandoned — back to pending`)
+}
+
+async function tick() {
+  const {rows} = await pool.query(`
+    UPDATE jobs SET status = 'running', started_at = now(), attempts = attempts + 1
+    WHERE id = (
+      SELECT id FROM jobs WHERE status = 'pending'
+      ORDER BY id LIMIT 1 FOR UPDATE SKIP LOCKED
+    )
+    RETURNING *`)
+  const job = rows?.[0]
+  if (!job) return null
+  if (job.attempts &gt; MAX_ATTEMPTS) {
+    await pool.query("UPDATE jobs SET status = 'failed', finished_at = now() WHERE id = $1", [job.id])
+    console.log(`job #${job.id}: giving up after ${MAX_ATTEMPTS} attempts`)
+    return null
+  }
+  return job
+}</code></pre>
+<p>然後在 <code>runWorker</code> 的迴圈裡，<code>try</code> 的最上面加一行：</p>
+<pre><code>    try {
+      await reap()
+      const job = await tick()</code></pre>
+<p>三個細節值得點出來：</p>
+<ul>
+  <li><strong>租約必須比你最慢的處理器活得久。</strong>你最慢的是 2 秒；10 秒是安全的餘裕。太短的話，還在跑的工作會多出一個工作者——做兩次。</li>
+  <li><strong>嘗試在認領時計數。</strong>一份每次跑都把行程弄死的工作，會被放回、認領、crash、放回……每認領一次 <code>attempts</code> 就加一，第四次認領就拒絕它。沒有這個計數，租約會把一次 crash 變成無窮迴圈。</li>
+  <li><strong>這才是讓「至少一次」成真的東西。</strong>被放回隊伍的工作，處理器會跑第二次。第 11 課的法則——處理器必須冪等（idempotent）——原本是一條工作者自己還觸發不了的規則。現在觸發得了。</li>
+</ul>
+<p><strong>證明。</strong>同樣的砍法，同樣的重啟。開機後大約十秒內，log 印出 <code>job #12 was abandoned — back to pending</code>，接著工作完成；psql 裡那一列是 <code>done</code>，<code>attempts = 2</code>。</p>
+<p><em>加分題。</em>目前會 throw 的處理器直接進 <code>failed</code>。想讓它也重試，就把那一個語句改成 <code>status = 'pending'</code>——認領時的嘗試計數已經替它設好上限。這時一個未知的工作類型會以 <code>failed</code>、<code>attempts = 4</code> 收場：跑三次，然後放棄。</p>
+
+<h2>故障五——部署訊號</h2>
+<p><strong>注入。</strong>同一個匯出、同一個瞬間——但送的是客氣的訊號，而不是 <code>kill -9</code>：</p>
+<pre><code><span class="p">$</span> JOB=http://localhost:3322/jobs/13
+<span class="p">$</span> PID=$(lsof -ti :3322 -sTCP:LISTEN)
+<span class="p">$</span> until curl -s -b "sid=YOUR_SID" $JOB | grep -q '"status":"running"'; do sleep 0.1; done
+<span class="p">$</span> kill -TERM $PID</code></pre>
+<p><strong>觀察。</strong>行程在大約 50 毫秒內消失。psql 裡那件工作還是 <code>running</code>。沒有任何人回應這個訊號，因為沒有人在聽：沒有訊號處理函式時，Node 對 <code>SIGTERM</code>——以及 Ctrl-C 的 <code>SIGINT</code>——的預設行為是立刻終止。</p>
+<p><strong>為什麼它比 Ctrl-C 更要緊。</strong>部署平台（deploy platform）會換掉你的行程，而這裡點名的兩家都會先問一聲。<a href="https://render.com/docs/zero-downtime-deploys">Render</a> 送出 <code>SIGTERM</code> 並等 30 秒；<a href="https://cloud.google.com/run/docs/container-contract">Cloud Run</a> 送出後等 10 秒——然後 <code>SIGKILL</code>。你那封 2 秒的信，在這些秒數裡都綽綽有餘，只要有人在聽。</p>
+<p><strong>修復。</strong><code>const app = createServer(…)</code> 之後：</p>
+<pre><code><span class="c">// 部署平台會送 SIGTERM——把手上的做完，再離開</span>
+async function shutdown() {
+  console.log("shutting down: no new requests, no new jobs")
+  <span class="c">// 現在才做完的請求，不該以 keep-alive 連線的形式繼續留著</span>
+  const sweep = setInterval(() =&gt; app.closeIdleConnections(), 250)
+  await new Promise(resolve =&gt; app.close(resolve))
+  clearInterval(sweep)
+  await stopWorker()
+  await pool.end()
+}
+process.once("SIGTERM", shutdown)
+process.once("SIGINT", shutdown)</code></pre>
+<p>順序是：停止接受新連線，等已經進來的請求（in-flight request）做完；讓工作者把手上的工作跑完；關閉連線池。接著事件迴圈上什麼都不剩，行程自己以結束碼 0 離開——不需要 <code>process.exit</code>：事件迴圈上沒有東西可等，Node 就自己離開了。用 <code>once</code>，不是 <code>on</code>：第二次的 Ctrl-C 就會立刻強制結束行程。</p>
+<p><strong>證明。</strong>再趁著工作在跑的時候送出訊號。log 的順序是這樣：</p>
+<pre><code>w1 claimed job #14 (export_notes)
+shutting down: no new requests, no new jobs
+notes exported for user 3</code></pre>
+<p>訊號之後大約一秒，結束碼 0；那一列是 <code>done</code>。進行中的那個請求拿到了回應；關閉期間才進來的請求會被拒絕。</p>
+<table>
+  <thead><tr><th>訊號</th><th>接得住嗎？</th><th>進行中的工作</th><th>需要租約嗎？</th></tr></thead>
+  <tbody>
+    <tr><td><code>SIGTERM</code> · Ctrl-C</td><td>接得住</td><td>做完，然後以 0 結束</td><td>不需要</td></tr>
+    <tr><td><code>SIGKILL</code>（<code>kill -9</code>）</td><td>永遠接不住</td><td>被留在 <code>running</code></td><td>需要</td></tr>
+  </tbody>
+</table>
+<p>一個限制，講明白：這裡沒有任何東西強迫結束。一個一直不結束的處理器，會讓行程一直撐到平台的 <code>SIGKILL</code>——之後由租約把工作接回去。這是對的順序：做得了的把它做完，只失去不得不失去的。</p>
+
+<h2>第 11 課留下的兩個尾巴</h2>
+<p><strong><code>POST /exports</code> 回 <code>200</code>。</strong>第 11 課的合約說 <code>202</code>：已受理，結果稍後。沒有東西測它，所以沒人發現。一個數字：<code>json(res, 202, …)</code>。</p>
+<p><strong><code>register</code> 是兩筆寫入假裝成一筆。</strong>使用者的 INSERT 跟工作的 INSERT 是兩個獨立的語句。讓第二筆失敗——一個暫時的限制就夠了：</p>
+<pre><code><span class="p">$</span> docker exec -it bd-fresh psql -U postgres
+postgres=# ALTER TABLE jobs ADD CONSTRAINT probe CHECK (type &lt;&gt; 'welcome_email') NOT VALID;</code></pre>
+<p>回到自己的終端機，註冊一個新 email：</p>
+<pre><code><span class="p">$</span> curl -i -X POST -H 'content-type: application/json' \
+    -d '{"email":"ghost@example.dev","password":"secret123"}' http://localhost:3322/auth/register</code></pre>
+<p>得到的回應是 <code>500 INTERNAL</code>。再註冊一次同一個：<code>409 EMAIL_TAKEN</code>。第一次嘗試留下了一個使用者——第 11 課的幽靈帳號，換了一扇門。動手修的時候先把限制移除：</p>
+<pre><code>postgres=# ALTER TABLE jobs DROP CONSTRAINT probe;
+postgres=# \q</code></pre>
+<p>修法是第 06 課的交易（transaction）形狀，每個語句都走同一個 client。先做密碼雜湊——scrypt 很慢，開著的交易不該等它：</p>
+<pre><code>  const hash = await hashPassword(body.password)   <span class="c">// 慢的工作排在交易開啟之前</span>
+  const client = await pool.connect()
+  try {
+    await client.query("BEGIN")
+    const u = (await client.query(
+      "INSERT INTO users (email, password_hash) VALUES ($1, $2) RETURNING id, email",
+      [body.email, hash]
+    )).rows[0];
+    await client.query(
+      "INSERT INTO jobs (type, payload) VALUES ('welcome_email', $1)",
+      [JSON.stringify({email: u.email})]
+    )
+    await client.query("COMMIT")
+    return json(res, 201, u)
+  } catch (err) {
+    await client.query("ROLLBACK").catch(() =&gt; {})
+    if (err.code === "23505") return fail(res, 409, "EMAIL_TAKEN", "this email")
+    throw err
+  } finally {
+    client.release()
+  }</code></pre>
+<p><strong>證明。</strong>把限制加回去（同一行 <code>ADD CONSTRAINT</code>），註冊回 <code>500</code>，而 <code>SELECT * FROM users WHERE email = …</code> 什麼都沒回傳。移除限制，再註冊一次：<code>201</code>。這就是第 11 課說的寄件匣（outbox）概念——<em>發生了什麼</em>跟<em>接下來必須發生什麼</em>要嘛是同一個事實，要嘛兩個都不算。</p>
+
+<h2>驗收關卡——一個指令，一整門課</h2>
+<p>有三件事讓 <code>npm test</code> 今天還當不了那個指令。</p>
+<p><strong>1. 你的探針腳本被當成了測試。</strong><code>export-test.mjs</code> 跟 <code>flow-test.mjs</code> 符合 Node 的 <code>*-test.mjs</code> 樣式，所以 <code>npm test</code> 會執行它們——開發伺服器在跑時打的是它，沒在跑時則以 <code>ECONNREFUSED</code> 收場。把腳本指向真正放測試的目錄：</p>
+<pre><code>"test": "node --test tests/"</code></pre>
+<p><strong>2. 假 SMTP 讓整套測試爬行。</strong>每次註冊都排一封 2 秒的信，而一個工作者按順序消化。給這段延遲一個測試關得掉的名字，放在佇列那一節的最上面，並在 <code>welcome_email</code> 裡使用：</p>
+<pre><code>const EMAIL_MS = Number(process.env.EMAIL_MS ?? 2000)   <span class="c">// 假 SMTP；測試把它設成 0</span></code></pre>
+<p><strong>3. 大部分的合約沒有測試。</strong>全部放進 <code>tests/capstone.test.mjs</code>：</p>
+<pre><code>import test from "node:test"
+import assert from "node:assert/strict"
+import { pool } from "../utils/db.mjs"
+
+<span class="c">// 假 SMTP 在測試裡不花時間——必須在伺服器模組載入之前設定</span>
+process.env.EMAIL_MS = "0"
+const { start, stopWorker } = await import("../server7.mjs")
+
+let app, base
+
+const api = (path, opts = {}) =&gt; fetch(base + path, opts)
+
+const send = (method, path, body, cookie) =&gt; api(path, {
+  method,
+  headers: { "content-type": "application/json", ...(cookie ? { cookie } : {}) },
+  body: body === undefined ? undefined : JSON.stringify(body)
+})
+
+const signUp = async (name) =&gt; {
+  const email = `${name}${Date.now()}@x.dev`
+  await send("POST", "/auth/register", { email, password: "p" })
+  const res = await send("POST", "/auth/login", { email, password: "p" })
+  return res.headers.getSetCookie()[0].split(';')[0]
+}
+
+const jobRow = (id) =&gt;
+  pool.query("SELECT status, attempts FROM jobs WHERE id = $1", [id]).then(r =&gt; r.rows[0])
+
+<span class="c">// 一份「一分鐘前工作者死了」的工作——已經是 `running`，並且用掉了 `attempts` 次嘗試</span>
+const stale = (attempts) =&gt; pool.query(`
+  INSERT INTO jobs (type, payload, status, started_at, attempts)
+  VALUES ('export_notes', $1, 'running', now() - interval '1 minute', $2) RETURNING id`,
+  [JSON.stringify({ userId: 1 }), attempts]).then(r =&gt; r.rows[0].id)
+
+<span class="c">// 輪詢 jobs 資料表，直到那一列到達 `status`（工作者就在這個行程裡跑）</span>
+const until = async (id, status) =&gt; {
+  for (let i = 0; i &lt; 80; i++) {
+    const row = await jobRow(id)
+    if (row.status === status) return row
+    await new Promise(r =&gt; setTimeout(r, 100))
+  }
+  return jobRow(id)
+}
+
+test("a handler that throws answers 500 — and the server is still there", async () =&gt; {
+  app = await start(0)
+  base = `http://localhost:${app.address().port}`
+  const cookie = await signUp("net")
+
+  <span class="c">// 20 位數：塞不進 Postgres 的 integer，所以查詢本身會 reject</span>
+  const odd = await api("/notes/99999999999999999999", { headers: { cookie } })
+  assert.equal(odd.status, 500)
+  assert.equal((await odd.json()).error.code, "INTERNAL")
+
+  <span class="c">// 沒帶 cookie 的陌生人，連查詢都碰不到</span>
+  const anon = await api("/notes/99999999999999999999", { method: "DELETE" })
+  assert.equal(anon.status, 401)
+
+  assert.equal((await api("/health")).status, 200) <span class="c">// 還活著</span>
+})
+
+test("PUT and DELETE /notes/:id belong to the owner", async () =&gt; {
+  const owner = await signUp("owner")
+  const stranger = await signUp("stranger")
+  const id = 100000 + Date.now() % 100000
+  const path = `/notes/${id}`
+
+  const created = await send("PUT", path, { title: "mine" }, owner)
+  assert.equal(created.status, 201)
+  assert.ok(created.headers.get("location"))
+
+  const again = await send("PUT", path, { title: "still mine" }, owner)
+  assert.equal(again.status, 200)
+
+  const asOwner = { method: "DELETE", headers: { cookie: owner } }
+  const asStranger = { method: "DELETE", headers: { cookie: stranger } }
+
+  assert.equal((await send("PUT", path, { title: "hijack" })).status, 401) <span class="c">// 沒 cookie</span>
+  assert.equal((await api(path, { method: "DELETE" })).status, 401)        <span class="c">// 沒 cookie</span>
+
+  <span class="c">// 一個完全登入的陌生人</span>
+  assert.equal((await send("PUT", path, { title: "hijack" }, stranger)).status, 403)
+  assert.equal((await api(path, asStranger)).status, 403)
+  const mine = await api(path, { headers: { cookie: owner } })
+  assert.equal((await mine.json()).title, "still mine")
+
+  <span class="c">// CHECK 限制是 400，跟 POST 一樣（L06）</span>
+  const tooLong = await send("PUT", path, { title: "x".repeat(300) }, owner)
+  assert.equal(tooLong.status, 400)
+
+  assert.equal((await api(path, asOwner)).status, 204)
+  assert.equal((await api(path, asOwner)).status, 404)
+})
+
+test("POST /exports answers 202; the job finishes; strangers get 403", async () =&gt; {
+  const owner = await signUp("jobs")
+  const stranger = await signUp("jobs2")
+
+  assert.equal((await send("POST", "/exports", {})).status, 401) <span class="c">// 沒 cookie</span>
+  const res = await send("POST", "/exports", {}, owner)
+  assert.equal(res.status, 202)
+  const location = res.headers.get("location")
+  assert.ok(location)
+
+  assert.equal((await api(location, { headers: { cookie: stranger } })).status, 403)
+  const done = await until(location.split("/").pop(), "done")
+  assert.equal(done.status, "done")
+  assert.equal(done.attempts, 1)
+})
+
+test("an abandoned job is picked up again; one out of attempts is given up", async () =&gt; {
+  const done = await until(await stale(0), "done")
+  assert.equal(done.status, "done")
+  assert.equal(done.attempts, 1)
+
+  const failed = await until(await stale(3), "failed")
+  assert.equal(failed.status, "failed")
+  assert.equal(failed.attempts, 4)
+})
+
+test.after(async () =&gt; {
+  await stopWorker()
+  app?.closeAllConnections()
+  await app?.close()
+  await pool.end()
+})</code></pre>
+<p><code>npm test</code>：九個測試，九個通過，大約四秒。</p>
+<p>接著，對著完工的伺服器，把這一課的每一個探針重跑一遍。一張表、兩個欄位——期末專題的成績單，前後各量一次：</p>
+<table>
+  <thead><tr><th>你注入的東西</th><th>修之前</th><th>修之後</th></tr></thead>
+  <tbody>
+    <tr><td><code>GET /notes/99999999999999999999</code>，已登入</td><td>行程結束，結束碼 1</td><td><code>500 INTERNAL</code>，行程活著</td></tr>
+    <tr><td><code>PUT</code>／<code>DELETE /notes/:id</code>，不帶 cookie</td><td><code>200</code>／<code>204</code>——被覆寫，然後消失</td><td><code>401 UNAUTHENTICATED</code></td></tr>
+    <tr><td>同上，以另一個已登入的使用者</td><td><code>200</code>／<code>204</code></td><td><code>403 FORBIDDEN</code>，筆記完好</td></tr>
+    <tr><td><code>docker restart bd-fresh</code></td><td><code>Unhandled 'error' event</code>，連線斷掉後約 60 毫秒以結束碼 1 結束</td><td>撐得住；停頓期間 <code>503</code>，之後 <code>200</code></td></tr>
+    <tr><td>工作 <code>running</code> 時 <code>kill -9</code></td><td>永遠卡在 <code>running</code></td><td>約 10 秒時放回佇列，約 11 秒時第 2 次嘗試 <code>done</code></td></tr>
+    <tr><td>工作 <code>running</code> 時 <code>SIGTERM</code></td><td>立刻被殺，工作被留下</td><td>工作做完，約一秒後以結束碼 0 結束</td></tr>
+    <tr><td><code>register</code> 裡工作的 <code>INSERT</code> 失敗</td><td><code>500</code>，接著 <code>409 EMAIL_TAKEN</code>——幽靈帳號</td><td><code>500</code>，沒有資料列；重試得到 <code>201</code></td></tr>
+    <tr><td><code>POST /exports</code></td><td><code>200</code></td><td><code>202 Accepted</code></td></tr>
+    <tr><td><code>npm test</code>，開發伺服器沒開</td><td>8 個測試：5 過、3 失敗</td><td>9 個測試：9 過，約 4 秒</td></tr>
+  </tbody>
+</table>
+<p>最後，使命裡還開著的那一項：公開的 URL。第 09 課的路徑（Render）有文件，而這個服務現在值得部署了。說聲「Cloud Run」，我們一起來估資料庫的價錢。</p>
+
+<h2>這一課沒有修的東西</h2>
+<ul>
+  <li><strong>一個請求就能吃掉你的記憶體。</strong>實測：64 MB 的內文讓行程從大約 60 MB 漲到大約 330 MB。<code>readBody</code> 沒有上限。修法是位元組上限加一個 <code>413</code>——它該跟速率限制、CORS 一起，自成一課。</li>
+  <li><strong>登入沒有速率限制（rate limit）。</strong>一分鐘一千個錯的密碼，就要你的伺服器做一千次 scrypt 雜湊（第 07 課）。</li>
+  <li><strong>別的 origin 上的瀏覽器還叫不了這個 API。</strong>沒有 CORS 標頭。</li>
+  <li><strong>二十位數的 id 回 <code>500</code>，誠實，但不體貼。</strong>下次動那個 處理器 時，驗證 id 並回 <code>400</code>。</li>
+</ul>
+<p>有一個誘惑要抵抗：<code>process.on("unhandledRejection", …)</code> 能讓行程在未處理的 rejection 之後繼續活著，看起來像安全網。它是面具。它讓狀態不明的行程繼續服務流量，並且把下一個 bug 藏起來。在失敗發生的地方接住它。</p>
+
+<h3>四件值得注意到的事</h3>
+<ul>
+  <li><strong>測試只守得住它涵蓋到的範圍。</strong>PUT 跟 DELETE 一個都沒有。少掉的檢查、不符合合約的錯誤碼、少掉的 <code>400</code>——全部從第 04 課起就這樣暴露在外。</li>
+  <li><strong>活著回 <code>500</code>，勝過死掉的沉默。</strong>錯誤防護網不會讓錯誤消失；它讓錯誤變成局部的。一個壞請求，只賠一個壞回應。</li>
+  <li><strong>持久性是一個期限。</strong>「它是一列資料」從來就不夠。死掉的工作者困不住的工作，才叫持久——而這個保證的代價是冪等的處理器。</li>
+  <li><strong>關閉是開啟的一部分。</strong>伺服器、工作者、連線池：你開了什麼，就欠它一次關閉——測試收尾欠，部署訊號也欠。</li>
+</ul>
+
+<h2>練習——注入、觀察、診斷、修復、證明</h2>
+<div class="task">
+  <span class="label">動手做 · 期末專題</span>
+  <ul class="checklist" data-store="bd-l12-drill">
+    <li><span class="box"></span><span class="txt">基準線（baseline）：先停掉開發伺服器，跑 <code>npm test</code>，留下輸出——<code>tests 8 · pass 5 · fail 3</code>。讀那三個失敗；做完這一課，三個你都能解釋</span></li>
+    <li><span class="box"></span><span class="txt">故障一：不帶 cookie 執行 <code>curl -i -X DELETE http://localhost:3322/notes/99999999999999999999</code>——記下 curl 印了什麼、伺服器終端機最後一行錯誤、結束碼。補上 <code>await</code>，重啟，再跑一次：<code>500 INTERNAL</code>，而 <code>/health</code> 回 <code>200</code></span></li>
+    <li><span class="box"></span><span class="txt">故障二：對一篇用完即丟的筆記，先不帶 cookie <code>PUT</code>、再 <code>DELETE</code>，然後換第二個使用者——<code>200</code>、<code>204</code>。補上檢查跟以擁有者限縮的 upsert；再跑一次：<code>401</code>、<code>403</code>；擁有者的標題完好</span></li>
+    <li><span class="box"></span><span class="txt">故障三：伺服器沒事做時執行 <code>docker restart bd-fresh</code>——讀那行 <code>Unhandled 'error' event</code>。補上連線池的監聽器、帶 <code>stopWorker()</code> 的工作者 <code>try/catch</code>，並在測試收尾呼叫它；再重啟一次資料庫——伺服器還活著，<code>/health</code> 先回 <code>503</code> 再回 <code>200</code>（用 <code>docker stop</code>／<code>docker start</code> 來抓 <code>503</code>），而 <code>tests/app.test.mjs</code> 轉綠</span></li>
+    <li><span class="box"></span><span class="txt">故障四：趁匯出還在 <code>running</code> 時 <code>kill -9</code> 伺服器；重啟；確認那一列整整一分鐘都卡在 <code>running</code>。補上 migration、<code>reap()</code> 跟 <code>attempts</code>；再跑一次——<code>job #N was abandoned — back to pending</code>，接著 <code>done</code> 且 <code>attempts = 2</code></span></li>
+    <li><span class="box"></span><span class="txt">故障五：趁匯出還在 <code>running</code> 時送出 <code>SIGTERM</code>——工作被留下。補上 <code>shutdown()</code>；再跑一次——log 顯示工作做完，結束碼是 0，那一列是 <code>done</code></span></li>
+    <li><span class="box"></span><span class="txt">尾巴：<code>POST /exports</code> 回 <code>202</code>；在 <code>jobs</code> 上加一個暫時的 <code>CHECK</code> 限制，<code>register</code> 回 <code>500</code> 而且不留任何使用者——移除限制後，重試得到 <code>201</code></span></li>
+    <li><span class="box"></span><span class="txt">驗收關卡，先停掉開發伺服器：<code>"test": "node --test tests/"</code>、<code>EMAIL_MS</code> 那一行，以及 <code>tests/capstone.test.mjs</code>——<code>npm test</code> 回報 <code>pass 9 · fail 0</code>，大約四秒</span></li>
+    <li><span class="box"></span><span class="txt">對著完工的伺服器，把全部九個探針重跑一遍，並在筆記裡寫下前後對照表——每個一行：你注入了什麼、什麼壞了、哪一行放它走的、哪個測試把它釘住</span></li>
+    <li><span class="box"></span><span class="txt">答辯：用你自己的話告訴 agent（我），為什麼在 <code>try</code> 裡 <code>return</code> 跟 <code>return await</code> 不一樣——還有，為什麼租約讓冪等從「只是明智」變成「非做不可」</span></li>
+  </ul>
+</div>
+
+<h2>檢查你自己</h2>
+<div class="quiz" data-right="正確——直接 return 的 promise 會繞過 catch；await 的才會穿過去。" data-wrong="差一點——正確答案已標出。">
+  <q>處理器 裡的 <code>await</code> reject 了，路由的 <code>try/catch</code> 卻沒有觸發。為什麼？</q>
+  <div class="options">
+    <button class="opt">派發那一行直接 return promise，沒有 await 它</button>
+    <button class="opt">try/catch 只接得住解析器丟出來的錯誤</button>
+    <button class="opt">reject 發生在回應標頭已經送出去之後</button>
+    <button class="opt">事件迴圈把錯誤交在了另一個呼叫堆疊上</button>
+  </div>
+  <p class="feedback"></p>
+</div>
+
+<div class="quiz" data-right="正確——失去連線的閒置連線，會在連線池上發出 'error'。" data-wrong="差一點——正確答案已標出。">
+  <q>Postgres 重啟，你的伺服器以 <code>Unhandled 'error' event</code> 結束。少了什麼？</q>
+  <div class="options">
+    <button class="opt">連線池上一個接住閒置連線錯誤的監聽器</button>
+    <button class="opt">處理器 裡每一條查詢外面各包一層 try/catch</button>
+    <button class="opt">開始服務請求之前不斷重新連線的重試迴圈</button>
+    <button class="opt">啟動時先確認資料庫存在的健康檢查</button>
+  </div>
+  <p class="feedback"></p>
+</div>
+
+<div class="quiz" data-right="正確——而嘗試次數讓一份每次都弄死行程的工作不會無窮迴圈。" data-wrong="差一點——正確答案已標出。">
+  <q>工作者在工作 <code>running</code> 時被砍掉。是什麼把那份工作救回來的？</q>
+  <div class="options">
+    <button class="opt">租約：running 太久，就代表沒人在跑它</button>
+    <button class="opt">輪詢：工作者每次空閒都重新檢查每一列</button>
+    <button class="opt">重試：處理器一直重跑，直到它回報成功為止</button>
+    <button class="opt">觸發器：鎖一解除，資料庫就把工作重新啟動</button>
+  </div>
+  <p class="feedback"></p>
+</div>
+
+<div class="quiz" data-right="正確——租約把它放回佇列，所以同一份工作可能跑第二次。" data-wrong="差一點——正確答案已標出。">
+  <q>為什麼被放回佇列的工作，它的處理器必須冪等？</q>
+  <div class="options">
+    <button class="opt">工作可能跑兩次：crash 前一次，租約後一次</button>
+    <button class="opt">處理器可能逾時：認領時一次，寫入時一次</button>
+    <button class="opt">工作者可能卡住：等鎖一次，等輪詢一次</button>
+    <button class="opt">佇列可能爆滿：重試的塞一次，失敗的再塞一次</button>
+  </div>
+  <p class="feedback"></p>
+</div>
+
+<h2>接著讀（15 分鐘）</h2>
+<p><strong>主要來源：</strong><a href="https://nodejs.org/api/cli.html#--unhandled-rejectionsmode">Node.js 官方 CLI 文件</a>裡的 <code>--unhandled-rejections</code>——一條說明解釋了故障一跟故障三：「throw: Emit <code>unhandledRejection</code>. If this hook is not set, raise the unhandled rejection as an uncaught exception. This is the default.」接著是同一份文件的 <a href="https://nodejs.org/api/http.html#serverclosecallback"><code>server.close()</code></a> 與 <code>closeIdleConnections()</code>——故障五背後的兩個呼叫。第二篇：<a href="https://node-postgres.com/apis/pool">node-postgres 的 pool 事件</a>，<code>error</code> 那一條：「if a pool emits an <code>error</code> event and no listeners are added node will emit an uncaught error and potentially crash your node process.」這一課的每一種故障，都是一份你早就有的文件裡的一句話。</p>
+
+<hr class="rule">
+<div class="footer">
+  <p class="next"><strong>下一課：</strong><a href="0013-your-api-meets-a-browser.html">第 13 課——<em>你的 API 遇見瀏覽器</em></a>：真實的頁面來呼叫你的 API，而瀏覽器扣住了回答——CORS、預檢請求，還有這裡留著沒修的兩道上限（速率與內文）。</p>
+  <p><strong>卡住了？好奇？不同意？</strong>來問你的 agent（我）——<code>try</code> 裡的 <code>return await</code> 跟 <code>return</code>、Node 為什麼選擇在未處理的 rejection 上 crash、租約長度對上處理器時長、各平台的 SIGTERM 寬限期、<code>closeIdleConnections</code> 對上 <code>closeAllConnections</code>，或 <code>process.on("unhandledRejection")</code> 到底是安全網還是陷阱——都歡迎。</p>
+  <p><a href="0000-table-of-contents.html">↑ 課程目錄</a> · 參考卡：<a href="../reference-tw/production-first-aid.html">正式環境急救包</a> · 上一課：<a href="0011-queues.html">第 11 課</a> · <a href="../MISSION.md">Mission</a> · <a href="../RESOURCES.md">Resources</a> · <a href="../lessons/0012-capstone-break-it-on-purpose.html">English</a></p>
+</div>
+
+<script src="../assets/quiz.js"></script>
+<script src="../assets/checklist.js"></script>
+</article>
+<script src="../assets/highlight.js"></script>
+</body>
+</html>

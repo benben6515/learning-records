@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 13 課 · 你的 API 遇見瀏覽器 — Backend Fluency</title>
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/theme.js"></script>
+</head>
+<body>
+<article class="sheet">
+
+<p class="eyebrow">第 13 課 · HTTP</p>
+<h1>你的 API 遇見瀏覽器</h1>
+<p class="lead">到目前為止，每一個用戶端都是 curl。它送出你打的字，並遵守每一條你看不到的規則。今天用戶端是真實瀏覽器裡的一個頁面，而它會做三件 curl 從沒做過的事：除非你的伺服器點頭，否則它拒絕讀取你的回應；只要腳本想，它就送出錯的密碼，要幾次有幾次；人家給它多大的檔案，它就上傳多大。你要把三個都堵住——並且弄清楚其中哪些是瀏覽器的規則、哪些是你的。</p>
+<p class="badges">
+  <span class="badge">約 60 分鐘</span>
+  <span class="badge">動手做</span>
+  <span class="badge">安全</span>
+</p>
+
+<h2>為什麼是這一課</h2>
+<p>你靠寫 <code>fetch()</code> 吃飯，所以這是你早已熟悉的那張圖的另一半。第 01 課畫了請求離開用戶端的樣子；今天你坐在瀏覽器這一端，看它多加了什麼——一個 <code>origin</code> 標頭、一個先行的 <code>OPTIONS</code> 請求、一個有自己規則的 cookie——以及當伺服器的回答不能讓它滿意時，它做什麼。接著你切回伺服器那一端，設下兩道有禮貌的用戶端從來不需要的上限。</p>
+<p><strong>從做完第 12 課的伺服器出發。</strong>五個故障都修好，<code>npm test</code> 全綠。今天的兩個修法靠那份工作：<code>413</code> 需要活著的錯誤防護網，新的測試需要 <code>stopWorker()</code>。</p>
+
+<h2>核心觀念</h2>
+<p><strong>伺服器決定，瀏覽器負責執行——而且只對瀏覽器。</strong>CORS 跟 cookie 規則是你的伺服器許下的承諾，瀏覽器為了它的使用者，要求頁面守住這些承諾。curl 從來不問。所以它們不是你 API 的存取控制；它們是其中屬於瀏覽器的那一半。上限——猜測次數的上限、位元組數的上限——則是屬於伺服器的那一半，對每一種用戶端都生效。</p>
+
+<h2>事前準備——另一個 origin 上的頁面</h2>
+<p>新的 <code>practice/web/</code> 資料夾裡放兩個小檔案。一個靜態伺服器，九行程式碼，都是你第 01 課學過的：</p>
+<pre><code>import { createServer } from "node:http"
+import { readFile } from "node:fs/promises"
+
+const PORT = process.env.PORT ?? 7173
+
+createServer(async (_req, res) =&gt; {
+  res.writeHead(200, { "content-type": "text/html; charset=utf-8" })
+  res.end(await readFile(new URL("index.html", import.meta.url)))
+}).listen(PORT, () =&gt; console.log(`page: http://localhost:${PORT}`))</code></pre>
+<p>然後是頁面：兩個按鈕，都用 <code>credentials: "include"</code> 呼叫 API——<em>帶上我的 cookie，也收下回傳的 cookie</em>：</p>
+<pre><code>&lt;!doctype html&gt;
+&lt;meta charset="utf-8"&gt;
+&lt;title&gt;notes&lt;/title&gt;
+&lt;button id="login"&gt;log in&lt;/button&gt; &lt;button id="load"&gt;load my notes&lt;/button&gt;
+&lt;pre id="out"&gt;&lt;/pre&gt;
+&lt;script&gt;
+  const API = "http://localhost:3322"   // API：同一台機器、不同的 port——所以是不同的 origin
+  const out = document.querySelector("#out")
+
+  const call = async (label, path, options) =&gt; {
+    try {
+      const res = await fetch(API + path, { credentials: "include", ...options }) // 送出並儲存 cookie
+      out.textContent = `${label}: ${res.status}\n${await res.text()}`
+    } catch (err) {
+      out.textContent = `${label}: ${err.message}   ← open the console`
+    }
+  }
+
+  document.querySelector("#login").onclick = () =&gt; call("login", "/auth/login", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ email: "you@example.dev", password: "…" }),
+  })
+  document.querySelector("#load").onclick = () =&gt; call("notes", "/notes")
+&lt;/script&gt;</code></pre>
+<p>把 <code>email</code> 跟 <code>password</code> 換成你自己的帳號。在第二個終端機執行：<code>node web/serve.mjs</code>，然後開啟 <a href="http://localhost:7173">http://localhost:7173</a>，主控台跟網路分頁都打開。</p>
+
+<h2>第一部分——瀏覽器拒絕讀取</h2>
+<p><strong>注入。</strong>按 <em>load my notes</em>。</p>
+<p><strong>觀察。</strong>頁面顯示 <code>notes: Failed to fetch</code>。主控台說明了原因：</p>
+<pre><code>Access to fetch at 'http://localhost:3322/notes' from origin 'http://localhost:7173'
+has been blocked by CORS policy: No 'Access-Control-Allow-Origin' header is present
+on the requested resource.</code></pre>
+<p>而伺服器終端機出現了 <code>GET /notes</code>——它回了 <code>401</code>，一個好端端的 JSON 錯誤。回應送到了。是瀏覽器把它對頁面藏了起來。</p>
+<p><strong>診斷。</strong><strong>origin</strong> 是 scheme＋host＋port。<code>localhost:7173</code> 跟 <code>localhost:3322</code> 三樣裡有兩樣相同，所以是不同的 origin。頁面只能讀取來自自己 origin 的回應，除非回應帶著伺服器的許可——這是<strong>同源政策（same-origin policy）</strong>，由 <strong>CORS</strong>（跨來源資源共用，Cross-Origin Resource Sharing）放寬。瀏覽器有把頁面住在哪裡告訴伺服器，放在一個你從沒見過的標頭裡，因為 curl 從來不送它：</p>
+<pre><code>origin: http://localhost:7173</code></pre>
+<p><strong>修復。</strong>列出你信任的 origin，並在它們的每一個回應裡附上這份許可。在 <code>.env</code> 裡（第 09 課：這屬於部署設定）：</p>
+<pre><code>ALLOWED_ORIGINS=http://localhost:7173</code></pre>
+<p>在 <code>server7.mjs</code> 最上面、<code>PORT</code> 旁邊，以及 <code>createServer</code> 上方的一個函式：</p>
+<pre><code>const ORIGINS = (process.env.ALLOWED_ORIGINS ?? "").split(",").map(s =&gt; s.trim()).filter(Boolean)</code></pre>
+<pre><code>// 第 13 課：列在清單上的 origin 上的瀏覽器，可以讀取我們的回應
+function allowBrowser(req, res) {
+  if (ORIGINS.includes(req.headers.origin)) {
+    res.setHeader("access-control-allow-origin", req.headers.origin)
+    res.setHeader("access-control-allow-credentials", "true")
+    res.setHeader("vary", "origin")
+  }
+}</code></pre>
+<p>在 <code>createServer</code> 回呼的第一行呼叫它，排在路由之前：用 <code>setHeader</code> 設好的標頭會跟著之後的每一個回應一起送出——錯誤合約跟錯誤防護網也不例外。</p>
+<pre><code>const app = createServer(async (req, res) =&gt; {
+  allowBrowser(req, res)</code></pre>
+<p><strong>證明。</strong>重啟，再按一次：<code>notes: 401</code>，後面接著 JSON 錯誤。現在讀得到了。</p>
+<p><strong>再注入一次。</strong>按 <em>log in</em>。一樣是 <code>Failed to fetch</code>——但主控台換了一行：「Response to preflight request doesn't pass access control check」。而伺服器終端機出現一個你從沒寫過的請求：<code>OPTIONS /auth/login</code>。</p>
+<p><strong>診斷。</strong>普通的 <code>GET</code> 直接就出去了。<code>POST</code> 帶著 <code>content-type: application/json</code> 則不會：瀏覽器會<em>先</em>用一個<strong>預檢請求（preflight）</strong>來問許可。它在網路上長這樣：</p>
+<pre><code>OPTIONS /auth/login
+host: localhost:3322
+access-control-request-method: POST
+access-control-request-headers: content-type
+origin: http://localhost:7173</code></pre>
+<p>你的路由表沒有 <code>OPTIONS</code>，所以它回了 <code>405</code>——而一個沒有成功的預檢，會讓真正的請求根本送不出去。路由器早就知道一個路徑允許哪些方法；它建這個集合，是為了寫 <code>Allow</code> 標頭。在 <code>405</code> 的上方把它拿出來再用一次：</p>
+<pre><code>    if (req.method === "OPTIONS" &amp;&amp; allowed.size) {   // 瀏覽器會先問一聲（L13）
+      res.setHeader("access-control-allow-methods", [...allowed].sort().join(", "))
+      res.setHeader("access-control-allow-headers", "content-type")
+      res.writeHead(204)
+      return res.end()
+    }</code></pre>
+<p><strong>證明。</strong>重啟。<em>log in</em> → <code>login: 200</code>。<em>load my notes</em> → <code>notes: 200</code>，帶著你的筆記：session cookie 在第二個請求裡跟著回來了。</p>
+<p>三件事要分清楚：</p>
+<ul>
+  <li><strong>回覆一個列在清單上的 origin，絕不用 <code>*</code>。</strong>只要牽涉 cookie，瀏覽器就拒絕萬用字元。<code>vary: origin</code> 告訴任何快取：這個回應取決於是誰在問。</li>
+  <li><strong><code>access-control-allow-headers</code> 是一份清單，列的是你自己的用戶端會送的標頭</strong>——這裡只有 <code>content-type</code>。前端多送一個標頭，這裡就要多一行，否則瀏覽器會擋下它。</li>
+  <li><strong>CORS 保護不了你的 API。</strong>執行 <code>curl -i -H 'origin: http://evil.example' http://localhost:3322/notes</code>：請求照樣被服務。CORS 保護的是<em>瀏覽器的使用者</em>，讓他們不被別人的頁面利用；把陌生人擋在外面是第 07 課的工作。</li>
+</ul>
+
+<h3>cookie 有它自己的規則</h3>
+<p><strong>注入。</strong>在清單上再加一個 origin——<code>ALLOWED_ORIGINS=http://localhost:7173,http://127.0.0.1:7173</code>——重啟，然後把同一個頁面用 <a href="http://127.0.0.1:7173">http://127.0.0.1:7173</a> 開起來。按 <em>log in</em>，再按 <em>load my notes</em>。</p>
+<p><strong>觀察。</strong><code>login: 200</code>——接著 <code>notes: 401</code>。登入了，又沒登入。</p>
+<p><strong>診斷。</strong>CORS 這關過了。cookie 沒過：從第 07 課開始它就帶著 <code>SameSite=Lax</code>，而那條規則管的是<em>站</em>，不是 origin。<code>localhost</code> 跟 <code>127.0.0.1</code> 是不同的站，所以瀏覽器不讓 <code>Lax</code> 的 cookie 跟著從另一站發出的請求出去。</p>
+<table>
+  <thead><tr><th>頁面 → API</th><th>例子</th><th>需要 CORS？</th><th><code>SameSite=Lax</code> 的 cookie</th></tr></thead>
+  <tbody>
+    <tr><td>同一個 origin</td><td>由 API 自己送出的頁面</td><td>不需要</td><td>會送</td></tr>
+    <tr><td>同一個站、不同的 origin</td><td><code>localhost:7173</code> → <code>localhost:3322</code></td><td>需要</td><td>會送</td></tr>
+    <tr><td>不同的站</td><td><code>127.0.0.1</code> → <code>localhost</code></td><td>需要</td><td>不會送</td></tr>
+  </tbody>
+</table>
+<p>實際的答案是部署面的決定，不是程式碼面的：<strong>把前端跟 API 部署在同一個站上</strong>——<code>app.example.com</code> 跟 <code>api.example.com</code>——然後維持 <code>Lax</code>。另一條路 <code>SameSite=None; Secure</code> 需要 HTTPS，而且我測試的 Chromium 照樣拒收那個 cookie：瀏覽器正在逐步封殺第三方 cookie。</p>
+
+<h2>第二部分——密碼連環攻擊</h2>
+<p><strong>注入。</strong>回到終端機，對你自己的帳號送三十次錯的密碼：</p>
+<pre><code><span class="p">$</span> for i in $(seq 1 30); do curl -s -o /dev/null -w '%{http_code} ' -X POST \
+    -H 'content-type: application/json' \
+    -d '{"email":"you@example.dev","password":"wrong"}' http://localhost:3322/auth/login; done
+401 401 401 401 401 401 401 401 401 401 401 401 401 401 401 401 401 401 401 401 401 401 401 401 401 401 401 401 401 401</code></pre>
+<p><strong>觀察。</strong>三十個 <code>401</code>，大約 0.8 秒。沒有人喊停。每一個都讓伺服器做一次 scrypt 雜湊（第 07 課）——大約 27 毫秒——而且沒有任何東西在數。</p>
+<p><strong>修復。</strong>依 email 分別計算一分鐘內的失敗次數——並且在昂貴的部分<em>之前</em>就叫停：</p>
+<pre><code>// 第 13 課：每個 email 一分鐘五次錯的密碼——第六次得等
+const LIMIT = 5
+const WINDOW_MS = Number(process.env.LOGIN_WINDOW_MS ?? 60_000)
+const attempts = new Map()
+
+function limited(email) {
+  const now = Date.now()
+  const row = attempts.get(email)
+  if (row &amp;&amp; row.resetAt &gt; now) {
+    row.count++
+    return row.count &gt; LIMIT ? Math.ceil((row.resetAt - now) / 1000) : 0
+  }
+  if (attempts.size &gt; 10_000) {          // 只會長大的 Map 就是記憶體洩漏（L10）
+    for (const [key, value] of attempts) if (value.resetAt &lt; now) attempts.delete(key)
+  }
+  attempts.set(email, { count: 1, resetAt: now + WINDOW_MS })
+  return 0
+}</code></pre>
+<p>可以繼續嘗試時 <code>limited()</code> 回 <code>0</code>，不行時回還要等幾秒。<code>login</code> 裡加兩行：</p>
+<pre><code>  const wait = limited(body.email)   // 排在昂貴的雜湊之前：檢查免費，scrypt 不免費
+  if (wait) return fail(res, 429, "TOO_MANY_REQUESTS", "too many attempts", { "retry-after": wait })</code></pre>
+<p>密碼檢查通過之後再加一行：</p>
+<pre><code>  attempts.delete(body.email)         // 真正的使用者進來了：忘掉那些失敗</code></pre>
+<p><strong>證明。</strong>再跑一次迴圈：<code>401 401 401 401 401 429 429 429 …</code>。在後面任何一個加上 <code>-i</code>，會看到 <code>retry-after: 60</code>，L04 狀態碼家族的新成員。再留意時間：上限之前每個回應要 27 毫秒，之後連一毫秒都不到——雜湊根本沒跑。</p>
+<p>三個誠實的限制。計數活在這個行程裡：重啟就清空，兩個實例就是兩個計數器。計數的依據是 email，所以攻擊者猛打<em>你的</em>信箱，被鎖在門外一分鐘的是<em>你</em>——時間窗口這麼短，就是為了這個。還有，在代理伺服器後面，你想拿來當第二個計數依據的 IP，並不是你看到的那一個。真實系統會再加上依 IP 的上限跟遞增的等待時間；這是第一道圍籬。</p>
+
+<h2>第三部分——沉重的內文</h2>
+<p>第 12 課量過這一項，然後留著沒修：64 MB 的內文讓行程從大約 60 MB 漲到大約 330 MB，因為 <code>readBody</code> 人家送多少位元組它就存多少。做出這個檔案，然後送出去：</p>
+<pre><code><span class="p">$</span> { printf '{"email":"big@example.dev","password":"x","pad":"'; head -c 64000000 /dev/zero | tr '\0' a; printf '"}'; } &gt; big.json
+<span class="p">$</span> curl -s -o /dev/null -w '%{http_code}\n' -X POST -H 'content-type: application/json' \
+    --data-binary @big.json http://localhost:3322/auth/register
+201</code></pre>
+<p><strong>修復。</strong>位元組進來的時候就數，超過的部分拒收而不是存起來——在 <code>utils/index.mjs</code>：</p>
+<pre><code>// 第 13 課：超過上限的內文是被拒收，不是被儲存
+export function readBody(req, limit = 1_000_000) {
+  return new Promise((resolve, reject) =&gt; {
+    let size = 0
+    const chunks = []
+    req.on('data', (chunk) =&gt; {
+      size += chunk.length
+      if (size &gt; limit) return reject(tooLarge(limit))   // 內文剩下的部分照樣讀進來，然後丟掉
+      chunks.push(chunk)
+    })
+    req.on('end', () =&gt; resolve(Buffer.concat(chunks).toString()))
+    req.on('error', reject)
+  })
+}
+
+const tooLarge = (limit) =&gt; Object.assign(new Error(`body exceeds ${limit} bytes`), { status: 413, code: "PAYLOAD_TOO_LARGE" })</code></pre>
+<p>reject 的 <code>readBody</code> 會把處理器丟進錯誤防護網——它從第 12 課起是活的，但只認得 <code>500</code>。教它一件事：帶著狀態碼的錯誤，自己知道該回什麼。</p>
+<pre><code>    console.error(err)
+    if (err.status) return fail(res, err.status, err.code, err.message)   // 知道自己狀態碼的錯誤
+    return fail(res, 500, "INTERNAL", "internal error")</code></pre>
+<p><strong>證明。</strong>再送一次同樣的 64 MB：<code>413</code>，大約 8 毫秒，內文是 <code>{"error":{"code":"PAYLOAD_TOO_LARGE",…}}</code>。送的同時盯著行程——前後各跑一次 <code>ps -o rss= -p $(lsof -ti :3322 -sTCP:LISTEN)</code>——數字不會動。</p>
+
+<h2>驗收關卡</h2>
+<p>再加三個測試，放進 <code>tests/limits.test.mjs</code>。CORS 的規則不需要瀏覽器——它們只是標頭：</p>
+<pre><code>import test from "node:test"
+import assert from "node:assert/strict"
+import { pool } from "../utils/db.mjs"
+
+// 測試設定——必須在伺服器模組載入之前設好
+process.env.EMAIL_MS = "0"
+process.env.LOGIN_WINDOW_MS = "300"                 // 把一分鐘縮短
+process.env.ALLOWED_ORIGINS = "http://localhost:7173"
+const { start, stopWorker } = await import("../server7.mjs")
+
+let app, base
+
+const api = (path, opts = {}) =&gt; fetch(base + path, opts)
+
+const send = (method, path, body, headers = {}) =&gt; api(path, {
+  method,
+  headers: { "content-type": "application/json", ...headers },
+  body: body === undefined ? undefined : JSON.stringify(body)
+})
+
+const signUp = async (name) =&gt; {
+  const noise = Math.random().toString(36).slice(2, 6)
+  const email = `${name}${Date.now()}${noise}@x.dev`
+  assert.equal((await send("POST", "/auth/register", { email, password: "p" })).status, 201)
+  return email
+}
+
+test("a listed origin may read responses and preflight; nobody else gets CORS headers", async () =&gt; {
+  app = await start(0)
+  base = `http://localhost:${app.address().port}`
+  const page = "http://localhost:7173"
+
+  const allowed = await api("/notes", { headers: { origin: page } })
+  assert.equal(allowed.headers.get("access-control-allow-origin"), page)
+  assert.equal(allowed.headers.get("access-control-allow-credentials"), "true")
+
+  const stranger = await api("/notes", { headers: { origin: "http://localhost:9999" } })
+  assert.equal(stranger.headers.get("access-control-allow-origin"), null)
+
+  const curlLike = await api("/notes")
+  assert.equal(curlLike.headers.get("access-control-allow-origin"), null)
+  assert.equal(curlLike.status, 401) // 請求本身照樣被服務；CORS 是瀏覽器的規則
+
+  const preflight = await api("/auth/login", { method: "OPTIONS", headers: {
+    origin: page,
+    "access-control-request-method": "POST",
+    "access-control-request-headers": "content-type",
+  } })
+  assert.equal(preflight.status, 204)
+  assert.equal(preflight.headers.get("access-control-allow-methods"), "POST")
+  assert.equal(preflight.headers.get("access-control-allow-headers"), "content-type")
+
+  const one = await api("/notes/1", { method: "OPTIONS", headers: { origin: page } })
+  assert.equal(one.headers.get("access-control-allow-methods"), "DELETE, GET, PUT")
+  assert.equal((await api("/nope", { method: "OPTIONS", headers: { origin: page } })).status, 404)
+})
+
+test("five wrong passwords, then 429 with Retry-After; a real login resets the count", async () =&gt; {
+  const email = await signUp("rl")
+  for (let i = 0; i &lt; 5; i++) {
+    assert.equal((await send("POST", "/auth/login", { email, password: "wrong" })).status, 401)
+  }
+  const sixth = await send("POST", "/auth/login", { email, password: "wrong" })
+  assert.equal(sixth.status, 429)
+  assert.equal((await sixth.json()).error.code, "TOO_MANY_REQUESTS")
+  assert.ok(Number(sixth.headers.get("retry-after")) &gt;= 1)
+
+  assert.equal((await send("POST", "/auth/login", { email, password: "p" })).status, 429) // 連擁有者也被鎖
+  const other = await signUp("other")
+  assert.equal((await send("POST", "/auth/login", { email: other, password: "wrong" })).status, 401)
+
+  await new Promise(r =&gt; setTimeout(r, 400)) // 時間窗口關閉
+  assert.equal((await send("POST", "/auth/login", { email, password: "p" })).status, 200)
+  for (let i = 0; i &lt; 4; i++) {
+    assert.equal((await send("POST", "/auth/login", { email, password: "wrong" })).status, 401) // 計數重新開始
+  }
+})
+
+test("a body over the limit is 413 — and the server is still there", async () =&gt; {
+  const padding = "x".repeat(1_500_000)
+  const big = `{"email":"big@x.dev","password":"p","pad":"${padding}"}`
+
+  const res = await send("POST", "/auth/register", big)
+  assert.equal(res.status, 413)
+  assert.equal((await res.json()).error.code, "PAYLOAD_TOO_LARGE")
+
+  assert.equal((await api("/health")).status, 200)
+  assert.equal((await send("POST", "/auth/register", { email: `${Date.now()}@x.dev`, password: "p" })).status, 201)
+})
+
+test.after(async () =&gt; {
+  await stopWorker()
+  app?.closeAllConnections()
+  await app?.close()
+  await pool.end()
+})</code></pre>
+<p><code>npm test</code>：十二個測試，十二個通過，大約四秒。</p>
+<table>
+  <thead><tr><th>你注入的東西</th><th>修之前</th><th>修之後</th></tr></thead>
+  <tbody>
+    <tr><td><code>localhost:7173</code> 上的頁面，<code>GET /notes</code></td><td><code>Failed to fetch</code>——沒有 CORS 標頭</td><td><code>401</code>，讀得到</td></tr>
+    <tr><td>頁面，JSON 的 <code>POST /auth/login</code></td><td>預檢 <code>OPTIONS</code> → <code>405</code></td><td><code>204</code>，接著 <code>200</code></td></tr>
+    <tr><td><code>127.0.0.1</code> 上的頁面，同一個 API</td><td colspan="2">CORS 過了，<code>Lax</code> 的 cookie 沒過——這是設計如此；部署在同一個站</td></tr>
+    <tr><td>同一個 email、三十次錯的密碼</td><td>30 個 <code>401</code>，0.8 秒</td><td>5 個 <code>401</code>，接著 <code>429</code>＋<code>retry-after</code></td></tr>
+    <tr><td>64 MB 的請求內文</td><td><code>201</code>，RSS 86 → 333 MB</td><td>約 8 毫秒內回 <code>413</code>，RSS 不動</td></tr>
+  </tbody>
+</table>
+
+<h2>這一課沒有修的東西</h2>
+<ul>
+  <li><strong>沒有請求逾時。</strong>一分鐘只送一個位元組的用戶端，可以在 Node 預設允許的期間內一直佔著一個 socket。</li>
+  <li><strong><code>register</code> 沒有上限。</strong>它也要做雜湊；同樣的圍籬該設在那裡，以 IP 為索引。</li>
+  <li><strong>會改變狀態的路由接受任何 content type。</strong><code>SameSite=Lax</code> 已經讓跨站的表單 POST 帶不了 cookie；要求 <code>application/json</code> 會是第二道鎖。</li>
+  <li><strong>還是沒有公開的 URL。</strong>到時候：頁面真正的 origin 放進 <code>ALLOWED_ORIGINS</code>，頁面跟 API 放在同一個站。</li>
+</ul>
+
+<h3>四件值得注意到的事</h3>
+<ul>
+  <li><strong>失敗的請求有送到伺服器。</strong>相信瀏覽器的錯誤之前，先看伺服器的 log：<code>Failed to fetch</code> 其實是一個已經送達、卻被扣下的 <code>401</code>。</li>
+  <li><strong>預檢是一個你必須路由的請求。</strong>瀏覽器的問題有自己的方法跟標頭；沒有回答，真正的請求就永遠不會送出。</li>
+  <li><strong>origin 跟「站」是不同的詞。</strong>port 決定 origin；名稱決定站。CORS 管的是前者，cookie 管的是後者。</li>
+  <li><strong>上限要排在成本之前。</strong>速率檢查很便宜，所以排在雜湊前面；位元組檢查很便宜，所以排在記憶體前面。</li>
+</ul>
+
+<h2>練習</h2>
+<div class="task">
+  <span class="label">動手做 · 當用戶端的瀏覽器</span>
+  <ul class="checklist" data-store="bd-l13-drill">
+    <li><span class="box"></span><span class="txt">事前準備：<code>web/serve.mjs</code> 跟填上你自己帳號的 <code>web/index.html</code>；<code>node web/serve.mjs</code>；開啟 <code>localhost:7173</code>，主控台跟網路分頁都打開</span></li>
+    <li><span class="box"></span><span class="txt">CORS：按 <em>load my notes</em>——記下主控台那一行，以及伺服器 log 裡的 <code>GET /notes</code>。加上 <code>ALLOWED_ORIGINS</code>、<code>allowBrowser()</code>，並呼叫它；重啟；再按一次——<code>401</code>，讀得到</span></li>
+    <li><span class="box"></span><span class="txt">預檢：按 <em>log in</em>——在兩邊的 log 裡找出 <code>OPTIONS /auth/login</code>。加上 <code>OPTIONS</code> 的分支；重啟；<em>log in</em> → <code>200</code>，<em>load my notes</em> → <code>200</code></span></li>
+    <li><span class="box"></span><span class="txt">證明它不是防護：<code>curl -i -H 'origin: http://evil.example' http://localhost:3322/notes</code>——伺服器照樣回答</span></li>
+    <li><span class="box"></span><span class="txt">cookie 的規則：把 <code>http://127.0.0.1:7173</code> 也列進去，在那裡開啟頁面，登入——<code>200</code>，接著 <code>401</code>。在筆記裡用一行寫下為什麼</span></li>
+    <li><span class="box"></span><span class="txt">速率限制：跑那個三十次錯密碼的迴圈（全部 <code>401</code>，約 0.8 秒）。加上 <code>limited()</code> 跟它的兩行；再跑一次——五個 <code>401</code>，接著是帶 <code>retry-after: 60</code> 的 <code>429</code>，每個不到一毫秒</span></li>
+    <li><span class="box"></span><span class="txt">內文上限：做出 <code>big.json</code>，送出去——<code>201</code>，RSS 跳升。把上限加進 <code>readBody</code>，狀態碼那行加進錯誤防護網；再送一次——幾毫秒內回 <code>413</code>，RSS 不變</span></li>
+    <li><span class="box"></span><span class="txt">驗收關卡：<code>tests/limits.test.mjs</code>——<code>npm test</code> 回報 <code>pass 12 · fail 0</code></span></li>
+    <li><span class="box"></span><span class="txt">用你自己的話向 agent（我）解釋：為什麼 <code>127.0.0.1</code> 的頁面登入成功，卻載入不了筆記——以及你會怎麼調整部署，讓那個頁面能用</span></li>
+  </ul>
+</div>
+
+<h2>檢查你自己</h2>
+<div class="quiz" data-right="正確——同一個 host、不同的 port：不同的 origin，所以同源政策適用。" data-wrong="差一點——正確答案已標出。">
+  <q><code>localhost:7173</code> 上的頁面去 fetch <code>localhost:3322</code>。為什麼瀏覽器扣住回應？</q>
+  <div class="options">
+    <button class="opt">兩者 port 不同，所以是不同的 origin</button>
+    <button class="opt">API 回了 401，而瀏覽器從不公開這種回應</button>
+    <button class="opt">cookie 是 HttpOnly，所以腳本讀不到回應</button>
+    <button class="opt">請求跨了站，所以沒有帶上 cookie</button>
+  </div>
+  <p class="feedback"></p>
+</div>
+
+<div class="quiz" data-right="正確——JSON 的 content type 不在瀏覽器不必先問的那份短名單上。" data-wrong="差一點——正確答案已標出。">
+  <q>為什麼瀏覽器在你的登入請求之前，先送出 <code>OPTIONS /auth/login</code>？</q>
+  <div class="options">
+    <button class="opt">JSON 的 content type 不是簡單標頭，所以先問</button>
+    <button class="opt">瀏覽器送任何憑證之前都要先問過伺服器</button>
+    <button class="opt">每個請求前 session cookie 都要先經伺服器核准</button>
+    <button class="opt">API 的路由列了 POST，所以瀏覽器先確認方法</button>
+  </div>
+  <p class="feedback"></p>
+</div>
+
+<div class="quiz" data-right="正確——127.0.0.1 跟 localhost 是不同的站；Lax 的 cookie 不出門。" data-wrong="差一點——正確答案已標出。">
+  <q>使用者從 <code>127.0.0.1</code> 上的頁面登入（該 origin 已在允許清單），API 在 <code>localhost</code>。筆記回 <code>401</code>。為什麼？</q>
+  <div class="options">
+    <button class="opt">兩者是不同的站，所以 Lax 的 cookie 沒有被帶回來</button>
+    <button class="opt">session 快取裡還留著另一個使用者的舊項目</button>
+    <button class="opt">CORS 標頭只列了 localhost，那個頁面被拒絕</button>
+    <button class="opt">登入的回應根本沒設 cookie，因為密碼是錯的</button>
+  </div>
+  <p class="feedback"></p>
+</div>
+
+<div class="quiz" data-right="正確——檢查不花成本；它擋住的雜湊才是貴的部分。" data-wrong="差一點——正確答案已標出。">
+  <q>速率限制的檢查該放在登入處理器的哪個位置？</q>
+  <div class="options">
+    <button class="opt">密碼雜湊之前：檢查免費，scrypt 不免費</button>
+    <button class="opt">查完使用者之後：不存在的 email 不該用掉一次</button>
+    <button class="opt">錯誤防護網裡：每個失敗的請求都算同一種</button>
+    <button class="opt">寫入 session 之後：只有完整的登入才扣額度</button>
+  </div>
+  <p class="feedback"></p>
+</div>
+
+<h2>接著讀（15 分鐘）</h2>
+<p><strong>主要來源：</strong><a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/CORS">MDN 的 CORS</a>——同源政策、預檢請求，以及哪些請求算是「簡單」的表格。一邊讀，一邊開著這一課的網路分頁，逐行對照。第二篇：<a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Set-Cookie"><code>Set-Cookie</code> 參考文件</a>的 <code>SameSite</code> 一節——三個值，以及各自擋下什麼。另一半：<a href="https://owasp.org/www-community/controls/Blocking_Brute_Force_Attacks">OWASP 談阻擋暴力攻擊</a>，它列出了這一課簡化成一個的兩種計數器：依帳號、依位址。</p>
+
+<hr class="rule">
+<div class="footer">
+  <p class="next"><strong>下一課：</strong>目前沒有排定。第 12 課還開著的：把 server7 移植到 TypeScript（使命指定的技術棧，至今還沒有型別），以及中介軟體（middleware）重構（八個處理器現在重複著同樣兩行）。還有公開的 URL。說一聲你要哪一個。</p>
+  <p><strong>卡住了？好奇？不同意？</strong>來問你的 agent（我）——為什麼 <code>*</code> 跟憑證不能並用、<code>access-control-max-age</code>、反向代理會讓 origin 變成什麼、放在標頭裡的 token 對上 cookie、依 IP 對上依帳號的上限，或該不該要求 <code>application/json</code>——都歡迎。</p>
+  <p><a href="0000-table-of-contents.html">↑ 課程目錄</a> · 參考卡：<a href="../reference-tw/browser-first-aid.html">瀏覽器急救包</a> · 上一課：<a href="0012-capstone-break-it-on-purpose.html">第 12 課</a> · <a href="../MISSION.md">Mission</a> · <a href="../RESOURCES.md">Resources</a> · <a href="../lessons/0013-your-api-meets-a-browser.html">English</a></p>
+</div>
+
+<script src="../assets/quiz.js"></script>
+<script src="../assets/checklist.js"></script>
+</article>
+<script src="../assets/highlight.js"></script>
+</body>
+</html>

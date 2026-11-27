@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>13 · Your API Meets a Browser — Backend Fluency</title>
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/theme.js"></script>
+</head>
+<body>
+<article class="sheet">
+
+<p class="eyebrow">Lesson 13 · HTTP</p>
+<h1>Your API Meets a Browser</h1>
+<p class="lead">Every client so far has been curl. It sends what you type and keeps every rule you cannot see. Today the client is a page in a real browser, and it does three things curl never did: it refuses to read your response unless your server says so, it will send a wrong password as many times as a script likes, and it will upload whatever it is handed. You close all three — and you learn which of them is the browser's rule and which is yours.</p>
+<p class="badges">
+  <span class="badge">~60 min</span>
+  <span class="badge">hands-on</span>
+  <span class="badge">security</span>
+</p>
+
+<h2>Why this lesson</h2>
+<p>You write <code>fetch()</code> for a living, so this is the other half of a picture you already know. L01 drew the request leaving a client; today you sit at the browser and watch what it adds — an <code>origin</code> header, a preliminary <code>OPTIONS</code> request, a cookie with rules of its own — and what it does when the server's answer does not satisfy it. Then you switch back to the server and set two limits that a polite client never needed.</p>
+<p><strong>Start from the finished L12 server.</strong> All five faults fixed, <code>npm test</code> green. Two of today's fixes lean on that work: the <code>413</code> needs a living error net, and the new tests need <code>stopWorker()</code>.</p>
+
+<h2>The one idea</h2>
+<p><strong>The server decides, the browser enforces — and only for browsers.</strong> CORS and cookie rules are promises your server makes, and the browser holds a page to them on behalf of its user. curl never asks. So they are not access control for your API; they are the browser's half of it. Limits — on guesses and on bytes — are the server's half, and they apply to everyone.</p>
+
+<h2>Setup — a page on another origin</h2>
+<p>Two small files in a new <code>practice/web/</code> folder. A static server, nine lines of what you already know from L01:</p>
+<pre><code>import { createServer } from "node:http"
+import { readFile } from "node:fs/promises"
+
+const PORT = process.env.PORT ?? 7173
+
+createServer(async (_req, res) =&gt; {
+  res.writeHead(200, { "content-type": "text/html; charset=utf-8" })
+  res.end(await readFile(new URL("index.html", import.meta.url)))
+}).listen(PORT, () =&gt; console.log(`page: http://localhost:${PORT}`))</code></pre>
+<p>And the page: two buttons, one calling the API with <code>credentials: "include"</code> — <em>send my cookies, and store the ones that come back</em>:</p>
+<pre><code>&lt;!doctype html&gt;
+&lt;meta charset="utf-8"&gt;
+&lt;title&gt;notes&lt;/title&gt;
+&lt;button id="login"&gt;log in&lt;/button&gt; &lt;button id="load"&gt;load my notes&lt;/button&gt;
+&lt;pre id="out"&gt;&lt;/pre&gt;
+&lt;script&gt;
+  const API = "http://localhost:3322"   // the API: same machine, different port — so a different origin
+  const out = document.querySelector("#out")
+
+  const call = async (label, path, options) =&gt; {
+    try {
+      const res = await fetch(API + path, { credentials: "include", ...options })   // send and store cookies
+      out.textContent = `${label}: ${res.status}\n${await res.text()}`
+    } catch (err) {
+      out.textContent = `${label}: ${err.message}   ← open the console`
+    }
+  }
+
+  document.querySelector("#login").onclick = () =&gt; call("login", "/auth/login", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ email: "you@example.dev", password: "…" }),
+  })
+  document.querySelector("#load").onclick = () =&gt; call("notes", "/notes")
+&lt;/script&gt;</code></pre>
+<p>Put your own account in the <code>email</code> and <code>password</code> fields. Run it in a second terminal: <code>node web/serve.mjs</code>, then open <a href="http://localhost:7173">http://localhost:7173</a> with the server's console and the network tab visible.</p>
+
+<h2>Part 1 — the browser refuses to read</h2>
+<p><strong>Inject.</strong> Click <em>load my notes</em>.</p>
+<p><strong>Observe.</strong> The page says <code>notes: Failed to fetch</code>. The console says why:</p>
+<pre><code>Access to fetch at 'http://localhost:3322/notes' from origin 'http://localhost:7173'
+has been blocked by CORS policy: No 'Access-Control-Allow-Origin' header is present
+on the requested resource.</code></pre>
+<p>And the server terminal shows <code>GET /notes</code> — it answered <code>401</code>, a perfectly good JSON error. The response arrived. The browser hid it from the page.</p>
+<p><strong>Diagnose.</strong> An <strong>origin</strong> is scheme + host + port. <code>localhost:7173</code> and <code>localhost:3322</code> share two of three, so they are different origins. A page may only read a response from its own origin unless the response carries the server's permission — the <strong>same-origin policy</strong>, relaxed by <strong>CORS</strong> (Cross-Origin Resource Sharing). The browser told the server where the page lives, in a header you have never seen because curl never sends it:</p>
+<pre><code>origin: http://localhost:7173</code></pre>
+<p><strong>Fix.</strong> List the origins you trust, and answer each of their requests with that permission. In <code>.env</code> (L09: this is deployment configuration):</p>
+<pre><code>ALLOWED_ORIGINS=http://localhost:7173</code></pre>
+<p>At the top of <code>server7.mjs</code>, next to <code>PORT</code>, and one function above <code>createServer</code>:</p>
+<pre><code>const ORIGINS = (process.env.ALLOWED_ORIGINS ?? "").split(",").map(s =&gt; s.trim()).filter(Boolean)</code></pre>
+<pre><code>// lesson 13: a browser on an origin we listed may read our responses
+function allowBrowser(req, res) {
+  if (ORIGINS.includes(req.headers.origin)) {
+    res.setHeader("access-control-allow-origin", req.headers.origin)
+    res.setHeader("access-control-allow-credentials", "true")
+    res.setHeader("vary", "origin")
+  }
+}</code></pre>
+<p>Call it on the first line of the <code>createServer</code> callback, before the router: headers set with <code>setHeader</code> ride along on every later response — the error contract and the error net included.</p>
+<pre><code>const app = createServer(async (req, res) =&gt; {
+  allowBrowser(req, res)</code></pre>
+<p><strong>Prove.</strong> Restart and click again: <code>notes: 401</code>, followed by the JSON error. Readable now.</p>
+<p><strong>Inject again.</strong> Click <em>log in</em>. Still <code>Failed to fetch</code> — but a different console line: “Response to preflight request doesn't pass access control check”. And the server terminal shows a request you never wrote: <code>OPTIONS /auth/login</code>.</p>
+<p><strong>Diagnose.</strong> A plain <code>GET</code> goes straight out. A <code>POST</code> with <code>content-type: application/json</code> does not: the browser asks permission <em>first</em>, with a <strong>preflight</strong> request. This is what it looks like on the wire:</p>
+<pre><code>OPTIONS /auth/login
+host: localhost:3322
+access-control-request-method: POST
+access-control-request-headers: content-type
+origin: http://localhost:7173</code></pre>
+<p>Your router has no <code>OPTIONS</code> route, so it answered <code>405</code> — and a preflight that is not a success stops the real request from ever being sent. The router already knows which methods a path allows; it builds that set to write the <code>Allow</code> header. Reuse it, just above the <code>405</code>:</p>
+<pre><code>    if (req.method === "OPTIONS" &amp;&amp; allowed.size) {   // the browser asks first (L13)
+      res.setHeader("access-control-allow-methods", [...allowed].sort().join(", "))
+      res.setHeader("access-control-allow-headers", "content-type")
+      res.writeHead(204)
+      return res.end()
+    }</code></pre>
+<p><strong>Prove.</strong> Restart. <em>log in</em> → <code>login: 200</code>. <em>load my notes</em> → <code>notes: 200</code> with your notes: the session cookie came back on the second request.</p>
+<p>Three things to keep straight:</p>
+<ul>
+  <li><strong>Echo one listed origin; never <code>*</code>.</strong> With cookies involved the browser refuses a wildcard. <code>vary: origin</code> tells any cache that the answer depends on who asked.</li>
+  <li><strong><code>access-control-allow-headers</code> is a list of what your own client sends</strong> — here, only <code>content-type</code>. A new header on the frontend needs a line here, or the browser blocks it.</li>
+  <li><strong>CORS does not protect your API.</strong> Run <code>curl -i -H 'origin: http://evil.example' http://localhost:3322/notes</code>: the request is served exactly as before. CORS protects <em>browser users</em> from other people's pages; keeping strangers out is L07's job.</li>
+</ul>
+
+<h3>The cookie has its own rule</h3>
+<p><strong>Inject.</strong> Add a second origin to the list — <code>ALLOWED_ORIGINS=http://localhost:7173,http://127.0.0.1:7173</code> — restart, and open the same page as <a href="http://127.0.0.1:7173">http://127.0.0.1:7173</a>. Click <em>log in</em>, then <em>load my notes</em>.</p>
+<p><strong>Observe.</strong> <code>login: 200</code> — then <code>notes: 401</code>. Logged in, and not logged in.</p>
+<p><strong>Diagnose.</strong> CORS is satisfied. The cookie is not: since L07 it has carried <code>SameSite=Lax</code>, and that rule is about <em>sites</em>, not origins. <code>localhost</code> and <code>127.0.0.1</code> are different sites, so the browser kept a <code>Lax</code> cookie out of a request made from the other one.</p>
+<table>
+  <thead><tr><th>Page → API</th><th>Example</th><th>CORS needed?</th><th><code>SameSite=Lax</code> cookie</th></tr></thead>
+  <tbody>
+    <tr><td>same origin</td><td>a page served by the API itself</td><td>no</td><td>sent</td></tr>
+    <tr><td>same site, different origin</td><td><code>localhost:7173</code> → <code>localhost:3322</code></td><td>yes</td><td>sent</td></tr>
+    <tr><td>different site</td><td><code>127.0.0.1</code> → <code>localhost</code></td><td>yes</td><td>not sent</td></tr>
+  </tbody>
+</table>
+<p>The practical answer is a deployment decision, not a code one: <strong>ship the frontend and the API on the same site</strong> — <code>app.example.com</code> and <code>api.example.com</code> — and keep <code>Lax</code>. The alternative, <code>SameSite=None; Secure</code>, needs HTTPS, and the Chromium I tested refused the cookie anyway: browsers are shutting third-party cookies down.</p>
+
+<h2>Part 2 — the password hammer</h2>
+<p><strong>Inject.</strong> Back in the terminal, thirty wrong passwords for your own account:</p>
+<pre><code><span class="p">$</span> for i in $(seq 1 30); do curl -s -o /dev/null -w '%{http_code} ' -X POST \
+    -H 'content-type: application/json' \
+    -d '{"email":"you@example.dev","password":"wrong"}' http://localhost:3322/auth/login; done
+401 401 401 401 401 401 401 401 401 401 401 401 401 401 401 401 401 401 401 401 401 401 401 401 401 401 401 401 401 401</code></pre>
+<p><strong>Observe.</strong> Thirty <code>401</code>s in about 0.8 seconds. Nobody said stop. Each one cost the server one scrypt hash (L07) — about 27 ms — and nothing is counting.</p>
+<p><strong>Fix.</strong> Count the misses, per email, in a one-minute window — and stop <em>before</em> the expensive part:</p>
+<pre><code>// lesson 13: five wrong passwords a minute per email — the sixth waits
+const LIMIT = 5
+const WINDOW_MS = Number(process.env.LOGIN_WINDOW_MS ?? 60_000)
+const attempts = new Map()
+
+function limited(email) {
+  const now = Date.now()
+  const row = attempts.get(email)
+  if (row &amp;&amp; row.resetAt &gt; now) {
+    row.count++
+    return row.count &gt; LIMIT ? Math.ceil((row.resetAt - now) / 1000) : 0
+  }
+  if (attempts.size &gt; 10_000) {          // a Map that only grows is a leak (L10)
+    for (const [key, value] of attempts) if (value.resetAt &lt; now) attempts.delete(key)
+  }
+  attempts.set(email, { count: 1, resetAt: now + WINDOW_MS })
+  return 0
+}</code></pre>
+<p><code>limited()</code> returns <code>0</code> when the attempt may go ahead, and the seconds left to wait when it may not. Two lines in <code>login</code>:</p>
+<pre><code>  const wait = limited(body.email)   // before the expensive hash: the check is free, scrypt is not
+  if (wait) return fail(res, 429, "TOO_MANY_REQUESTS", "too many attempts", { "retry-after": wait })</code></pre>
+<p>and one more after the password check passes:</p>
+<pre><code>  attempts.delete(body.email)         // the real user got in: forget the misses</code></pre>
+<p><strong>Prove.</strong> Run the loop again: <code>401 401 401 401 401 429 429 429 …</code>. Add <code>-i</code> to one of the late ones and you will find <code>retry-after: 60</code>, a new member of the L04 status family. And notice the timing: before the limit each answer took 27 ms, after it a fraction of one — the hash was never run.</p>
+<p>Three honest limits. The count lives in this process: a restart clears it, and two instances are two counters. The key is the email, so an attacker who hammers <em>your</em> address locks <em>you</em> out for a minute — the window is short for exactly that reason. And behind a proxy the IP you would want as a second key is not the one you see. Real systems add per-IP limits and growing delays; this is the first fence.</p>
+
+<h2>Part 3 — the heavy body</h2>
+<p>L12 measured this one and left it open: a 64 MB body took the process from about 60 MB to about 330 MB, because <code>readBody</code> keeps every byte it is sent. Make the file and send it:</p>
+<pre><code><span class="p">$</span> { printf '{"email":"big@example.dev","password":"x","pad":"'; head -c 64000000 /dev/zero | tr '\0' a; printf '"}'; } &gt; big.json
+<span class="p">$</span> curl -s -o /dev/null -w '%{http_code}\n' -X POST -H 'content-type: application/json' \
+    --data-binary @big.json http://localhost:3322/auth/register
+201</code></pre>
+<p><strong>Fix.</strong> Count the bytes as they arrive, and refuse the rest instead of storing it — in <code>utils/index.mjs</code>:</p>
+<pre><code>// lesson 13: a body over the limit is refused, not stored
+export function readBody(req, limit = 1_000_000) {
+  return new Promise((resolve, reject) =&gt; {
+    let size = 0
+    const chunks = []
+    req.on('data', (chunk) =&gt; {
+      size += chunk.length
+      if (size &gt; limit) return reject(tooLarge(limit))   // the rest of the body is read and thrown away
+      chunks.push(chunk)
+    })
+    req.on('end', () =&gt; resolve(Buffer.concat(chunks).toString()))
+    req.on('error', reject)
+  })
+}
+
+const tooLarge = (limit) =&gt; Object.assign(new Error(`body exceeds ${limit} bytes`), { status: 413, code: "PAYLOAD_TOO_LARGE" })</code></pre>
+<p>A rejected <code>readBody</code> throws the handler into the error net — which since L12 is alive, but only knows <code>500</code>. Teach it one thing: an error that carries a status knows better.</p>
+<pre><code>    console.error(err)
+    if (err.status) return fail(res, err.status, err.code, err.message)   // an error that knows its own status
+    return fail(res, 500, "INTERNAL", "internal error")</code></pre>
+<p><strong>Prove.</strong> Send the same 64 MB again: <code>413</code>, in about 8 milliseconds, with <code>{"error":{"code":"PAYLOAD_TOO_LARGE",…}}</code>. Watch the process while you do it — <code>ps -o rss= -p $(lsof -ti :3322 -sTCP:LISTEN)</code> before and after — and the number does not move.</p>
+
+<h2>The gate</h2>
+<p>Three more tests, in <code>tests/limits.test.mjs</code>. The CORS rules need no browser — they are only headers:</p>
+<pre><code>import test from "node:test"
+import assert from "node:assert/strict"
+import { pool } from "../utils/db.mjs"
+
+// test settings — must be set before the server module loads
+process.env.EMAIL_MS = "0"
+process.env.LOGIN_WINDOW_MS = "300"                 // the minute, shortened
+process.env.ALLOWED_ORIGINS = "http://localhost:7173"
+const { start, stopWorker } = await import("../server7.mjs")
+
+let app, base
+
+const api = (path, opts = {}) =&gt; fetch(base + path, opts)
+
+const send = (method, path, body, headers = {}) =&gt; api(path, {
+  method,
+  headers: { "content-type": "application/json", ...headers },
+  body: body === undefined ? undefined : JSON.stringify(body)
+})
+
+const signUp = async (name) =&gt; {
+  const noise = Math.random().toString(36).slice(2, 6)
+  const email = `${name}${Date.now()}${noise}@x.dev`
+  assert.equal((await send("POST", "/auth/register", { email, password: "p" })).status, 201)
+  return email
+}
+
+test("a listed origin may read responses and preflight; nobody else gets CORS headers", async () =&gt; {
+  app = await start(0)
+  base = `http://localhost:${app.address().port}`
+  const page = "http://localhost:7173"
+
+  const allowed = await api("/notes", { headers: { origin: page } })
+  assert.equal(allowed.headers.get("access-control-allow-origin"), page)
+  assert.equal(allowed.headers.get("access-control-allow-credentials"), "true")
+
+  const stranger = await api("/notes", { headers: { origin: "http://localhost:9999" } })
+  assert.equal(stranger.headers.get("access-control-allow-origin"), null)
+
+  const curlLike = await api("/notes")
+  assert.equal(curlLike.headers.get("access-control-allow-origin"), null)
+  assert.equal(curlLike.status, 401) // the request itself is served; CORS is the browser's rule
+
+  const preflight = await api("/auth/login", { method: "OPTIONS", headers: {
+    origin: page,
+    "access-control-request-method": "POST",
+    "access-control-request-headers": "content-type",
+  } })
+  assert.equal(preflight.status, 204)
+  assert.equal(preflight.headers.get("access-control-allow-methods"), "POST")
+  assert.equal(preflight.headers.get("access-control-allow-headers"), "content-type")
+
+  const one = await api("/notes/1", { method: "OPTIONS", headers: { origin: page } })
+  assert.equal(one.headers.get("access-control-allow-methods"), "DELETE, GET, PUT")
+  assert.equal((await api("/nope", { method: "OPTIONS", headers: { origin: page } })).status, 404)
+})
+
+test("five wrong passwords, then 429 with Retry-After; a real login resets the count", async () =&gt; {
+  const email = await signUp("rl")
+  for (let i = 0; i &lt; 5; i++) {
+    assert.equal((await send("POST", "/auth/login", { email, password: "wrong" })).status, 401)
+  }
+  const sixth = await send("POST", "/auth/login", { email, password: "wrong" })
+  assert.equal(sixth.status, 429)
+  assert.equal((await sixth.json()).error.code, "TOO_MANY_REQUESTS")
+  assert.ok(Number(sixth.headers.get("retry-after")) &gt;= 1)
+
+  assert.equal((await send("POST", "/auth/login", { email, password: "p" })).status, 429) // locked, even for the owner
+  const other = await signUp("other")
+  assert.equal((await send("POST", "/auth/login", { email: other, password: "wrong" })).status, 401)
+
+  await new Promise(r =&gt; setTimeout(r, 400)) // the window closes
+  assert.equal((await send("POST", "/auth/login", { email, password: "p" })).status, 200)
+  for (let i = 0; i &lt; 4; i++) {
+    assert.equal((await send("POST", "/auth/login", { email, password: "wrong" })).status, 401) // the count restarted
+  }
+})
+
+test("a body over the limit is 413 — and the server is still there", async () =&gt; {
+  const padding = "x".repeat(1_500_000)
+  const big = `{"email":"big@x.dev","password":"p","pad":"${padding}"}`
+
+  const res = await send("POST", "/auth/register", big)
+  assert.equal(res.status, 413)
+  assert.equal((await res.json()).error.code, "PAYLOAD_TOO_LARGE")
+
+  assert.equal((await api("/health")).status, 200)
+  assert.equal((await send("POST", "/auth/register", { email: `${Date.now()}@x.dev`, password: "p" })).status, 201)
+})
+
+test.after(async () =&gt; {
+  await stopWorker()
+  app?.closeAllConnections()
+  await app?.close()
+  await pool.end()
+})</code></pre>
+<p><code>npm test</code>: twelve tests, twelve pass, in about four seconds.</p>
+<table>
+  <thead><tr><th>You inject</th><th>Before</th><th>After</th></tr></thead>
+  <tbody>
+    <tr><td>page on <code>localhost:7173</code>, <code>GET /notes</code></td><td><code>Failed to fetch</code> — no CORS header</td><td><code>401</code>, readable</td></tr>
+    <tr><td>page, JSON <code>POST /auth/login</code></td><td>preflight <code>OPTIONS</code> → <code>405</code></td><td><code>204</code>, then <code>200</code></td></tr>
+    <tr><td>page on <code>127.0.0.1</code>, same API</td><td colspan="2">CORS passes, the <code>Lax</code> cookie does not — by design; deploy on one site</td></tr>
+    <tr><td>30 wrong passwords, one email</td><td>30 × <code>401</code>, 0.8 s</td><td>5 × <code>401</code>, then <code>429</code> + <code>retry-after</code></td></tr>
+    <tr><td>64 MB request body</td><td><code>201</code>, RSS 86 → 333 MB</td><td><code>413</code> in ~8 ms, RSS flat</td></tr>
+  </tbody>
+</table>
+
+<h2>What this lesson does not fix</h2>
+<ul>
+  <li><strong>No request timeout.</strong> A client that sends its body one byte a minute holds a socket for as long as Node's default allows.</li>
+  <li><strong><code>register</code> has no limit.</strong> It hashes too; the same fence belongs there, keyed by IP.</li>
+  <li><strong>State-changing routes accept any content type.</strong> <code>SameSite=Lax</code> already keeps cross-site form posts from carrying the cookie; requiring <code>application/json</code> would be a second lock.</li>
+  <li><strong>Still no public URL.</strong> When it comes: the real page origin goes into <code>ALLOWED_ORIGINS</code>, and the page and the API go on one site.</li>
+</ul>
+
+<h3>Four things to notice</h3>
+<ul>
+  <li><strong>The failing request reached the server.</strong> Check the server's log before believing a browser error: <code>Failed to fetch</code> was a <code>401</code> that arrived and was withheld.</li>
+  <li><strong>A preflight is a request you must route.</strong> The browser's question has a method and headers of its own; unanswered, the real request is never sent.</li>
+  <li><strong>Origin and site are different words.</strong> Ports make origins; names make sites. CORS is about the first, cookies about the second.</li>
+  <li><strong>A limit goes before the cost.</strong> The rate check is cheap, so it sits in front of the hash; the byte check is cheap, so it sits in front of memory.</li>
+</ul>
+
+<h2>The drill</h2>
+<div class="task">
+  <span class="label">Hands-on · the browser as a client</span>
+  <ul class="checklist" data-store="bd-l13-drill">
+    <li><span class="box"></span><span class="txt">Setup: <code>web/serve.mjs</code> and <code>web/index.html</code> with your own account; <code>node web/serve.mjs</code>; open <code>localhost:7173</code> with the console and the network tab open</span></li>
+    <li><span class="box"></span><span class="txt">CORS: click <em>load my notes</em> — note the console line and the <code>GET /notes</code> in the server log. Add <code>ALLOWED_ORIGINS</code>, <code>allowBrowser()</code>, and its call; restart; click again — <code>401</code>, readable</span></li>
+    <li><span class="box"></span><span class="txt">Preflight: click <em>log in</em> — find <code>OPTIONS /auth/login</code> in both logs. Add the <code>OPTIONS</code> branch; restart; <em>log in</em> → <code>200</code>, <em>load my notes</em> → <code>200</code></span></li>
+    <li><span class="box"></span><span class="txt">Proof it is not protection: <code>curl -i -H 'origin: http://evil.example' http://localhost:3322/notes</code> — the server answers as before</span></li>
+    <li><span class="box"></span><span class="txt">The cookie's rule: list <code>http://127.0.0.1:7173</code> too, open the page there, log in — <code>200</code>, then <code>401</code>. Write one line in your notes on why</span></li>
+    <li><span class="box"></span><span class="txt">Rate limit: run the thirty-wrong-password loop (all <code>401</code>, ~0.8 s). Add <code>limited()</code> and its two lines; run again — five <code>401</code>, then <code>429</code> with <code>retry-after: 60</code>, in under a millisecond each</span></li>
+    <li><span class="box"></span><span class="txt">Body limit: build <code>big.json</code>, send it — <code>201</code>, and RSS jumps. Add the limit to <code>readBody</code> and the status line to the error net; send again — <code>413</code> in milliseconds, RSS unchanged</span></li>
+    <li><span class="box"></span><span class="txt">Gate: <code>tests/limits.test.mjs</code> — <code>npm test</code> reports <code>pass 12 · fail 0</code></span></li>
+    <li><span class="box"></span><span class="txt">Explain to the agent (me), in your own words, why the <code>127.0.0.1</code> page logged in but could not load its notes — and what you would change about a deploy to make that page work</span></li>
+  </ul>
+</div>
+
+<h2>Check yourself</h2>
+<div class="quiz" data-right="Correct — same host, different port: a different origin, so the same-origin policy applies." data-wrong="Not quite — the correct answer is highlighted.">
+  <q>A page on <code>localhost:7173</code> fetches <code>localhost:3322</code>. Why does the browser withhold the response?</q>
+  <div class="options">
+    <button class="opt">The two have different ports, so they are different origins</button>
+    <button class="opt">The API answered with a 401, which browsers never expose</button>
+    <button class="opt">The cookie is HttpOnly, so scripts cannot read the response</button>
+    <button class="opt">The request crossed sites, so the cookie was not attached</button>
+  </div>
+  <p class="feedback"></p>
+</div>
+
+<div class="quiz" data-right="Correct — a JSON content type is not on the short list the browser sends without asking." data-wrong="Not quite — the correct answer is highlighted.">
+  <q>Why does the browser send <code>OPTIONS /auth/login</code> before your login request?</q>
+  <div class="options">
+    <button class="opt">The JSON content type is not a simple header, so it asks</button>
+    <button class="opt">The browser will never send any credentials without asking the server first</button>
+    <button class="opt">The session cookie must be approved by the server before every request</button>
+    <button class="opt">The API listed POST in its routes, so the browser confirms it</button>
+  </div>
+  <p class="feedback"></p>
+</div>
+
+<div class="quiz" data-right="Correct — 127.0.0.1 and localhost are different sites; a Lax cookie stays home." data-wrong="Not quite — the correct answer is highlighted.">
+  <q>A user logs in from a page on <code>127.0.0.1</code> — its origin already allowed — while the API is on <code>localhost</code>. Notes return <code>401</code>. Why?</q>
+  <div class="options">
+    <button class="opt">They are different sites, so a Lax cookie is not sent back</button>
+    <button class="opt">The session cache still holds the old entry for the other user</button>
+    <button class="opt">The CORS headers name localhost only, so that page's origin is refused</button>
+    <button class="opt">The login response never set a cookie, because the password was wrong</button>
+  </div>
+  <p class="feedback"></p>
+</div>
+
+<div class="quiz" data-right="Correct — the check costs nothing; the hash it guards is the expensive part." data-wrong="Not quite — the correct answer is highlighted.">
+  <q>Where must the rate-limit check sit in the login handler?</q>
+  <div class="options">
+    <button class="opt">Before the password hash: the check is free and scrypt is not</button>
+    <button class="opt">After the user lookup: an unknown email should not cost a try</button>
+    <button class="opt">Inside the error net: every failed request must be counted the same</button>
+    <button class="opt">After the session insert: only fully complete logins consume the whole budget</button>
+  </div>
+  <p class="feedback"></p>
+</div>
+
+<h2>Read next (15 min)</h2>
+<p><strong>Primary source:</strong> <a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/CORS">MDN on CORS</a> — the same-origin policy, the preflight, and the table of which requests are “simple”. Read it with the network tab open from this lesson and match each line. Second read: the <a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Set-Cookie"><code>Set-Cookie</code> reference</a>, the <code>SameSite</code> section — the three values and what each stops. For the other half: <a href="https://owasp.org/www-community/controls/Blocking_Brute_Force_Attacks">OWASP on blocking brute force</a>, which lists the per-account and per-address counters this lesson simplifies into one.</p>
+
+<hr class="rule">
+<div class="footer">
+  <p class="next"><strong>Next:</strong> nothing is scheduled. Still open from L12: a TypeScript port of server7 (the mission's stack, still untyped) and the middleware refactor (eight handlers repeat the same two lines). And the public URL. Say which one.</p>
+  <p><strong>Stuck? Curious? Disagree?</strong> Ask your agent (me) — why <code>*</code> and credentials do not mix, <code>access-control-max-age</code>, what a reverse proxy changes about origins, tokens in a header versus cookies, per-IP versus per-account limits, or whether to require <code>application/json</code> — all fair game.</p>
+  <p><a href="0000-table-of-contents.html">↑ Course index</a> · Reference: <a href="../reference/browser-first-aid.html">Browser First Aid</a> · Previous: <a href="0012-capstone-break-it-on-purpose.html">Lesson 12</a> · <a href="../MISSION.md">Mission</a> · <a href="../RESOURCES.md">Resources</a> · <a href="../lessons-tw/0013-your-api-meets-a-browser.html">繁體中文</a></p>
+</div>
+
+<script src="../assets/quiz.js"></script>
+<script src="../assets/checklist.js"></script>
+</article>
+<script src="../assets/highlight.js"></script>
+</body>
+</html>

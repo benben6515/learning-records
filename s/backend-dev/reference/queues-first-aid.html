@@ -24,7 +24,7 @@
   <tbody>
     <tr><td>Inline <code>await</code></td><td>full duration</td><td>fails with the request</td><td>no</td><td>—</td></tr>
     <tr><td>Fire-and-forget</td><td>no</td><td>work lost, no trace</td><td>no</td><td>no</td></tr>
-    <tr><td>Jobs table + worker</td><td>no</td><td>row survives, worker resumes</td><td>yes</td><td>yes, via SKIP LOCKED</td></tr>
+    <tr><td>Jobs table + worker</td><td>no</td><td>pending row survives; running row is orphaned without a lease</td><td>by hand — or lease + attempts (L12)</td><td>yes, via SKIP LOCKED</td></tr>
     <tr><td>Redis + BullMQ</td><td>no</td><td>yes</td><td>yes + rates, priorities, dashboards</td><td>the industry default</td></tr>
   </tbody>
 </table>
@@ -49,7 +49,7 @@ WHERE id = (
   ORDER BY id LIMIT 1 FOR UPDATE SKIP LOCKED   <span class="c">// second worker skips the locked row</span>
 )
 RETURNING *</code></pre>
-<p class="small">N workers, one table, zero double-work. Then: run the handler, mark <code>done</code> (or <code>failed</code> — a recorded failure beats a lost promise), idle-poll 500ms. Upgrades: <code>LISTEN/NOTIFY</code> to skip the poll, or Redis blocking pops.</p>
+<p class="small">N workers, one table, zero double-work. Then: run the handler, mark <code>done</code> (or <code>failed</code> — a recorded failure beats a lost promise), idle-poll 500ms. A claim needs a deadline — re-queue <code>running</code> rows older than the lease, bounded by an attempts count (<a href="../reference/production-first-aid.html">Production First Aid</a>). Upgrades: <code>LISTEN/NOTIFY</code> to skip the poll, or Redis blocking pops.</p>
 
 <h2>The 202 contract</h2>
 <ul>
@@ -61,7 +61,7 @@ RETURNING *</code></pre>
 <h2>Gotchas worth knowing now</h2>
 <ul>
   <li><strong>Don't queue what the response needs.</strong> Only follow-up work the client didn't ask to wait for goes on the list.</li>
-  <li><strong>At-least-once is the guarantee.</strong> Crash between "work done" and "mark done" → the handler runs again. Idempotent handlers make at-least-once <em>behave</em> like exactly-once — "exactly-once" alone is a marketing term.</li>
+  <li><strong>At-least-once is what a lease buys.</strong> Without one, a job whose worker crashed is orphaned in <code>running</code>. With one, that job runs again — so a handler can run twice. Idempotent handlers make at-least-once <em>behave</em> like exactly-once; "exactly-once" alone is a marketing term.</li>
   <li><strong>Visibility is mandatory.</strong> A queue without a status endpoint is a black hole: jobs sit <code>pending</code> forever and nobody knows. Build the endpoint, keep it.</li>
   <li><strong>Failed needs a story.</strong> Mark <code>failed</code>, look, re-run by hand — fine today. Real systems add retry caps and dead-letter queues; the row already gave failure an address.</li>
   <li><strong>JSONB payload is flexible and unvalidated.</strong> Validate inside the handler; a typo in the producer shows up as a runtime surprise in the worker.</li>
@@ -70,7 +70,7 @@ RETURNING *</code></pre>
 </ul>
 
 <div class="footer">
-  <p><a href="../lessons/0011-queues.html">← Lesson 11</a> · Next up: the capstone · <a href="../lessons/0000-table-of-contents.html">↑ Course index</a> · <a href="../reference-tw/queues-first-aid.html">繁體中文</a></p>
+  <p><a href="../lessons/0011-queues.html">← Lesson 11</a> · <a href="../lessons/0012-capstone-break-it-on-purpose.html">Lesson 12 — the capstone →</a> · <a href="../lessons/0000-table-of-contents.html">↑ Course index</a> · <a href="../reference-tw/queues-first-aid.html">繁體中文</a></p>
 </div>
 
 </article>

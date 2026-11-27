@@ -41,10 +41,10 @@ async function sendWelcomeEmail(email) {
 )).rows[0]
 await sendWelcomeEmail(u.email)           <span class="c">// ← 兩秒住在這裡</span>
 return json(res, 201, u)</code></pre>
-<p>對 register 下 <code>curl -w '%{time_total}\n'</code>：個位數毫秒變成 2.0 秒。然後 <code>npm test</code> 也爬行起來——suite 每次跑會註冊三個使用者。一行程式碼，加上六秒的純等待。</p>
+<p>對 register 下 <code>curl -w '%{time_total}\n'</code>：個位數毫秒變成 2.0 秒。然後 <code>npm test</code> 也爬行起來——整合測試每次跑會註冊兩個新使用者，所以多出約四秒。（第二次的 register 是 409 的重複案例——它在 INSERT 就失敗了，根本走不到寄信那一步。）</p>
 
 <h2>步驟二——耦合稅</h2>
-<p>延遲是客氣的稅。撥一個 <code>SMTP_DOWN</code> 旗標讓假信 throw，register 回 <code>500 INTERNAL</code>——<em>而且</em> INSERT 已經跑完了。SQL 沒問題、密碼沒問題、使用者那列資料也存在——但客戶端看到 500，判定註冊失敗，一重試就拿到 <code>409 EMAIL_TAKEN</code>。幽靈帳號，源自一個放錯位置的 <code>await</code>。兩個失敗領域現在共用同一個狀態碼，你的 L08 合約分不出它們。你在 handler 裡 <code>await</code> 的依賴，就是你的 endpoint 繼承的依賴。</p>
+<p>延遲是客氣的稅。撥一個 <code>SMTP_DOWN</code> 旗標讓假信 throw。INSERT 已經跑完了，使用者那列資料也存在——而處理器的 promise reject 了。以你目前這一行派發來說，這個 rejection 沒有主人，行程直接結束（<a href="0012-capstone-break-it-on-purpose.html">第 12 課</a>，故障一）。重啟，再用同一個 email 註冊一次：<code>409 EMAIL_TAKEN</code>。幽靈帳號，源自一個放錯位置的 <code>await</code>。就算錯誤防護網修好、會回 <code>500</code> 了，兩個失敗領域仍然共用同一個狀態碼，你的 L08 合約還是分不出它們。你在 handler 裡 <code>await</code> 的依賴，就是你的 endpoint 繼承的依賴。</p>
 
 <h2>步驟三——發後不理（fire-and-forget），與它的三個裂縫</h2>
 <p>天真的修法是刪掉一個詞：</p>
@@ -119,7 +119,11 @@ async function runWorker(name = "w1") {
   }
 }
 runWorker()</code></pre>
-<p>扛大樑的子句：<code>FOR UPDATE SKIP LOCKED</code>。內層 SELECT 鎖住它正要認領的那列；第二個工作者的相同查詢會<em>跳過</em>那列鎖住的，拿下一列。N 個工作者、一張表、零重複——整個協調問題用四個詞解決。（真實世界的 Postgres 佇列 pg-boss，基本上就是這條查詢加一件 README 外套。）而且 <code>failed</code> 現在是一個有紀錄、看得見的狀態——消失的 promise 從來給不了你這個。</p>
+<p>扛大樑的子句：<code>FOR UPDATE SKIP LOCKED</code>。內層 SELECT 鎖住它正要認領的那列；第二個工作者的相同查詢會<em>跳過</em>那列鎖住的，拿下一列。N 個工作者、一張表、零重複認領——整個協調問題用四個詞解決。（真實世界的 Postgres 佇列 pg-boss，基本上就是這條查詢加一件 README 外套。）而且 <code>failed</code> 現在是一個有紀錄、看得見的狀態——消失的 promise 從來給不了你這個。</p>
+<div class="callout">
+  <span class="label">更正 · 這個工作者撐不過的兩種情況</span>
+  <p style="margin:0">這個迴圈有兩個過錯，都是我寫的，也都會在<a href="0012-capstone-break-it-on-purpose.html">第 12 課</a>修好。（1）<code>await tick()</code> 不在任何 <code>try</code> 裡，而 <code>runWorker()</code> 是一個沒被接住的 promise（floating promise）——資料庫一連不上，rejection 就沒有主人，行程直接結束。（2）認領沒有期限：工作正在 <code>running</code> 時被砍掉，那一列永遠不會再被認領，因為 <code>tick()</code> 只找 <code>pending</code>。重開機救得回排隊中的工作，救不回進行中的工作——這個缺口要靠租約（lease）補上。</p>
+</div>
 
 <h2>步驟六——202，與狀態查詢 endpoint</h2>
 <p>裂縫 #2 是不可見。用兩個 endpoint 修它——順便看這門課在二十行裡出場多少次：</p>
@@ -155,7 +159,7 @@ async function getJobById(req, res, p) {
   <tbody>
     <tr><td>Inline <code>await</code></td><td>整整 2 秒</td><td>跟著請求一起失敗</td><td>不行</td><td>—</td></tr>
     <tr><td>發後不理</td><td>不等</td><td>工作遺失，無跡可尋</td><td>不行</td><td>不行</td></tr>
-    <tr><td>jobs 表 + 工作者（你建的這個）</td><td>不等</td><td>那列留著，工作者接手</td><td>可以</td><td>可以，靠 SKIP LOCKED</td></tr>
+    <tr><td>jobs 表 + 工作者（你建的這個）</td><td>不等</td><td>pending 的那列留著；running 的那列成了孤兒，直到第 12 課的租約</td><td>只能手動（重跑那一列）</td><td>可以，靠 SKIP LOCKED</td></tr>
     <tr><td>Redis + BullMQ</td><td>不等</td><td>可以</td><td>可以，外加限流、優先序、儀表板</td><td>業界預設</td></tr>
   </tbody>
 </table>
@@ -165,14 +169,14 @@ async function getJobById(req, res, p) {
 <p>三條法則，否則佇列會開始產生小說——跟沒有失效處理的快取同一款：</p>
 <ul>
   <li><strong>回應需要的東西不准排隊。</strong>register 的回應需要使用者那列——它留在原地。只排客戶端沒有要求等的工作。</li>
-  <li><strong>處理器必須冪等（idempotent）。</strong>在「信寄了」和「標記完成」之間 crash → 重啟後處理器再跑一次 → 兩封信。佇列的保證是<em>至少一次（at-least-once）</em>；「恰好一次（exactly-once）」是行銷用語。冪等的處理器（L04 的詞，再度返場）讓至少一次<em>表現得</em>像恰好一次。</li>
+  <li><strong>處理器必須冪等（idempotent）。</strong>在「信寄了」和「標記完成」之間 crash，之後讓工作再跑一次——手動，或靠第 12 課加上的租約（lease）——就會寄出兩封信。佇列的保證是<em>至少一次（at-least-once）</em>；「恰好一次（exactly-once）」是行銷用語。冪等的處理器（L04 的詞，再度返場）讓至少一次<em>表現得</em>像恰好一次。</li>
   <li><strong>可見性是義務。</strong>沒有狀態 endpoint 的佇列是黑洞——工作可以永遠坐著 <code>pending</code> 而無人知曉。你在練習證明黑洞存在之前就先把 endpoint 建好了。留著它。</li>
 </ul>
 <p>至於 <code>failed</code> 的工作：今天你看著表、手動重跑。真實系統會加重試上限與死信佇列（dead-letter queue）。那是升級，不是重新設計——以列為本的設計早就給了失敗一個地址。</p>
 
 <h3>四件值得注意到的事</h3>
 <ul>
-  <li><strong>重開機不會忘記。</strong>工作做到一半砍伺服器、重啟，新的工作者把舊工作做完——因為它從頭到尾就是一列資料。可測試的持久性，練習會測它。</li>
+  <li><strong>重開機記得佇列，不記得進行中的工作。</strong>工作還在 <code>pending</code> 時砍伺服器、重啟，新的工作者會跑它——因為它從頭到尾就是一列資料。工作正在 <code>running</code> 時砍掉，那一列就成了孤兒：認領只找 <code>pending</code>。一種情況持久、另一種情況失憶——第 12 課的租約就是補這個洞。</li>
   <li><strong>工作者就是你的事件迴圈穿制服。</strong><code>sleep</code> 是 <code>setTimeout</code>、認領是一條查詢、每個 <code>await</code> 都讓出控制權。沒有東西被阻塞（L02）——一封慢信拖延的是<em>工作</em>，不是<em>請求</em>。這個反轉就是全部重點。</li>
   <li><strong>202 一直在家族裡。</strong>L04 教過 201 + Location；202 + Location 是同一個形狀，只是把「還沒好」當轉折。你缺的不是框架——是場景。</li>
   <li><strong>SKIP LOCKED 是整堂 Redis 課壓縮成一個子句。</strong>認領工作，讓別人認領不了第二次。當工作者搬到自己的行程——或你需要重試、優先序、吞吐量——那就是 pg-boss（同一張表，已打包）或 Redis + BullMQ（共享記憶體）。詞彙跟你今天手刻的是同一套。</li>
@@ -182,13 +186,13 @@ async function getJobById(req, res, p) {
 <div class="task">
   <span class="label">動手做 · 手刻佇列</span>
   <ul class="checklist" data-store="bd-l11-drill">
-    <li><span class="box"></span><span class="txt">感受：在 register 裡加上 <code>sendWelcomeEmail</code>（假的，2 秒）並 <code>await</code>；前後各跑一次 <code>curl -w '%{time_total}\n'</code>（個位數毫秒 → 約 2000ms）；跑 <code>npm test</code>，感受 suite 多出約 6 秒</span></li>
-    <li><span class="box"></span><span class="txt">感受耦合稅：撥旗標讓假信 throw——SQL 根本沒問題，register 卻回 500 INTERNAL。還原</span></li>
+    <li><span class="box"></span><span class="txt">感受：在 register 裡加上 <code>sendWelcomeEmail</code>（假的，2 秒）並 <code>await</code>；前後各跑一次 <code>curl -w '%{time_total}\n'</code>（個位數毫秒 → 約 2000ms）；跑 <code>npm test</code>，感受測試多出約 4 秒</span></li>
+    <li><span class="box"></span><span class="txt">感受耦合稅：撥旗標讓假信 throw——以你的派發那一行來說，行程會直接結束（第 12 課，故障一）；做完第 12 課之後，它會回 500 INTERNAL，而 SQL 根本沒問題。還原</span></li>
     <li><span class="box"></span><span class="txt">發後不理：拿掉 <code>await</code>，加上 <code>.catch(console.error)</code>；又快了。然後證明裂縫 #1：POST 一次 register，在 2 秒窗口內 Ctrl-C 伺服器，重啟——沒有信、沒有痕跡。留一段註解列出三個裂縫</span></li>
     <li><span class="box"></span><span class="txt">持久化：寫 <code>0005_jobs.sql</code>（如上），跑 <code>node --env-file=.env utils/migrate.mjs</code>，確認資料表</span></li>
     <li><span class="box"></span><span class="txt">把 await 換成 jobs 的 INSERT；register 維持 201、個位數毫秒；在 psql 看 <code>SELECT id, type, status, created_at FROM jobs ORDER BY id DESC LIMIT 5;</code></span></li>
     <li><span class="box"></span><span class="txt">加上工作者：<code>tick()</code> 用 SKIP LOCKED、<code>handlers</code> 對照表、<code>runWorker()</code>；看 status 走過 pending → running → done，感受「回應即時、工作稍後」的那約 2 秒落差</span></li>
-    <li><span class="box"></span><span class="txt">持久性證明：POST 一次 register，在工作 pending 或 running 時砍伺服器，重啟——新的工作者把舊工作做完。對照發後不理那次砍伺服器：這次，什麼都沒丟</span></li>
+    <li><span class="box"></span><span class="txt">持久性證明，兩半都做：POST 一次 register，在工作還是 <code>pending</code> 時砍伺服器，重啟——新的工作者把它跑完；什麼都沒丟。接著在工作 <code>running</code> 時砍掉，重啟，盯著那一列：它會永遠停在 <code>running</code>。第二種情況是真實存在的——第 12 課的故障四從它開始</span></li>
     <li><span class="box"></span><span class="txt">建 POST /exports（202 + Location）與 GET /jobs/:id（200/403/404）；整合測試：輪詢直到 done（設 timeout），並斷言陌生人的工作拿 403——L07 的範圍限縮，這次有測</span></li>
     <li><span class="box"></span><span class="txt">親眼見黑洞：註解掉 <code>runWorker()</code>，POST /exports，看工作永遠坐著 pending；還原後看它被清掉。在筆記寫一行：為什麼狀態 endpoint 不是可選的</span></li>
     <li><span class="box"></span><span class="txt">加分 A：跑第二個工作者（<code>runWorker("w2")</code>）並 log 認領——靠 SKIP LOCKED，沒有任何工作被認領兩次。加分 B：把使用者 INSERT + 工作 INSERT 包進同一個 transaction，L06 風格</span></li>
@@ -219,7 +223,7 @@ async function getJobById(req, res, p) {
 </div>
 
 <div class="quiz" data-right="正確——回應之前寫入，重啟之後接手。" data-wrong="差一點——正確答案已標出。">
-  <q>是什麼讓工作熬過伺服器重啟？</q>
+  <q>是什麼讓 <code>pending</code> 的工作熬過伺服器重啟？</q>
   <div class="options">
     <button class="opt">它是 Postgres 裡的一列，在回應之前就寫入</button>
     <button class="opt">它是一個 Node 在下次開機時續跑的 promise</button>
@@ -245,7 +249,7 @@ async function getJobById(req, res, p) {
 
 <hr class="rule">
 <div class="footer">
-  <p class="next"><strong>下一課：</strong>期末專題——一個部署起來的服務，每課都會出場：路由、REST、SQL、驗證、測試、設定、快取，還有今天的佇列。計畫會刊登在課程目錄。<span class="kicker">排程中</span></p>
+  <p class="next"><strong>下一課：</strong><a href="0012-capstone-break-it-on-purpose.html">第 12 課——<em>期末專題</em></a>：五種故障，由你親手注入，每一個都是 server7 真實的漏洞——從一個請求就能讓行程死亡開始。</p>
   <p><strong>卡住了？好奇？不同意？</strong>來問你的 agent（我）——pg-boss vs BullMQ、cron vs 佇列、LISTEN/NOTIFY vs 輪詢、至少一次 vs 恰好一次、死信佇列、或 PUT /jobs/:id/cancel 到底是不是好主意——都歡迎。</p>
   <p><a href="0000-table-of-contents.html">↑ 課程目錄</a> · 參考卡：<a href="../reference-tw/queues-first-aid.html">佇列急救包</a> · 上一課：<a href="0010-caching.html">第 10 課</a> · <a href="../MISSION.md">Mission</a> · <a href="../RESOURCES.md">Resources</a> · <a href="../lessons/0011-queues.html">English</a></p>
 </div>

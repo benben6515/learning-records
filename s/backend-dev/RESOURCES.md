@@ -30,6 +30,22 @@
   Postgres-backed job queue for Node — the L11 hand-built design, packaged (SKIP LOCKED claiming, retries, expiry, cron). Use for: graduating from the hand-built queue without leaving Postgres.
 - [Docs: BullMQ](https://docs.bullmq.io/)
   Redis-backed queue for Node. Use for: the two-processes / high-throughput graduation path; the vocabulary (queues, jobs, workers, retries) matches L11.
+- [Official: Node.js API docs — `process`](https://nodejs.org/api/process.html#event-unhandledrejection)
+  The runtime's own word on `unhandledRejection` and `--unhandled-rejections` (default `throw`): an unowned rejection is raised as an uncaught exception. Use for: every "why did my process just exit" question (L12's error net and worker faults).
+- [Official: Node.js API docs — `http` server shutdown](https://nodejs.org/api/http.html#serverclosecallback)
+  `server.close()`, `closeIdleConnections()`, `closeAllConnections()`. Use for: graceful shutdown (L12's deploy signal).
+- [Docs: node-postgres — Pool events](https://node-postgres.com/apis/pool)
+  The pool's `error` event for idle clients, and why it needs a listener. Use for: any `pg.Pool` setup (L12's database-restart fault).
+- [Docs: Render — Zero-downtime deploys](https://render.com/docs/zero-downtime-deploys)
+  How a deploy replaces a process: `SIGTERM`, then a shutdown delay (default 30 s), then `SIGKILL`. Use for: deploy-time shutdown behavior on Render.
+- [Docs: Cloud Run — Container contract](https://cloud.google.com/run/docs/container-contract)
+  Port binding, CPU allocation, and the `SIGTERM` → 10 s → `SIGKILL` sequence. Use for: the Cloud Run deployment path.
+- [Reference: MDN — Cross-Origin Resource Sharing (CORS)](https://developer.mozilla.org/en-US/docs/Web/HTTP/CORS)
+  The same-origin policy, the preflight, and which requests are "simple". Use for: every "Failed to fetch" in a browser (L13).
+- [Reference: MDN — Set-Cookie, the SameSite attribute](https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Set-Cookie)
+  The three SameSite values and what each stops. Use for: deciding whether a frontend and an API share a site.
+- [Guide: OWASP — Blocking Brute Force Attacks](https://owasp.org/www-community/controls/Blocking_Brute_Force_Attacks)
+  Per-account and per-address counters, lockouts and their trade-offs. Use for: the upgrade path from L13's single per-email limit.
 
 ## Wisdom (Communities)
 
@@ -45,4 +61,5 @@
 - PostgreSQL deep resources (schema design, indexes, transactions) — partially filled by L06 (pg docs, postgres-first-aid); deeper index/EXPLAIN material when queries get slow.
 - Auth deep-dive (OWASP Authentication Cheat Sheet, session vs JWT essays) — add at the auth unit.
 - ~~Deployment target for the capstone~~ — decided 2026-10: Render free tier (no card, free PG + web service); Fly.io PAYG documented as alternative; VPS (systemd + Caddy) stays open as an optional lesson.
-- TypeScript-backend-specific resources (tsconfig for servers, tsx/node --strip-types workflows) — verify current best practice when Lesson on TS setup ships.
+- TypeScript-backend-specific resources (tsconfig for servers, tsx/node --strip-types workflows) — verify current best practice when the TypeScript-port lesson ships.
+- HTTP hardening (body-size limits, request timeouts, rate limiting, CORS with cookie sessions) — CORS, rate limiting and the body limit shipped in L13; request timeouts are still open, and the OWASP sheet above is the reference for real rate limiting.

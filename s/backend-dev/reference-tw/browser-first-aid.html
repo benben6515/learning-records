@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>瀏覽器急救包 — Backend Fluency</title>
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/theme.js"></script>
+</head>
+<body>
+<article class="sheet ref">
+
+<p class="eyebrow">參考卡 · 12</p>
+<h1>瀏覽器急救包</h1>
+<p class="lead">第 13 課一頁濃縮：哪個詞管哪件事（origin 還是「站」）、CORS 標頭、預檢請求（preflight）、cookie 對照表、速率限制骨架、內文上限骨架，以及瀏覽器會擋、curl 從不擋的那些東西。根基在 <a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/CORS">MDN 的 CORS</a>。列印我。</p>
+
+<h2>規則（把關一切）</h2>
+<p class="small"><strong>伺服器決定，瀏覽器負責執行——而且只對瀏覽器。</strong>CORS 跟 <code>SameSite</code> 是你標頭裡的承諾，由瀏覽器要求頁面守住。curl 不理它們。它們保護的是瀏覽器的使用者，不是你的 API；做這件事的是上限跟驗證。</p>
+
+<h2>origin 還是「站」？</h2>
+<table>
+  <thead><tr><th>詞</th><th>由什麼組成</th><th>管什麼</th></tr></thead>
+  <tbody>
+    <tr><td>origin</td><td>scheme＋host＋port</td><td>CORS</td></tr>
+    <tr><td>站（site）</td><td>scheme＋名稱——port 不算</td><td><code>SameSite</code> cookie</td></tr>
+  </tbody>
+</table>
+<table>
+  <thead><tr><th>頁面 → API</th><th>CORS 標頭？</th><th><code>SameSite=Lax</code> 的 cookie</th></tr></thead>
+  <tbody>
+    <tr><td>同一個 origin</td><td>不需要</td><td>會送</td></tr>
+    <tr><td>同一個站，不同的 port 或子網域</td><td>需要</td><td>會送</td></tr>
+    <tr><td>不同的站</td><td>需要</td><td>不會送——部署在同一個站</td></tr>
+  </tbody>
+</table>
+
+<h2>CORS 標頭</h2>
+<pre><code>const ORIGINS = (process.env.ALLOWED_ORIGINS ?? "").split(",").map(s =&gt; s.trim()).filter(Boolean)
+
+function allowBrowser(req, res) {
+  if (ORIGINS.includes(req.headers.origin)) {
+    res.setHeader("access-control-allow-origin", req.headers.origin)
+    res.setHeader("access-control-allow-credentials", "true")
+    res.setHeader("vary", "origin")
+  }
+}</code></pre>
+<p class="small">在伺服器回呼的第一行呼叫，每個回應就都會帶著它。回覆一個列在清單上的 origin——有 cookie 時絕不用 <code>*</code>。<code>access-control-allow-headers</code> 列的是你自己的用戶端會送的標頭；前端多一個標頭，這裡就要多一行。</p>
+
+<h2>預檢請求</h2>
+<pre><code>    if (req.method === "OPTIONS" &amp;&amp; allowed.size) {   // 瀏覽器會先問一聲（L13）
+      res.setHeader("access-control-allow-methods", [...allowed].sort().join(", "))
+      res.setHeader("access-control-allow-headers", "content-type")
+      res.writeHead(204)
+      return res.end()
+    }</code></pre>
+<p class="small">JSON 的 <code>POST</code> 不是「簡單」請求：瀏覽器會先送出帶著 <code>access-control-request-method</code> 跟 <code>-headers</code> 的 <code>OPTIONS</code>。預檢沒有成功，真正的請求就永遠不會送出。先讀主控台，再讀伺服器 log——你沒寫過的那個請求，兩邊都有。</p>
+
+<h2>速率限制</h2>
+<pre><code>const LIMIT = 5
+const WINDOW_MS = Number(process.env.LOGIN_WINDOW_MS ?? 60_000)
+const attempts = new Map()
+
+function limited(email) {
+  const now = Date.now()
+  const row = attempts.get(email)
+  if (row &amp;&amp; row.resetAt &gt; now) {
+    row.count++
+    return row.count &gt; LIMIT ? Math.ceil((row.resetAt - now) / 1000) : 0
+  }
+  if (attempts.size &gt; 10_000) {          // 只會長大的 Map 就是記憶體洩漏（L10）
+    for (const [key, value] of attempts) if (value.resetAt &lt; now) attempts.delete(key)
+  }
+  attempts.set(email, { count: 1, resetAt: now + WINDOW_MS })
+  return 0
+}</code></pre>
+<p class="small">回 <code>0</code>（可以）或要等的秒數。排在昂貴的雜湊<em>之前</em>檢查；回帶 <code>retry-after</code> 的 <code>429</code>；登入成功就刪掉那個 key。限制：在記憶體裡、每個行程各自一份、依 email 計——所以攻擊者能把受害者鎖在門外一個時間窗口。</p>
+
+<h2>內文上限</h2>
+<pre><code>export function readBody(req, limit = 1_000_000) {
+  return new Promise((resolve, reject) =&gt; {
+    let size = 0
+    const chunks = []
+    req.on('data', (chunk) =&gt; {
+      size += chunk.length
+      if (size &gt; limit) return reject(tooLarge(limit))   // 內文剩下的部分照樣讀進來，然後丟掉
+      chunks.push(chunk)
+    })
+    req.on('end', () =&gt; resolve(Buffer.concat(chunks).toString()))
+    req.on('error', reject)
+  })
+}</code></pre>
+<pre><code>    if (err.status) return fail(res, err.status, err.code, err.message)   // 知道自己狀態碼的錯誤</code></pre>
+<p class="small">邊讀邊數位元組；超過上限就 reject 一個帶著 <code>status: 413</code> 的錯誤，讓錯誤防護網去回答。實測：64 MB 的內文，從記憶體暴漲 250 MB，變成約 8 毫秒內回 <code>413</code>。</p>
+
+<h2>把頁面放到 API 前面之前</h2>
+<ul>
+  <li><strong>把頁面跟 API 放在同一個站</strong>，並把頁面真正的 origin 列進 <code>ALLOWED_ORIGINS</code>。</li>
+  <li><strong>「Failed to fetch」不是診斷結果。</strong>主控台說的是哪條政策；伺服器 log 說的是請求有沒有送到。</li>
+  <li><strong>反向代理可以讓 API 跟頁面落在同一個 origin 上</strong>——那就根本沒有跨來源請求。</li>
+  <li><strong>第 13 課之後仍然開著的：</strong>請求逾時、<code>register</code> 的上限、在會改變狀態的路由上要求 <code>application/json</code>。</li>
+</ul>
+
+<div class="footer">
+  <p><a href="../lessons-tw/0013-your-api-meets-a-browser.html">← 第 13 課</a> · 下一站：依需求——TypeScript 移植、中介軟體，或公開的 URL · <a href="../lessons-tw/0000-table-of-contents.html">↑ 課程目錄</a> · <a href="../reference/browser-first-aid.html">English</a></p>
+</div>
+
+</article>
+<script src="../assets/highlight.js"></script>
+</body>
+</html>

@@ -24,7 +24,7 @@
   <tbody>
     <tr><td>Inline <code>await</code></td><td>整整等完</td><td>跟著請求一起失敗</td><td>不行</td><td>—</td></tr>
     <tr><td>發後不理（fire-and-forget）</td><td>不等</td><td>工作遺失，無跡可尋</td><td>不行</td><td>不行</td></tr>
-    <tr><td>jobs 表 + 工作者（worker）</td><td>不等</td><td>那列留著，工作者接手</td><td>可以</td><td>可以，靠 SKIP LOCKED</td></tr>
+    <tr><td>jobs 表 + 工作者（worker）</td><td>不等</td><td>pending 的那列留著；沒有租約（lease）時，running 的那列成了孤兒</td><td>只能手動——或租約＋嘗試次數（L12）</td><td>可以，靠 SKIP LOCKED</td></tr>
     <tr><td>Redis + BullMQ</td><td>不等</td><td>可以</td><td>可以，外加限流、優先序、儀表板</td><td>業界預設</td></tr>
   </tbody>
 </table>
@@ -49,7 +49,7 @@ WHERE id = (
   ORDER BY id LIMIT 1 FOR UPDATE SKIP LOCKED   <span class="c">// 第二個工作者跳過鎖住的那列</span>
 )
 RETURNING *</code></pre>
-<p class="small">N 個工作者、一張表、零重複。接著：跑處理器、標記 <code>done</code>（或 <code>failed</code>——有紀錄的失敗勝過消失的 promise）、沒事做就每 500ms 輪詢一次。升級路線：<code>LISTEN/NOTIFY</code> 免輪詢，或 Redis 的 blocking pop。</p>
+<p class="small">N 個工作者、一張表、零重複。接著：跑處理器、標記 <code>done</code>（或 <code>failed</code>——有紀錄的失敗勝過消失的 promise）、沒事做就每 500ms 輪詢一次。認領需要期限——把超過租約（lease）的 <code>running</code> 那列放回佇列，並用嘗試次數設上限（見<a href="../reference-tw/production-first-aid.html">正式環境急救包</a>）。升級路線：<code>LISTEN/NOTIFY</code> 免輪詢，或 Redis 的 blocking pop。</p>
 
 <h2>202 合約</h2>
 <ul>
@@ -61,7 +61,7 @@ RETURNING *</code></pre>
 <h2>值得現在就知道的坑</h2>
 <ul>
   <li><strong>回應需要的東西不准排隊。</strong>只有客戶端沒要求等的後續工作上清單。</li>
-  <li><strong>保證是至少一次（at-least-once）。</strong>在「工作做完」與「標記完成」之間 crash → 處理器再跑一次。冪等（idempotent）的處理器讓至少一次<em>表現得</em>像恰好一次——只說「恰好一次」是行銷術語。</li>
+  <li><strong>租約買到的是至少一次（at-least-once）。</strong>沒有租約，工作者 crash 時的工作會卡在 <code>running</code> 成了孤兒。有了租約，那份工作會再跑一次——所以處理器可能跑兩次。冪等（idempotent）的處理器讓至少一次<em>表現得</em>像恰好一次；只說「恰好一次」是行銷術語。</li>
   <li><strong>可見性是義務。</strong>沒有狀態 endpoint 的佇列是黑洞：工作永遠坐著 <code>pending</code> 而無人知曉。把 endpoint 建起來，留著。</li>
   <li><strong>失敗需要一個故事。</strong>標記 <code>failed</code>、查看、手動重跑——今天這樣夠。真實系統會加重試上限與死信佇列（dead-letter queue）；那列資料早就給了失敗一個地址。</li>
   <li><strong>JSONB payload 有彈性但沒驗證。</strong>在處理器裡驗證；生產端一個錯字，會變成工作者裡的執行期驚喜。</li>
@@ -70,7 +70,7 @@ RETURNING *</code></pre>
 </ul>
 
 <div class="footer">
-  <p><a href="../lessons-tw/0011-queues.html">← 第 11 課</a> · 下一站：期末專題 · <a href="../lessons-tw/0000-table-of-contents.html">↑ 課程目錄</a> · <a href="../reference/queues-first-aid.html">English</a></p>
+  <p><a href="../lessons-tw/0011-queues.html">← 第 11 課</a> · <a href="../lessons-tw/0012-capstone-break-it-on-purpose.html">第 12 課——期末專題 →</a> · <a href="../lessons-tw/0000-table-of-contents.html">↑ 課程目錄</a> · <a href="../reference/queues-first-aid.html">English</a></p>
 </div>
 
 </article>

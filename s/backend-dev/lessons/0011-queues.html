@@ -41,10 +41,10 @@ async function sendWelcomeEmail(email) {
 )).rows[0]
 await sendWelcomeEmail(u.email)           <span class="c">// ← the two seconds live here</span>
 return json(res, 201, u)</code></pre>
-<p><code>curl -w '%{time_total}\n'</code> on register: single-digit milliseconds becomes 2.0 seconds. And <code>npm test</code> crawls — the suite registers three users per run. Six seconds of pure waiting, added by one line.</p>
+<p><code>curl -w '%{time_total}\n'</code> on register: single-digit milliseconds becomes 2.0 seconds. And <code>npm test</code> crawls: the integration test registers two new users per run, so it gains about four seconds. (Its second register call is the 409 duplicate — it fails at the INSERT and never reaches the email.)</p>
 
 <h2>Step 2 — the coupling tax</h2>
-<p>Latency is the polite tax. Flip a <code>SMTP_DOWN</code> flag so the fake email throws, and register answers <code>500 INTERNAL</code> — <em>after</em> the INSERT already ran. The SQL was fine, the password was fine, the user row exists — but the client saw a 500, concluded the signup failed, and the retry gets <code>409 EMAIL_TAKEN</code>. Ghost account, from one badly placed <code>await</code>. Two failure domains now share one status code, and your L08 contract can't tell them apart. A dependency you <code>await</code> inside a handler is a dependency your endpoint inherits.</p>
+<p>Latency is the polite tax. Flip a <code>SMTP_DOWN</code> flag so the fake email throws. The INSERT already ran, so the user row exists — and the handler's promise rejects. On your dispatch line as it reads today that rejection has no owner and the process exits (<a href="0012-capstone-break-it-on-purpose.html">L12</a>, Fault 1). Restart, retry the same email: <code>409 EMAIL_TAKEN</code>. Ghost account, from one badly placed <code>await</code>. Even once the error net answers <code>500</code>, two failure domains share one status code, and your L08 contract can't tell them apart. A dependency you <code>await</code> inside a handler is a dependency your endpoint inherits.</p>
 
 <h2>Step 3 — fire-and-forget, and its three cracks</h2>
 <p>The naive fix is one deleted word:</p>
@@ -119,7 +119,11 @@ async function runWorker(name = "w1") {
   }
 }
 runWorker()</code></pre>
-<p>The clause doing the heavy lifting: <code>FOR UPDATE SKIP LOCKED</code>. The inner SELECT locks the row it's about to claim; a second worker's identical query <em>skips</em> that locked row and takes the next one. N workers, one table, zero double-work — the entire coordination problem in four words. (pg-boss, a real Postgres queue, is essentially this query wearing a README.) And <code>failed</code> is now a recorded, visible state — a lost promise never gave you that.</p>
+<p>The clause doing the heavy lifting: <code>FOR UPDATE SKIP LOCKED</code>. The inner SELECT locks the row it's about to claim; a second worker's identical query <em>skips</em> that locked row and takes the next one. N workers, one table, zero double-claims — the entire coordination problem in four words. (pg-boss, a real Postgres queue, is essentially this query wearing a README.) And <code>failed</code> is now a recorded, visible state — a lost promise never gave you that.</p>
+<div class="callout">
+  <span class="label">Correction · what this worker does not survive</span>
+  <p style="margin:0">Two faults in this loop, both mine, both fixed in <a href="0012-capstone-break-it-on-purpose.html">Lesson 12</a>. (1) <code>await tick()</code> sits outside any <code>try</code>, and <code>runWorker()</code> is a floating promise — the moment the database is unreachable, the rejection has no owner and the process exits. (2) The claim has no deadline: a job killed while <code>running</code> is never re-claimed, because <code>tick()</code> only looks for <code>pending</code>. Restart rescues queued work, not work in progress — the lease is what closes that gap.</p>
+</div>
 
 <h2>Step 6 — 202, and the status endpoint</h2>
 <p>Crack #2 was invisibility. Fix it with two endpoints — and notice how much of this course shows up in twenty lines:</p>
@@ -155,7 +159,7 @@ async function getJobById(req, res, p) {
   <tbody>
     <tr><td>Inline <code>await</code></td><td>full 2s</td><td>fails with the request</td><td>no</td><td>—</td></tr>
     <tr><td>Fire-and-forget</td><td>no</td><td>work lost, no trace</td><td>no</td><td>no</td></tr>
-    <tr><td>Jobs table + worker (what you built)</td><td>no</td><td>row survives, worker resumes</td><td>yes</td><td>yes, via SKIP LOCKED</td></tr>
+    <tr><td>Jobs table + worker (what you built)</td><td>no</td><td>pending row survives; running row is orphaned until L12's lease</td><td>by hand (re-run the row)</td><td>yes, via SKIP LOCKED</td></tr>
     <tr><td>Redis + BullMQ</td><td>no</td><td>yes</td><td>yes, plus rates, priorities, dashboards</td><td>the industry default</td></tr>
   </tbody>
 </table>
@@ -165,14 +169,14 @@ async function getJobById(req, res, p) {
 <p>Three laws, or the queue starts generating fiction like any cache without invalidation:</p>
 <ul>
   <li><strong>Don't queue what the response needs.</strong> The register response needs the user row — that stays inline. Only queue work the client didn't ask to wait for.</li>
-  <li><strong>Handlers must be idempotent.</strong> Crash between "email sent" and "mark done" → restart runs the handler again → two emails. Queues deliver <em>at least once</em>; "exactly once" is a marketing term. An idempotent handler (L04's word, back for an encore) makes at-least-once <em>behave</em> like exactly-once.</li>
+  <li><strong>Handlers must be idempotent.</strong> Crash between "email sent" and "mark done", then let the job run again — by hand, or by the lease you add in Lesson 12 — and you send two emails. Queues deliver <em>at least once</em>; "exactly once" is a marketing term. An idempotent handler (L04's word, back for an encore) makes at-least-once <em>behave</em> like exactly-once.</li>
   <li><strong>Visibility is mandatory.</strong> A queue without a status endpoint is a black hole — jobs can sit <code>pending</code> forever and nobody would know. You built the endpoint before the drill proves the black hole. Keep it.</li>
 </ul>
 <p>And when jobs <code>failed</code>: today you look at the table and re-run by hand. Real systems add retry caps and dead-letter queues. That's an upgrade, not a redesign — the row-based design already gave failure an address.</p>
 
 <h3>Four things to notice</h3>
 <ul>
-  <li><strong>Restart doesn't forget.</strong> Kill the server mid-job, restart, and the new worker finishes the old job — because it was a row all along. Durability you can test, and the drill tests it.</li>
+  <li><strong>Restart remembers the queue, not the job in progress.</strong> Kill the server with a job still <code>pending</code>, restart, and the new worker runs it — because it was a row all along. Kill it with a job <code>running</code>, and that row is orphaned: the claim only looks for <code>pending</code>. Durability for one case, amnesia for the other — the lease in Lesson 12 is the fix.</li>
   <li><strong>The worker is your event loop in a uniform.</strong> <code>sleep</code> is <code>setTimeout</code>, the claim is one query, every <code>await</code> yields. Nothing blocks (L02) — a slow email delays <em>jobs</em>, never <em>requests</em>. That inversion is the whole point.</li>
   <li><strong>202 was always in the family.</strong> L04 taught 201 + Location; 202 + Location is the same shape with "not ready yet" as the twist. You didn't need a framework — you needed a scenario.</li>
   <li><strong>SKIP LOCKED is the Redis lesson in one clause.</strong> Claim work so nobody else claims it twice. When the worker moves to its own process — or you need retries, priorities, and throughput — that's pg-boss (same table, packaged) or Redis + BullMQ (shared memory). Same vocabulary you just built by hand.</li>
@@ -182,13 +186,13 @@ async function getJobById(req, res, p) {
 <div class="task">
   <span class="label">Hands-on · the queue, by hand</span>
   <ul class="checklist" data-store="bd-l11-drill">
-    <li><span class="box"></span><span class="txt">Feel it: add <code>sendWelcomeEmail</code> (fake, 2s) awaited inside register; <code>curl -w '%{time_total}\n'</code> one register before and after (single-digit ms → ~2000ms); run <code>npm test</code> and feel the suite gain ~6s</span></li>
-    <li><span class="box"></span><span class="txt">Feel the coupling tax: flip a flag so the fake email throws — register answers 500 INTERNAL while the SQL was never the problem. Revert</span></li>
+    <li><span class="box"></span><span class="txt">Feel it: add <code>sendWelcomeEmail</code> (fake, 2s) awaited inside register; <code>curl -w '%{time_total}\n'</code> one register before and after (single-digit ms → ~2000ms); run <code>npm test</code> and feel the suite gain ~4s</span></li>
+    <li><span class="box"></span><span class="txt">Feel the coupling tax: flip a flag so the fake email throws — on your dispatch line the process exits (L12, Fault 1); after L12 it answers 500 INTERNAL while the SQL was never the problem. Revert</span></li>
     <li><span class="box"></span><span class="txt">Fire-and-forget: drop the <code>await</code>, add <code>.catch(console.error)</code>; fast again. Then prove crack #1: POST a register, Ctrl-C the server inside the 2s window, restart — no email, no trace. Leave a comment listing the three cracks</span></li>
     <li><span class="box"></span><span class="txt">Durify: write <code>0005_jobs.sql</code> (as above), run <code>node --env-file=.env utils/migrate.mjs</code>, confirm the table</span></li>
     <li><span class="box"></span><span class="txt">Swap the await for the jobs INSERT; register still 201 in single-digit ms; watch <code>SELECT id, type, status, created_at FROM jobs ORDER BY id DESC LIMIT 5;</code> in psql</span></li>
     <li><span class="box"></span><span class="txt">Add the worker: <code>tick()</code> with SKIP LOCKED, <code>handlers</code> map, <code>runWorker()</code>; watch status walk pending → running → done, and feel the ~2s lag of "response instant, work later"</span></li>
-    <li><span class="box"></span><span class="txt">Durability proof: POST a register, kill the server while the job is pending or running, restart — the new worker finishes the old job. Compare with the fire-and-forget kill: this time, nothing was lost</span></li>
+    <li><span class="box"></span><span class="txt">Durability proof, both halves: POST a register, kill the server while the job is still <code>pending</code>, restart — the new worker runs it; nothing was lost. Then kill it while the job is <code>running</code>, restart, and watch the row: it stays <code>running</code> forever. That second row is real — Lesson 12's Fault 4 starts with it</span></li>
     <li><span class="box"></span><span class="txt">Build POST /exports (202 + Location) and GET /jobs/:id (200/403/404); integration test: poll until done (with a timeout), and assert a stranger's job 403s — L07 scoping, tested</span></li>
     <li><span class="box"></span><span class="txt">See the black hole: comment out <code>runWorker()</code>, POST /exports, watch the job sit pending forever; then restore and watch it drain. Write one line in your notes: why the status endpoint is not optional</span></li>
     <li><span class="box"></span><span class="txt">Stretch A: run a second worker (<code>runWorker("w2")</code>) and log claims — no job claimed twice, thanks to SKIP LOCKED. Stretch B: wrap the user INSERT + job INSERT in one transaction, L06-style</span></li>
@@ -219,7 +223,7 @@ async function getJobById(req, res, p) {
 </div>
 
 <div class="quiz" data-right="Correct — written before the response, resumed after the restart." data-wrong="Not quite — the correct answer is highlighted.">
-  <q>What makes the job survive a server restart?</q>
+  <q>What makes a <code>pending</code> job survive a server restart?</q>
   <div class="options">
     <button class="opt">It's a row in Postgres, written before the response</button>
     <button class="opt">It's a promise that Node resumes on the next boot</button>
@@ -245,7 +249,7 @@ async function getJobById(req, res, p) {
 
 <hr class="rule">
 <div class="footer">
-  <p class="next"><strong>Next:</strong> the capstone — one deployed service where every lesson shows up: routing, REST, SQL, auth, tests, config, a cache, and now a queue. Plan lands in the index when we get there. <span class="kicker">queued</span></p>
+  <p class="next"><strong>Next:</strong> <a href="0012-capstone-break-it-on-purpose.html">Lesson 12 — <em>the capstone</em></a>: five faults, injected by you, each one a real hole in server7 — starting with a single request that kills the process.</p>
   <p><strong>Stuck? Curious? Disagree?</strong> Ask your agent (me) — pg-boss vs BullMQ, cron vs queues, LISTEN/NOTIFY vs polling, at-least-once vs exactly-once, dead-letter queues, or whether PUT /jobs/:id/cancel is a good idea — all fair game.</p>
   <p><a href="0000-table-of-contents.html">↑ Course index</a> · Reference: <a href="../reference/queues-first-aid.html">Queues First Aid</a> · Previous: <a href="0010-caching.html">Lesson 10</a> · <a href="../MISSION.md">Mission</a> · <a href="../RESOURCES.md">Resources</a> · <a href="../lessons-tw/0011-queues.html">繁體中文</a></p>
 </div>

@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Production First Aid — Backend Fluency</title>
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/theme.js"></script>
+</head>
+<body>
+<article class="sheet ref">
+
+<p class="eyebrow">Reference Sheet · 11</p>
+<h1>Production First Aid</h1>
+<p class="lead">The capstone in one card: the fault table, the five fixes as skeletons — error net, pool listener, worker loop, lease and attempts, graceful shutdown — the contract fixes, and the pre-deploy checklist. Grounded in the <a href="https://nodejs.org/api/process.html#event-unhandledrejection">Node.js docs on <code>unhandledRejection</code></a> and <a href="https://node-postgres.com/apis/pool">node-postgres on pool errors</a>. Print me.</p>
+
+<h2>The rule (gates everything)</h2>
+<p class="small"><strong>Every failure needs an owner.</strong> A rejected promise needs a <code>catch</code>. An <code>'error'</code> event needs a listener. An abandoned job needs a deadline. A stranger needs a guard. Unowned, Node exits the process — which is correct. <code>process.on("unhandledRejection")</code> is not an owner; it is a mask.</p>
+
+<h2>The fault table</h2>
+<table>
+  <thead><tr><th>You inject</th><th>Symptom</th><th>Cause</th><th>Fix</th></tr></thead>
+  <tbody>
+    <tr><td>Odd id, logged in</td><td>process exits, code 1</td><td>dispatch <code>return</code> without <code>await</code></td><td>error net</td></tr>
+    <tr><td><code>PUT</code> / <code>DELETE</code>, no cookie or a stranger</td><td><code>200</code> / <code>204</code></td><td>no session check, no ownership</td><td>guard + scoped <code>WHERE</code></td></tr>
+    <tr><td><code>docker restart</code> the database</td><td><code>Unhandled 'error' event</code></td><td>no <code>pool.on("error")</code>; <code>tick()</code> outside any <code>try</code></td><td>listener + loop <code>try/catch</code></td></tr>
+    <tr><td><code>kill -9</code> with a job <code>running</code></td><td>row stuck in <code>running</code></td><td>the claim has no deadline</td><td>lease + attempts</td></tr>
+    <tr><td><code>SIGTERM</code> with a job <code>running</code></td><td>killed at once</td><td>no signal handler</td><td><code>shutdown()</code></td></tr>
+    <tr><td>job <code>INSERT</code> fails inside <code>register</code></td><td><code>500</code>, then <code>409</code></td><td>two writes, no transaction</td><td><code>BEGIN</code> / <code>COMMIT</code> / <code>ROLLBACK</code></td></tr>
+    <tr><td><code>POST /exports</code></td><td><code>200</code></td><td>contract says <code>202</code></td><td>one digit + a test</td></tr>
+  </tbody>
+</table>
+
+<h2>The error net (one word)</h2>
+<pre><code>      return await route.handler(req, res, match.groups ?? {})   <span class="c">// the await is the tripwire (L03)</span></code></pre>
+<p class="small">A promise you <code>return</code> never passes through a <code>catch</code>; only one you <code>await</code> does. With the net alive, a failing handler answers <code>500 INTERNAL</code> and the process keeps serving.</p>
+
+<h2>The pool listener</h2>
+<pre><code>pool.on("error", (err) =&gt; console.error("idle client dropped:", err.message))</code></pre>
+<p class="small">An idle client that loses its connection emits <code>'error'</code> on the pool, and an <code>'error'</code> event with no listener is an uncaught exception. The <a href="https://node-postgres.com/apis/pool">node-postgres docs</a>: “if a pool emits an <code>error</code> event and no listeners are added node will emit an uncaught error and potentially crash your node process.”</p>
+
+<h2>The worker that survives — and stops</h2>
+<pre><code>let stopping = false
+
+async function runWorker(name = "w1") {
+  while (!stopping) {
+    try {
+      await reap()
+      const job = await tick()
+      if (!job) {
+        await sleep(500)
+        continue
+      }
+      await runJob(job, name)
+    } catch (err) {
+      console.error(`${name}: queue unreachable — retrying`, err.message)
+      await sleep(500)
+    }
+  }
+}
+const worker = runWorker()
+
+export async function stopWorker() {
+  stopping = true
+  await worker
+}</code></pre>
+<p class="small">The job's own <code>try/catch</code> lives in <code>runJob</code> (handler failed → <code>failed</code>). The loop's <code>try/catch</code> owns everything else — a queue that cannot be reached is logged and retried, never fatal. Call <code>stopWorker()</code> in the test teardown, before <code>pool.end()</code>: three resources, three closings.</p>
+
+<h2>Lease and attempts</h2>
+<pre><code>ALTER TABLE jobs ADD COLUMN attempts INT NOT NULL DEFAULT 0;</code></pre>
+<pre><code>const LEASE_MS = 10_000      <span class="c">// must outlive your slowest handler</span>
+const MAX_ATTEMPTS = 3
+
+async function reap() {
+  const {rows} = await pool.query(
+    "UPDATE jobs SET status = 'pending' WHERE status = 'running' AND started_at &lt; $1 RETURNING id",
+    [new Date(Date.now() - LEASE_MS)])
+  for (const {id} of rows) console.log(`job #${id} was abandoned — back to pending`)
+}</code></pre>
+<pre><code>    UPDATE jobs SET status = 'running', started_at = now(), attempts = attempts + 1
+    WHERE id = (
+      SELECT id FROM jobs WHERE status = 'pending'
+      ORDER BY id LIMIT 1 FOR UPDATE SKIP LOCKED
+    )
+    RETURNING *</code></pre>
+<pre><code>  if (job.attempts &gt; MAX_ATTEMPTS) {
+    await pool.query("UPDATE jobs SET status = 'failed', finished_at = now() WHERE id = $1", [job.id])
+    console.log(`job #${job.id}: giving up after ${MAX_ATTEMPTS} attempts`)
+    return null
+  }
+  return job</code></pre>
+<p class="small"><em>Running for longer than <code>LEASE_MS</code> means nobody is running it.</em> The count is taken at claim time, so a job that crashes the process on every run is given up on its fourth claim. A re-queued job runs twice — handlers must be idempotent.</p>
+
+<h2>Graceful shutdown</h2>
+<pre><code>async function shutdown() {
+  console.log("shutting down: no new requests, no new jobs")
+  <span class="c">// a request that finishes now must not linger as a keep-alive connection</span>
+  const sweep = setInterval(() =&gt; app.closeIdleConnections(), 250)
+  await new Promise(resolve =&gt; app.close(resolve))
+  clearInterval(sweep)
+  await stopWorker()
+  await pool.end()
+}
+process.once("SIGTERM", shutdown)
+process.once("SIGINT", shutdown)</code></pre>
+<p class="small">In order: HTTP (stop accepting, let in-flight requests finish) → worker (finish the job in hand) → pool. Then the event loop is empty and the process exits with code 0 on its own. Deploy platforms ask first: <a href="https://render.com/docs/zero-downtime-deploys">Render</a> waits 30 seconds after <code>SIGTERM</code>, <a href="https://cloud.google.com/run/docs/container-contract">Cloud Run</a> 10, then <code>SIGKILL</code> — which no handler can catch, and which the lease covers.</p>
+
+<h2>Pre-deploy checklist</h2>
+<ul>
+  <li><strong>A failing handler answers <code>500</code>, and the process survives</strong> — pinned by a test.</li>
+  <li><strong>Every owned route checks the session, then the ownership</strong> — <code>401</code>, <code>403</code>, <code>404</code> — pinned by a test.</li>
+  <li><strong>The pool has an <code>error</code> listener</strong>, and a database restart is survivable: <code>503</code> during, <code>200</code> after.</li>
+  <li><strong>Every claim has a lease and an attempt cap.</strong></li>
+  <li><strong><code>SIGTERM</code> finishes what is in progress, then exits <code>0</code>.</strong></li>
+  <li><strong>Multi-statement writes share one transaction</strong>; slow work (hashing) happens before <code>BEGIN</code>.</li>
+  <li><strong><code>npm test</code> is green with the dev server off</strong>, and runs only real tests.</li>
+  <li><strong>Still open after the capstone:</strong> a body-size limit (<code>413</code>), a login rate limit, CORS for a browser client, and the public URL itself.</li>
+</ul>
+
+<div class="footer">
+  <p><a href="../lessons/0012-capstone-break-it-on-purpose.html">← Lesson 12</a> · <a href="../lessons/0013-your-api-meets-a-browser.html">Lesson 13 — Your API Meets a Browser →</a> · <a href="../lessons/0000-table-of-contents.html">↑ Course index</a> · <a href="../reference-tw/production-first-aid.html">繁體中文</a></p>
+</div>
+
+</article>
+<script src="../assets/highlight.js"></script>
+</body>
+</html>

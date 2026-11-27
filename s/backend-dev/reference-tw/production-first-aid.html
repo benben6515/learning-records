@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>正式環境急救包 — Backend Fluency</title>
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/theme.js"></script>
+</head>
+<body>
+<article class="sheet ref">
+
+<p class="eyebrow">參考卡 · 11</p>
+<h1>正式環境（production）急救包</h1>
+<p class="lead">期末專題一頁濃縮：故障對照表、五個修法的骨架——錯誤防護網、連線池監聽器、工作者迴圈、租約與嘗試次數、優雅關閉（graceful shutdown）——合約的修正，以及部署前檢查清單。根基在 <a href="https://nodejs.org/api/process.html#event-unhandledrejection">Node.js 官方文件的 <code>unhandledRejection</code></a> 與 <a href="https://node-postgres.com/apis/pool">node-postgres 的連線池錯誤</a>。列印我。</p>
+
+<h2>規則（把關一切）</h2>
+<p class="small"><strong>每一種失敗都需要一個主人。</strong>reject 的 promise 需要 <code>catch</code>。<code>'error'</code> 事件需要監聽器（listener）。被遺棄的工作需要期限。陌生人需要檢查。沒有主人，Node 就結束行程——這是對的。<code>process.on("unhandledRejection")</code> 不是主人；它是面具。</p>
+
+<h2>故障對照表</h2>
+<table>
+  <thead><tr><th>你注入的東西</th><th>症狀</th><th>原因</th><th>修法</th></tr></thead>
+  <tbody>
+    <tr><td>奇怪的 id，已登入</td><td>行程結束，結束碼 1</td><td>派發時 <code>return</code> 沒有 <code>await</code></td><td>錯誤防護網</td></tr>
+    <tr><td><code>PUT</code>／<code>DELETE</code>，不帶 cookie 或陌生人</td><td><code>200</code>／<code>204</code></td><td>沒有 session 檢查，沒有所有權檢查</td><td>檢查＋以擁有者限縮的 <code>WHERE</code></td></tr>
+    <tr><td><code>docker restart</code> 資料庫</td><td><code>Unhandled 'error' event</code></td><td>沒有 <code>pool.on("error")</code>；<code>tick()</code> 不在任何 <code>try</code> 裡</td><td>監聽器＋迴圈的 <code>try/catch</code></td></tr>
+    <tr><td>工作 <code>running</code> 時 <code>kill -9</code></td><td>資料列卡在 <code>running</code></td><td>認領沒有期限</td><td>租約＋嘗試次數</td></tr>
+    <tr><td>工作 <code>running</code> 時 <code>SIGTERM</code></td><td>立刻被殺</td><td>沒有訊號處理函式</td><td><code>shutdown()</code></td></tr>
+    <tr><td><code>register</code> 裡工作的 <code>INSERT</code> 失敗</td><td><code>500</code>，接著 <code>409</code></td><td>兩筆寫入，沒有交易</td><td><code>BEGIN</code>／<code>COMMIT</code>／<code>ROLLBACK</code></td></tr>
+    <tr><td><code>POST /exports</code></td><td><code>200</code></td><td>合約說 <code>202</code></td><td>一個數字＋一個測試</td></tr>
+  </tbody>
+</table>
+
+<h2>錯誤防護網（一個詞）</h2>
+<pre><code>      return await route.handler(req, res, match.groups ?? {})   <span class="c">// await 就是絆線（L03）</span></code></pre>
+<p class="small">你 <code>return</code> 的 promise 永遠不會穿過 <code>catch</code>；只有 <code>await</code> 的才會。防護網活著，失敗的 處理器 就會回 <code>500 INTERNAL</code>，而行程繼續服務。</p>
+
+<h2>連線池（pool）的監聽器</h2>
+<pre><code>pool.on("error", (err) =&gt; console.error("idle client dropped:", err.message))</code></pre>
+<p class="small">失去連線的閒置連線會在連線池上發出 <code>'error'</code>，而沒有監聽器的 <code>'error'</code> 事件就是未捕捉的例外。<a href="https://node-postgres.com/apis/pool">node-postgres 官方文件</a>：「if a pool emits an <code>error</code> event and no listeners are added node will emit an uncaught error and potentially crash your node process.」</p>
+
+<h2>撐得過、也停得下的工作者</h2>
+<pre><code>let stopping = false
+
+async function runWorker(name = "w1") {
+  while (!stopping) {
+    try {
+      await reap()
+      const job = await tick()
+      if (!job) {
+        await sleep(500)
+        continue
+      }
+      await runJob(job, name)
+    } catch (err) {
+      console.error(`${name}: queue unreachable — retrying`, err.message)
+      await sleep(500)
+    }
+  }
+}
+const worker = runWorker()
+
+export async function stopWorker() {
+  stopping = true
+  await worker
+}</code></pre>
+<p class="small">工作本身的 <code>try/catch</code> 住在 <code>runJob</code>（處理器失敗 → <code>failed</code>）。迴圈的 <code>try/catch</code> 管其餘的一切——摸不到佇列就記 log、重試，永遠不致命。在測試收尾、<code>pool.end()</code> 之前呼叫 <code>stopWorker()</code>：三個資源，三次關閉。</p>
+
+<h2>租約與嘗試次數</h2>
+<pre><code>ALTER TABLE jobs ADD COLUMN attempts INT NOT NULL DEFAULT 0;</code></pre>
+<pre><code>const LEASE_MS = 10_000      <span class="c">// 必須比你最慢的處理器活得久</span>
+const MAX_ATTEMPTS = 3
+
+async function reap() {
+  const {rows} = await pool.query(
+    "UPDATE jobs SET status = 'pending' WHERE status = 'running' AND started_at &lt; $1 RETURNING id",
+    [new Date(Date.now() - LEASE_MS)])
+  for (const {id} of rows) console.log(`job #${id} was abandoned — back to pending`)
+}</code></pre>
+<pre><code>    UPDATE jobs SET status = 'running', started_at = now(), attempts = attempts + 1
+    WHERE id = (
+      SELECT id FROM jobs WHERE status = 'pending'
+      ORDER BY id LIMIT 1 FOR UPDATE SKIP LOCKED
+    )
+    RETURNING *</code></pre>
+<pre><code>  if (job.attempts &gt; MAX_ATTEMPTS) {
+    await pool.query("UPDATE jobs SET status = 'failed', finished_at = now() WHERE id = $1", [job.id])
+    console.log(`job #${job.id}: giving up after ${MAX_ATTEMPTS} attempts`)
+    return null
+  }
+  return job</code></pre>
+<p class="small"><em><code>running</code> 的時間超過 <code>LEASE_MS</code>，就代表沒人在跑它。</em>次數在認領時計算，所以一份每次跑都把行程弄死的工作，第四次認領就被放棄。被放回隊伍的工作會跑兩次——處理器必須冪等。</p>
+
+<h2>優雅關閉</h2>
+<pre><code>async function shutdown() {
+  console.log("shutting down: no new requests, no new jobs")
+  <span class="c">// 現在才做完的請求，不該以 keep-alive 連線的形式繼續留著</span>
+  const sweep = setInterval(() =&gt; app.closeIdleConnections(), 250)
+  await new Promise(resolve =&gt; app.close(resolve))
+  clearInterval(sweep)
+  await stopWorker()
+  await pool.end()
+}
+process.once("SIGTERM", shutdown)
+process.once("SIGINT", shutdown)</code></pre>
+<p class="small">順序是：HTTP（停止接受新連線，讓進行中的請求做完）→ 工作者（把手上的工作跑完）→ 連線池。接著事件迴圈空了，行程自己以結束碼 0 離開。部署平台會先問一聲：<a href="https://render.com/docs/zero-downtime-deploys">Render</a> 在 <code>SIGTERM</code> 之後等 30 秒，<a href="https://cloud.google.com/run/docs/container-contract">Cloud Run</a> 等 10 秒，然後 <code>SIGKILL</code>——沒有任何處理器接得住它，而租約涵蓋它。</p>
+
+<h2>部署前檢查清單</h2>
+<ul>
+  <li><strong>失敗的 處理器 回 <code>500</code>，而行程活了下來</strong>——有測試釘住。</li>
+  <li><strong>每個有主人的路由都先檢查 session、再檢查所有權</strong>——<code>401</code>、<code>403</code>、<code>404</code>——有測試釘住。</li>
+  <li><strong>連線池有 <code>error</code> 監聽器</strong>，而且資料庫重啟撐得過去：停頓期間 <code>503</code>，之後 <code>200</code>。</li>
+  <li><strong>每次認領都有租約跟嘗試上限。</strong></li>
+  <li><strong><code>SIGTERM</code> 會把進行中的做完，再以 <code>0</code> 結束。</strong></li>
+  <li><strong>多個語句的寫入共用一個交易</strong>；慢的工作（雜湊）排在 <code>BEGIN</code> 之前。</li>
+  <li><strong>開發伺服器沒開時 <code>npm test</code> 仍然全綠</strong>，而且只跑真正的測試。</li>
+  <li><strong>期末專題之後仍然開著的：</strong>內文大小上限（<code>413</code>）、登入的速率限制、給瀏覽器用戶端的 CORS，以及公開的 URL 本身。</li>
+</ul>
+
+<div class="footer">
+  <p><a href="../lessons-tw/0012-capstone-break-it-on-purpose.html">← 第 12 課</a> · <a href="../lessons-tw/0013-your-api-meets-a-browser.html">第 13 課——你的 API 遇見瀏覽器 →</a> · <a href="../lessons-tw/0000-table-of-contents.html">↑ 課程目錄</a> · <a href="../reference/production-first-aid.html">English</a></p>
+</div>
+
+</article>
+<script src="../assets/highlight.js"></script>
+</body>
+</html>

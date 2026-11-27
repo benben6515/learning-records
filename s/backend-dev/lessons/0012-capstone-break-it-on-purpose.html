@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>12 · Capstone: Break It on Purpose — Backend Fluency</title>
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/theme.js"></script>
+</head>
+<body>
+<article class="sheet">
+
+<p class="eyebrow">Lesson 12 · Capstone</p>
+<h1>Capstone: Break It on Purpose</h1>
+<p class="lead">server7 passes every happy path. Today it gets none. You inject five faults — a stranger's odd request, a note that isn't yours, a database restart, a crash in mid-job, a deploy signal — and each one finds a real hole in the code you and I wrote. Two of them are in code I wrote for Lesson 11, whose text promised you the opposite. Fix each, prove each, and finish with one green suite that holds every lesson of this course together.</p>
+<p class="badges">
+  <span class="badge">~90 min · three sittings</span>
+  <span class="badge">hands-on</span>
+  <span class="badge">operations</span>
+</p>
+
+<h2>Why this lesson</h2>
+<p>“Works on my machine” means “works while nothing goes wrong”. Production is what happens when something does — and the somethings are routine: a client sends an id you never imagined, Postgres restarts, the platform replaces your process while a job is running. The question is never <em>whether</em> they happen. It is what your service does when they do: answer <code>500</code> and keep serving, or die; recover the job, or strand it.</p>
+<p>L08 tested the contract you wrote down. Nothing has tested what happens when that contract meets a failure you did not. There is a name for doing it on purpose: <strong>fault injection</strong> — break the system yourself, in a controlled way, before the internet does it by accident.</p>
+
+<h2>The one idea</h2>
+<p><strong>Every failure needs an owner.</strong> A rejected promise needs a <code>catch</code>. An <code>'error'</code> event needs a listener. An abandoned job needs a deadline. A stranger needs a guard. Node's rule for a failure with no owner is to exit the process — and that rule is right: a process in an unknown state should not keep serving. The work is to own every failure you can name, so that only the unnamed ones are fatal.</p>
+
+<div class="callout">
+  <span class="label">The method — five moves, every fault</span>
+  <p style="margin:0"><strong>Inject.</strong> Run the probe exactly as written; fix nothing first. <strong>Observe.</strong> Three places: what the client got, what the server terminal printed, what the database still holds. <strong>Diagnose.</strong> Read the error to its last frame and find the line that let it escape. <strong>Fix.</strong> The smallest change that gives the failure an owner. <strong>Prove.</strong> Run the same probe again — same input, different outcome is evidence. That is L08's red-green habit, applied to operations.</p>
+</div>
+<p>Start each fault with <code>bd-fresh</code> up and the server running (<code>npm start</code>). Where a probe needs a session, log in and keep the cookie; <code>YOUR_SID</code> below stands for its value.</p>
+<pre><code><span class="p">$</span> curl -s -i -X POST -H 'content-type: application/json' \
+    -d '{"email":"you@example.dev","password":"…"}' http://localhost:3322/auth/login
+<span class="c"># copy the sid=… value from the set-cookie header, then:</span>
+<span class="p">$</span> curl -i -b "sid=YOUR_SID" http://localhost:3322/auth/me</code></pre>
+
+<h2>Fault 1 — one request kills the server</h2>
+<p><strong>Inject.</strong> No cookie, no login:</p>
+<pre><code><span class="p">$</span> curl -i -X DELETE http://localhost:3322/notes/99999999999999999999
+curl: (52) Empty reply from server</code></pre>
+<p><strong>Observe.</strong> The client gets nothing. The server terminal ends with <code>error: value "100000000000000000000" is out of range for type integer</code> and a last line of <code>Node.js v26.12.1</code>. The process is gone: <code>echo $?</code> in that terminal says <code>1</code>.</p>
+<p><strong>Diagnose.</strong> Twenty digits do not fit a Postgres <code>integer</code>, so the query rejects — correctly. The bug is not the query; it is where the rejection went. Nowhere. L03 built the error net and named its tripwire: <code>return await route.handler(…)</code>. The <code>await</code> is what pulls a rejected promise into the <code>catch</code>. Your dispatch line has read <code>return route.handler(…)</code> — no <code>await</code> — since server3. Only a synchronous throw inside the handler call reaches that <code>catch</code>. Your handlers are <code>async</code>, so every failure inside them becomes a rejected promise, and a promise you <code>return</code> never passes through a <code>catch</code>; only one you <code>await</code> does. The rejection rose to the top of the process, and Node's default for an unhandled rejection is to raise it as an uncaught exception.</p>
+<p>Since L04 gave malformed JSON its own <code>400</code>, no drill or test has ever seen the error net answer <code>500</code>. The two that did make a handler reject — L09's mine and L11's coupling tax — killed the process, and the crash was read as the bug. A dead net looked exactly like a working one.</p>
+<p><strong>Fix.</strong> One word:</p>
+<pre><code>      if (req.method !== route.method) continue
+      return await route.handler(req, res, match.groups ?? {})   <span class="c">// the await is the tripwire (L03)</span></code></pre>
+<p><strong>Prove.</strong> Restart. Same curl now answers <code>HTTP/1.1 500 Internal Server Error</code> with <code>{"error":{"code":"INTERNAL","message":"internal error"}}</code>, and <code>curl -i http://localhost:3322/health</code> returns <code>200</code>. A <code>500</code> is not a good answer. It is the right one for a request you did not predict: honest to that client, harmless to everyone else.</p>
+
+<h2>Fault 2 — the stranger</h2>
+<p><strong>Inject.</strong> Log in and create a throwaway note; note its id (here <code>1</code>). Now with <strong>no cookie</strong>:</p>
+<pre><code><span class="p">$</span> curl -i -X PUT -H 'content-type: application/json' \
+    -d '{"title":"hijacked"}' http://localhost:3322/notes/1
+HTTP/1.1 200 OK
+location: /notes/1
+
+<span class="p">$</span> curl -i -X DELETE http://localhost:3322/notes/1
+HTTP/1.1 204 No Content</code></pre>
+<p><strong>Observe.</strong> The note is overwritten, then gone. Create another throwaway note, log in as a second user, and repeat: the same two results. The stranger needs nothing but the id.</p>
+<p><strong>Diagnose.</strong> <code>putNoteById</code> and <code>deleteNoteById</code> have no <code>getUser</code> check and no ownership test. They were written in L04, before accounts existed; L07 added the check to the read and create handlers and stopped there. No test covers PUT or DELETE, so nothing noticed — and nothing noticed that their error codes had never matched the L04 contract (<code>"validation"</code>, not <code>"VALIDATION"</code>). Untested surface does not stay correct.</p>
+<p><strong>Fix.</strong> Both handlers get the lines every owned-resource handler already has. PUT needs one more thing, in SQL:</p>
+<pre><code>async function putNoteById(req, res, p) {
+  const me = await getUser(req)
+  if (!me) return fail(res, 401, "UNAUTHENTICATED", "log in first")
+  const id = Number(p.id)
+  const note = parseJson(await readBody(req))
+  if (note === null) return fail(res, 400, "BAD_JSON", "body is not valid JSON")
+  if (!note?.title) return fail(res, 400, "VALIDATION", "title is required")
+  const existed = await q.has(id)
+  try {
+    const saved = await q.upsert(id, note.title, me.id)   <span class="c">// no row back = that note is not yours</span>
+    if (!saved) return fail(res, 403, "FORBIDDEN", "not your note")
+    return json(res, existed ? 200 : 201, saved, { location: `/notes/${id}` })
+  } catch (error) {
+    if (error.code === '23514') return fail(res, 400, "VALIDATION", "title must be 1-200 chars")
+    throw error
+  }
+}
+
+async function deleteNoteById(req, res, p) {
+  const me = await getUser(req)
+  if (!me) return fail(res, 401, "UNAUTHENTICATED", "log in first")
+  const note = await q.get(Number(p.id))
+  if (!note) return fail(res, 404, "NOT_FOUND", "note not found")
+  if (note.user_id !== me.id) return fail(res, 403, "FORBIDDEN", "not your note")
+  await q.del(note.id)
+  json(res, 204)
+}</code></pre>
+<p>And in <code>utils/db.mjs</code>, the upsert learns who may update a row:</p>
+<pre><code><span class="c">// in sql — the INSERT carries the owner; the UPDATE happens only if the stored owner matches</span>
+  upsert: `INSERT INTO notes (id, title, user_id) VALUES ($1, $2, $3)
+           ON CONFLICT (id) DO UPDATE SET title = excluded.title
+           WHERE notes.user_id = excluded.user_id
+           RETURNING *`,
+
+<span class="c">// inside q — now takes the owner</span>
+  upsert: async (id, title, userId) =&gt; (await pool.query(sql.upsert, [id, title, userId])).rows[0],</code></pre>
+<p>The line that matters is <code>WHERE notes.user_id = excluded.user_id</code>. Without it, a stranger's PUT passes the <code>401</code> check, the upsert overwrites the row anyway, and <code>RETURNING *</code> hands it back: a guard in JavaScript that the SQL ignores. L07's rule, once more — authorization lives in the <code>WHERE</code> clause.</p>
+<p><strong>Prove.</strong> Restart. With a fresh throwaway note, the same two requests with no cookie now answer <code>401 UNAUTHENTICATED</code>; as the second user, <code>403 FORBIDDEN</code>. The owner's <code>GET /notes/1</code> still shows the original title. And the CHECK constraint from L06 now answers <code>400</code> on PUT, the same as on POST.</p>
+
+<h2>Fault 3 — the database blinks</h2>
+<p><strong>Inject.</strong> With the server running and idle:</p>
+<pre><code><span class="p">$</span> docker restart bd-fresh</code></pre>
+<p><strong>Observe.</strong> The server terminal, within a blink:</p>
+<pre><code>    throw er; // Unhandled 'error' event
+          ^
+
+error: terminating connection due to administrator command</code></pre>
+<p>Exit code 1 — about 60 milliseconds after the database vanished, long before any request arrived.</p>
+<p><strong>Diagnose.</strong> Three failures are hiding in that one line:</p>
+<ul>
+  <li><strong>The pool.</strong> <code>pg.Pool</code> keeps idle connections. When one loses its connection, the pool emits <code>'error'</code> — and an <code>'error'</code> event with no listener is an uncaught exception. This is the one that kills you first.</li>
+  <li><strong>The worker.</strong> <code>await tick()</code> sits outside any <code>try</code>. With the database gone, <code>tick()</code> rejects — and <code>runWorker()</code> is a floating promise: nobody awaits it, nobody catches it. A few hundred milliseconds behind the pool, it would have killed you too.</li>
+  <li><strong>A request.</strong> Any request that queries during the blip rejects too. That path is Fault 1's, and its fix already answers <code>500</code>.</li>
+</ul>
+<p>Your test suite has been reporting the worker since the day you added it:</p>
+<pre><code>ℹ Error: A resource generated asynchronous activity after the test ended.
+This activity created the error "Error: Cannot use a pool after calling end on the pool"
+which triggered an unhandledRejection event
+✖ tests/app.test.mjs</code></pre>
+<p><strong>Fix, part 1</strong> — <code>utils/db.mjs</code>, right after the pool is created:</p>
+<pre><code><span class="c">// an idle client that loses its connection emits "error" on the pool.</span>
+<span class="c">// With no listener Node treats that as an uncaught exception — and exits.</span>
+pool.on("error", (err) =&gt; console.error("idle client dropped:", err.message))</code></pre>
+<p><strong>Fix, part 2</strong> — the worker. Your existing job <code>try/catch</code> moves into <code>runJob</code>, unchanged; the loop around it gets its own:</p>
+<pre><code>async function runJob(job, name) {
+  console.log(`${name} claimed job #${job.id} (${job.type})`)
+  try {
+    await handlers[job.type](job.payload)
+    await pool.query("UPDATE jobs SET status = 'done', finished_at = now() WHERE id = $1", [job.id])
+  } catch (err) {
+    console.error(err)
+    await pool.query("UPDATE jobs SET status = 'failed', finished_at = now() WHERE id = $1", [job.id])
+  }
+}
+
+let stopping = false
+
+async function runWorker(name = "w1") {
+  while (!stopping) {
+    try {
+      const job = await tick()
+      if (!job) {
+        await sleep(500)
+        continue
+      }
+      await runJob(job, name)
+    } catch (err) {
+      console.error(`${name}: queue unreachable — retrying`, err.message)
+      await sleep(500)
+    }
+  }
+}
+const worker = runWorker()
+
+export async function stopWorker() {
+  stopping = true
+  await worker
+}</code></pre>
+<p><code>stopping</code> and <code>stopWorker()</code> arrive here for a plain reason: a loop that can survive anything must also be able to stop. The tests need that today; Fault 5 needs it for the deploy signal. So the teardown in <code>tests/app.test.mjs</code> gains one line and one import:</p>
+<pre><code>import { start, stopWorker } from "../server7.mjs"
+…
+test.after(async () =&gt; {
+  await stopWorker()
+  app?.closeAllConnections()
+  await app?.close()
+  await pool.end()
+})</code></pre>
+<p>Three resources, three closings: the server, the worker, the pool. The L08 teardown closed two of them.</p>
+<p><strong>Prove.</strong> <code>docker restart bd-fresh</code> again. The server stays up, and the terminal shows both new owners doing their job:</p>
+<pre><code>idle client dropped: terminating connection due to administrator command
+w1: queue unreachable — retrying …</code></pre>
+<p>While Postgres is away, <code>curl -i http://localhost:3322/health</code> answers <code>503 UNHEALTHY</code> — L09's health check, finally able to speak; until now the process died before it could answer. A request that needs the database answers <code>500 INTERNAL</code> and the process survives. Once Postgres is back, <code>/health</code> returns <code>200</code> and the queue drains.</p>
+<p><code>docker restart</code> is over too fast to catch the <code>503</code>. To watch it without racing: <code>docker stop bd-fresh</code>, curl <code>/health</code> (<code>503</code>), <code>docker start bd-fresh</code>, curl again (<code>200</code>).</p>
+
+<h2>Fault 4 — the crash in mid-job</h2>
+<p><strong>Inject.</strong> Request an export, kill the process the instant its status says <code>running</code>, then restart it and — in a second terminal — look at the row — and take the pid first, because the export lasts one second:</p>
+<pre><code><span class="p">$</span> curl -s -i -X POST -b "sid=YOUR_SID" http://localhost:3322/exports
+<span class="c"># note the Location header, e.g. /jobs/12</span>
+<span class="p">$</span> JOB=http://localhost:3322/jobs/12
+<span class="p">$</span> PID=$(lsof -ti :3322 -sTCP:LISTEN)
+<span class="p">$</span> until curl -s -b "sid=YOUR_SID" $JOB | grep -q '"status":"running"'; do sleep 0.1; done
+<span class="p">$</span> kill -9 $PID
+<span class="p">$</span> npm start
+<span class="p">$</span> docker exec -it bd-fresh psql -U postgres
+postgres=# SELECT id, status, started_at FROM jobs ORDER BY id DESC LIMIT 3;</code></pre>
+<p><strong>Observe.</strong> The row says <code>running</code>. Wait a minute. It still says <code>running</code>. No worker is running it, and none ever will.</p>
+<p><strong>Diagnose.</strong> <code>tick()</code> looks for <code>status = 'pending'</code>. A job claimed before the crash is <code>running</code>, so the new worker never sees it. Restart rescues queued work, not work in progress.</p>
+<p>Lesson 11 told you otherwise — that a kill in mid-job followed by a restart lets the new worker finish the job. That was wrong, and the page now says so. A claim with no deadline is not durability; it is a row that lies.</p>
+<p><strong>Fix — a lease.</strong> <em>Running for longer than <code>LEASE_MS</code> means nobody is running it.</em> Put abandoned jobs back in line — but not forever: every claim counts an attempt, and a job out of attempts is given up. New migration <code>utils/migrations/0006_job_attempts.sql</code>, then <code>node --env-file=.env utils/migrate.mjs</code>:</p>
+<pre><code>ALTER TABLE jobs ADD COLUMN attempts INT NOT NULL DEFAULT 0;</code></pre>
+<p>In the worker, above <code>tick()</code>:</p>
+<pre><code><span class="c">// a job whose worker died goes back in line — but only so many times</span>
+const LEASE_MS = 10_000
+const MAX_ATTEMPTS = 3
+
+async function reap() {
+  const {rows} = await pool.query(
+    "UPDATE jobs SET status = 'pending' WHERE status = 'running' AND started_at &lt; $1 RETURNING id",
+    [new Date(Date.now() - LEASE_MS)])
+  for (const {id} of rows) console.log(`job #${id} was abandoned — back to pending`)
+}
+
+async function tick() {
+  const {rows} = await pool.query(`
+    UPDATE jobs SET status = 'running', started_at = now(), attempts = attempts + 1
+    WHERE id = (
+      SELECT id FROM jobs WHERE status = 'pending'
+      ORDER BY id LIMIT 1 FOR UPDATE SKIP LOCKED
+    )
+    RETURNING *`)
+  const job = rows?.[0]
+  if (!job) return null
+  if (job.attempts &gt; MAX_ATTEMPTS) {
+    await pool.query("UPDATE jobs SET status = 'failed', finished_at = now() WHERE id = $1", [job.id])
+    console.log(`job #${job.id}: giving up after ${MAX_ATTEMPTS} attempts`)
+    return null
+  }
+  return job
+}</code></pre>
+<p>And one line at the top of the loop's <code>try</code>, in <code>runWorker</code>:</p>
+<pre><code>    try {
+      await reap()
+      const job = await tick()</code></pre>
+<p>Three details worth naming:</p>
+<ul>
+  <li><strong>The lease must outlive your slowest handler.</strong> Your slowest is 2 seconds; 10 is a safe margin. Too short, and a job that is still running gets a second worker — double work.</li>
+  <li><strong>The attempt is counted at claim time.</strong> A job that kills the process every time it runs is re-queued, claimed, crashes, re-queued… <code>attempts</code> climbs on each claim, and the fourth claim refuses it. Without the count, the lease turns one crash into an infinite loop.</li>
+  <li><strong>This is what makes at-least-once real.</strong> A re-queued job runs its handler a second time. L11's law — handlers must be idempotent — was a rule the worker could not yet trigger by itself. Now it can.</li>
+</ul>
+<p><strong>Prove.</strong> The same kill, the same restart. Within about ten seconds of boot the log says <code>job #12 was abandoned — back to pending</code>, then the job completes; in psql the row reads <code>done</code> with <code>attempts = 2</code>.</p>
+<p><em>Stretch.</em> A handler that throws currently goes straight to <code>failed</code>. To retry it as well, change that one statement to <code>status = 'pending'</code> — the claim's attempt count already bounds it. An unknown job type then ends at <code>failed</code> with <code>attempts = 4</code>: three runs, then given up.</p>
+
+<h2>Fault 5 — the deploy signal</h2>
+<p><strong>Inject.</strong> The same export, the same instant — but a polite signal instead of <code>kill -9</code>:</p>
+<pre><code><span class="p">$</span> JOB=http://localhost:3322/jobs/13
+<span class="p">$</span> PID=$(lsof -ti :3322 -sTCP:LISTEN)
+<span class="p">$</span> until curl -s -b "sid=YOUR_SID" $JOB | grep -q '"status":"running"'; do sleep 0.1; done
+<span class="p">$</span> kill -TERM $PID</code></pre>
+<p><strong>Observe.</strong> The process is gone in about 50 milliseconds. In psql the job still says <code>running</code>. Nothing answered the signal, because nothing listens: with no handler, Node's default for <code>SIGTERM</code> — and for Ctrl-C's <code>SIGINT</code> — is to terminate at once.</p>
+<p><strong>Why it matters more than Ctrl-C.</strong> Deploy platforms replace your process, and both platforms named here ask first. <a href="https://render.com/docs/zero-downtime-deploys">Render</a> sends <code>SIGTERM</code> and waits 30 seconds; <a href="https://cloud.google.com/run/docs/container-contract">Cloud Run</a> sends it and waits 10 — then <code>SIGKILL</code>. Your 2-second email fits inside either window, if someone is listening.</p>
+<p><strong>Fix.</strong> After <code>const app = createServer(…)</code>:</p>
+<pre><code><span class="c">// deploy platforms send SIGTERM — finish what you hold, then leave</span>
+async function shutdown() {
+  console.log("shutting down: no new requests, no new jobs")
+  <span class="c">// a request that finishes now must not linger as a keep-alive connection</span>
+  const sweep = setInterval(() =&gt; app.closeIdleConnections(), 250)
+  await new Promise(resolve =&gt; app.close(resolve))
+  clearInterval(sweep)
+  await stopWorker()
+  await pool.end()
+}
+process.once("SIGTERM", shutdown)
+process.once("SIGINT", shutdown)</code></pre>
+<p>In order: stop accepting connections and wait for the requests already in flight; let the worker finish the job it holds; close the pool. Then nothing is left on the event loop and the process exits on its own with code 0 — no <code>process.exit</code> needed: with nothing left on the event loop, Node leaves by itself. <code>once</code>, not <code>on</code>: a second Ctrl-C is your hard exit.</p>
+<p><strong>Prove.</strong> Send the signal with a job running again. The log, in this order:</p>
+<pre><code>w1 claimed job #14 (export_notes)
+shutting down: no new requests, no new jobs
+notes exported for user 3</code></pre>
+<p>Exit code 0 about a second after the signal; the row says <code>done</code>. The request that was in flight got its response; a request arriving during the shutdown is refused.</p>
+<table>
+  <thead><tr><th>Signal</th><th>Can be caught?</th><th>Job in progress</th><th>Needs the lease?</th></tr></thead>
+  <tbody>
+    <tr><td><code>SIGTERM</code> · Ctrl-C</td><td>yes</td><td>finishes, then exit 0</td><td>no</td></tr>
+    <tr><td><code>SIGKILL</code> (<code>kill -9</code>)</td><td>never</td><td>left <code>running</code></td><td>yes</td></tr>
+  </tbody>
+</table>
+<p>One limit, stated: nothing here forces an exit. A handler that never returns keeps the process up until the platform's <code>SIGKILL</code> — and the lease picks the job up afterwards. That is the right order: finish what you can, lose only what you must.</p>
+
+<h2>Two loose ends from Lesson 11</h2>
+<p><strong><code>POST /exports</code> answers <code>200</code>.</strong> The L11 contract says <code>202</code>: accepted, result later. Nothing tested it, so nothing noticed. One digit: <code>json(res, 202, …)</code>.</p>
+<p><strong><code>register</code> is two writes pretending to be one.</strong> The user INSERT and the job INSERT are separate statements. Make the second fail — a temporary constraint is enough:</p>
+<pre><code><span class="p">$</span> docker exec -it bd-fresh psql -U postgres
+postgres=# ALTER TABLE jobs ADD CONSTRAINT probe CHECK (type &lt;&gt; 'welcome_email') NOT VALID;</code></pre>
+<p>Back in your own terminal, register a new email:</p>
+<pre><code><span class="p">$</span> curl -i -X POST -H 'content-type: application/json' \
+    -d '{"email":"ghost@example.dev","password":"secret123"}' http://localhost:3322/auth/register</code></pre>
+<p>The answer is <code>500 INTERNAL</code>. Register it again: <code>409 EMAIL_TAKEN</code>. The first attempt left a user behind — L11's ghost account, through a different door. Remove the constraint while you fix it:</p>
+<pre><code>postgres=# ALTER TABLE jobs DROP CONSTRAINT probe;
+postgres=# \q</code></pre>
+<p>The fix is L06's transaction shape, every statement on the same client. Hash the password first — scrypt is slow, and an open transaction should never wait on it:</p>
+<pre><code>  const hash = await hashPassword(body.password)   <span class="c">// slow work before the transaction opens</span>
+  const client = await pool.connect()
+  try {
+    await client.query("BEGIN")
+    const u = (await client.query(
+      "INSERT INTO users (email, password_hash) VALUES ($1, $2) RETURNING id, email",
+      [body.email, hash]
+    )).rows[0];
+    await client.query(
+      "INSERT INTO jobs (type, payload) VALUES ('welcome_email', $1)",
+      [JSON.stringify({email: u.email})]
+    )
+    await client.query("COMMIT")
+    return json(res, 201, u)
+  } catch (err) {
+    await client.query("ROLLBACK").catch(() =&gt; {})
+    if (err.code === "23505") return fail(res, 409, "EMAIL_TAKEN", "this email")
+    throw err
+  } finally {
+    client.release()
+  }</code></pre>
+<p><strong>Prove.</strong> With the constraint back on (the same <code>ADD CONSTRAINT</code> line), register answers <code>500</code> and <code>SELECT * FROM users WHERE email = …</code> returns nothing. Drop the constraint, register again: <code>201</code>. This is what the outbox idea meant in L11 — <em>what happened</em> and <em>what must happen next</em> are one fact, or neither.</p>
+
+<h2>The gate — one command, the whole course</h2>
+<p>Three things keep <code>npm test</code> from being that command today.</p>
+<p><strong>1. Your probe scripts run as tests.</strong> <code>export-test.mjs</code> and <code>flow-test.mjs</code> match Node's <code>*-test.mjs</code> pattern, so <code>npm test</code> executes them — against your dev server when it is up, and with <code>ECONNREFUSED</code> when it is down. Point the script at the directory that holds real tests:</p>
+<pre><code>"test": "node --test tests/"</code></pre>
+<p><strong>2. The fake SMTP makes the suite crawl.</strong> Every registration queues a 2-second email and one worker serves them in order. Give the delay a name the tests can switch off, at the top of the queue section, and use it in <code>welcome_email</code>:</p>
+<pre><code>const EMAIL_MS = Number(process.env.EMAIL_MS ?? 2000)   <span class="c">// fake SMTP; tests set it to 0</span></code></pre>
+<p><strong>3. Most of the contract has no test.</strong> Put all of it in <code>tests/capstone.test.mjs</code>:</p>
+<pre><code>import test from "node:test"
+import assert from "node:assert/strict"
+import { pool } from "../utils/db.mjs"
+
+<span class="c">// the fake SMTP costs nothing in tests — must be set before the server module loads</span>
+process.env.EMAIL_MS = "0"
+const { start, stopWorker } = await import("../server7.mjs")
+
+let app, base
+
+const api = (path, opts = {}) =&gt; fetch(base + path, opts)
+
+const send = (method, path, body, cookie) =&gt; api(path, {
+  method,
+  headers: { "content-type": "application/json", ...(cookie ? { cookie } : {}) },
+  body: body === undefined ? undefined : JSON.stringify(body)
+})
+
+const signUp = async (name) =&gt; {
+  const email = `${name}${Date.now()}@x.dev`
+  await send("POST", "/auth/register", { email, password: "p" })
+  const res = await send("POST", "/auth/login", { email, password: "p" })
+  return res.headers.getSetCookie()[0].split(';')[0]
+}
+
+const jobRow = (id) =&gt;
+  pool.query("SELECT status, attempts FROM jobs WHERE id = $1", [id]).then(r =&gt; r.rows[0])
+
+<span class="c">// a job whose worker "died a minute ago" — already `running`, with `attempts` tries spent</span>
+const stale = (attempts) =&gt; pool.query(`
+  INSERT INTO jobs (type, payload, status, started_at, attempts)
+  VALUES ('export_notes', $1, 'running', now() - interval '1 minute', $2) RETURNING id`,
+  [JSON.stringify({ userId: 1 }), attempts]).then(r =&gt; r.rows[0].id)
+
+<span class="c">// poll the jobs table until the row reaches `status` (the worker runs inside this process)</span>
+const until = async (id, status) =&gt; {
+  for (let i = 0; i &lt; 80; i++) {
+    const row = await jobRow(id)
+    if (row.status === status) return row
+    await new Promise(r =&gt; setTimeout(r, 100))
+  }
+  return jobRow(id)
+}
+
+test("a handler that throws answers 500 — and the server is still there", async () =&gt; {
+  app = await start(0)
+  base = `http://localhost:${app.address().port}`
+  const cookie = await signUp("net")
+
+  <span class="c">// 20 digits: too big for a Postgres integer, so the query itself rejects</span>
+  const odd = await api("/notes/99999999999999999999", { headers: { cookie } })
+  assert.equal(odd.status, 500)
+  assert.equal((await odd.json()).error.code, "INTERNAL")
+
+  <span class="c">// a stranger with no cookie cannot even reach the query</span>
+  const anon = await api("/notes/99999999999999999999", { method: "DELETE" })
+  assert.equal(anon.status, 401)
+
+  assert.equal((await api("/health")).status, 200) <span class="c">// still here</span>
+})
+
+test("PUT and DELETE /notes/:id belong to the owner", async () =&gt; {
+  const owner = await signUp("owner")
+  const stranger = await signUp("stranger")
+  const id = 100000 + Date.now() % 100000
+  const path = `/notes/${id}`
+
+  const created = await send("PUT", path, { title: "mine" }, owner)
+  assert.equal(created.status, 201)
+  assert.ok(created.headers.get("location"))
+
+  const again = await send("PUT", path, { title: "still mine" }, owner)
+  assert.equal(again.status, 200)
+
+  const asOwner = { method: "DELETE", headers: { cookie: owner } }
+  const asStranger = { method: "DELETE", headers: { cookie: stranger } }
+
+  assert.equal((await send("PUT", path, { title: "hijack" })).status, 401) <span class="c">// no cookie</span>
+  assert.equal((await api(path, { method: "DELETE" })).status, 401)        <span class="c">// no cookie</span>
+
+  <span class="c">// a stranger, fully logged in</span>
+  assert.equal((await send("PUT", path, { title: "hijack" }, stranger)).status, 403)
+  assert.equal((await api(path, asStranger)).status, 403)
+  const mine = await api(path, { headers: { cookie: owner } })
+  assert.equal((await mine.json()).title, "still mine")
+
+  <span class="c">// the CHECK constraint is a 400, the same as POST (L06)</span>
+  const tooLong = await send("PUT", path, { title: "x".repeat(300) }, owner)
+  assert.equal(tooLong.status, 400)
+
+  assert.equal((await api(path, asOwner)).status, 204)
+  assert.equal((await api(path, asOwner)).status, 404)
+})
+
+test("POST /exports answers 202; the job finishes; strangers get 403", async () =&gt; {
+  const owner = await signUp("jobs")
+  const stranger = await signUp("jobs2")
+
+  assert.equal((await send("POST", "/exports", {})).status, 401) <span class="c">// no cookie</span>
+  const res = await send("POST", "/exports", {}, owner)
+  assert.equal(res.status, 202)
+  const location = res.headers.get("location")
+  assert.ok(location)
+
+  assert.equal((await api(location, { headers: { cookie: stranger } })).status, 403)
+  const done = await until(location.split("/").pop(), "done")
+  assert.equal(done.status, "done")
+  assert.equal(done.attempts, 1)
+})
+
+test("an abandoned job is picked up again; one out of attempts is given up", async () =&gt; {
+  const done = await until(await stale(0), "done")
+  assert.equal(done.status, "done")
+  assert.equal(done.attempts, 1)
+
+  const failed = await until(await stale(3), "failed")
+  assert.equal(failed.status, "failed")
+  assert.equal(failed.attempts, 4)
+})
+
+test.after(async () =&gt; {
+  await stopWorker()
+  app?.closeAllConnections()
+  await app?.close()
+  await pool.end()
+})</code></pre>
+<p><code>npm test</code>: nine tests, nine pass, about four seconds.</p>
+<p>Then rerun every probe from this lesson against the finished server. One table, two columns — the capstone's report card, measured both ways:</p>
+<table>
+  <thead><tr><th>You inject</th><th>Before</th><th>After</th></tr></thead>
+  <tbody>
+    <tr><td><code>GET /notes/99999999999999999999</code>, logged in</td><td>process exits, code 1</td><td><code>500 INTERNAL</code>, process alive</td></tr>
+    <tr><td><code>PUT</code> / <code>DELETE /notes/:id</code>, no cookie</td><td><code>200</code> / <code>204</code> — overwritten, then gone</td><td><code>401 UNAUTHENTICATED</code></td></tr>
+    <tr><td>same, as another logged-in user</td><td><code>200</code> / <code>204</code></td><td><code>403 FORBIDDEN</code>, note untouched</td></tr>
+    <tr><td><code>docker restart bd-fresh</code></td><td><code>Unhandled 'error' event</code>, exit code 1 about 60 ms after the connections drop</td><td>stays up; <code>503</code> during the outage, <code>200</code> after</td></tr>
+    <tr><td><code>kill -9</code> with a job <code>running</code></td><td>stuck in <code>running</code> forever</td><td>re-queued at about 10 s, <code>done</code> on attempt 2 at about 11 s</td></tr>
+    <tr><td><code>SIGTERM</code> with a job <code>running</code></td><td>killed at once, job left behind</td><td>job finishes, exit code 0 in about a second</td></tr>
+    <tr><td>job <code>INSERT</code> fails inside <code>register</code></td><td><code>500</code>, then <code>409 EMAIL_TAKEN</code> — ghost account</td><td><code>500</code>, no row; retry gets <code>201</code></td></tr>
+    <tr><td><code>POST /exports</code></td><td><code>200</code></td><td><code>202 Accepted</code></td></tr>
+    <tr><td><code>npm test</code>, dev server off</td><td>8 tests: 5 pass, 3 fail</td><td>9 tests: 9 pass, ~4 s</td></tr>
+  </tbody>
+</table>
+<p>Last, the mission's open item: a public URL. The L09 path (Render) is documented, and the service is now worth deploying. Say “Cloud Run” and we will price the database together.</p>
+
+<h2>What this lesson does not fix</h2>
+<ul>
+  <li><strong>One request can eat your memory.</strong> Measured: a 64 MB body took the process from about 60 MB to about 330 MB. <code>readBody</code> has no limit. The fix is a byte cap and a <code>413</code> — it belongs with rate limits and CORS, in a lesson of its own.</li>
+  <li><strong>Login has no rate limit.</strong> A thousand wrong passwords a minute cost your server a thousand scrypt hashes (L07).</li>
+  <li><strong>A browser on another origin cannot call this API yet.</strong> No CORS headers.</li>
+  <li><strong><code>500</code> for a twenty-digit id is honest, not kind.</strong> Validate the id and answer <code>400</code> the next time you touch that handler.</li>
+</ul>
+<p>One temptation to resist: <code>process.on("unhandledRejection", …)</code> keeps a process alive after an unhandled rejection, and it looks like a safety net. It is a mask. It leaves a process in an unknown state serving traffic, and hides the next bug. Own the failure where it happens.</p>
+
+<h3>Four things to notice</h3>
+<ul>
+  <li><strong>Tests only guard what they cover.</strong> PUT and DELETE had none. The missing check, the mismatched codes, the missing <code>400</code> — all survived in the open since L04.</li>
+  <li><strong>A live <code>500</code> beats a dead silence.</strong> The error net does not make errors impossible; it makes them local. One bad request costs one bad response.</li>
+  <li><strong>Durability is a deadline.</strong> “It's a row” was never enough. A job is durable when a dead worker cannot strand it — and the price of that guarantee is idempotent handlers.</li>
+  <li><strong>Closing is part of opening.</strong> Server, worker, pool: whatever you start, you own the stopping of — for the test teardown and for the deploy signal alike.</li>
+</ul>
+
+<h2>The drill — inject, observe, diagnose, fix, prove</h2>
+<div class="task">
+  <span class="label">Hands-on · the capstone</span>
+  <ul class="checklist" data-store="bd-l12-drill">
+    <li><span class="box"></span><span class="txt">Baseline: stop your dev server, run <code>npm test</code>, keep the output — <code>tests 8 · pass 5 · fail 3</code>. Read the three failures; by the end you can explain all three</span></li>
+    <li><span class="box"></span><span class="txt">Fault 1: <code>curl -i -X DELETE http://localhost:3322/notes/99999999999999999999</code> with no cookie — note what curl prints, the last error line in the server terminal, and the exit code. Add the <code>await</code>, restart, repeat: <code>500 INTERNAL</code>, and <code>/health</code> answers <code>200</code></span></li>
+    <li><span class="box"></span><span class="txt">Fault 2: <code>PUT</code>, then <code>DELETE</code>, a throwaway note with no cookie, then as a second user — <code>200</code>, <code>204</code>. Add the checks and the scoped upsert; repeat: <code>401</code>, <code>403</code>; the owner's title is untouched</span></li>
+    <li><span class="box"></span><span class="txt">Fault 3: with the server idle, <code>docker restart bd-fresh</code> — read the <code>Unhandled 'error' event</code> line. Add the pool listener and the worker <code>try/catch</code> with <code>stopWorker()</code>, and call it in the teardown; restart the database again — the server stays up, <code>/health</code> answers <code>503</code> then <code>200</code> (catch the <code>503</code> with <code>docker stop</code> / <code>docker start</code>), and <code>tests/app.test.mjs</code> is green</span></li>
+    <li><span class="box"></span><span class="txt">Fault 4: <code>kill -9</code> the server while an export is <code>running</code>; restart; confirm the row sits in <code>running</code> for a full minute. Add the migration, <code>reap()</code> and <code>attempts</code>; repeat — <code>job #N was abandoned — back to pending</code>, then <code>done</code> with <code>attempts = 2</code></span></li>
+    <li><span class="box"></span><span class="txt">Fault 5: send <code>SIGTERM</code> while an export is <code>running</code> — the job is left behind. Add <code>shutdown()</code>; repeat — the log shows the job finish, the exit code is 0, the row says <code>done</code></span></li>
+    <li><span class="box"></span><span class="txt">Loose ends: <code>POST /exports</code> answers <code>202</code>; with a temporary <code>CHECK</code> constraint on <code>jobs</code>, <code>register</code> answers <code>500</code> and leaves no user behind — drop the constraint and the retry gets <code>201</code></span></li>
+    <li><span class="box"></span><span class="txt">Gate, dev server stopped: <code>"test": "node --test tests/"</code>, the <code>EMAIL_MS</code> line, and <code>tests/capstone.test.mjs</code> — <code>npm test</code> reports <code>pass 9 · fail 0</code> in about four seconds</span></li>
+    <li><span class="box"></span><span class="txt">Rerun all nine probes against the finished server and write the before/after table in your notes — one line each: what you injected, what broke, which line let it, which test pins it</span></li>
+    <li><span class="box"></span><span class="txt">Defend it: tell the agent (me), in your own words, why <code>return</code> and <code>return await</code> differ inside a <code>try</code> — and why the lease makes idempotency necessary rather than merely wise</span></li>
+  </ul>
+</div>
+
+<h2>Check yourself</h2>
+<div class="quiz" data-right="Correct — a returned promise skips the catch; an awaited one passes through it." data-wrong="Not quite — the correct answer is highlighted.">
+  <q>A handler's <code>await</code> rejects, but the route's <code>try/catch</code> never fires. Why?</q>
+  <div class="options">
+    <button class="opt">The dispatch line returns the promise without awaiting it</button>
+    <button class="opt">The try/catch block only catches errors from the parser</button>
+    <button class="opt">The rejection happened after the response headers were sent</button>
+    <button class="opt">The event loop delivered it on a different stack</button>
+  </div>
+  <p class="feedback"></p>
+</div>
+
+<div class="quiz" data-right="Correct — an idle client that loses its connection emits 'error' on the pool." data-wrong="Not quite — the correct answer is highlighted.">
+  <q>Postgres restarts and your server exits with <code>Unhandled 'error' event</code>. What was missing?</q>
+  <div class="options">
+    <button class="opt">A listener on the pool for errors from idle clients</button>
+    <button class="opt">A try/catch placed around every single query inside the handlers</button>
+    <button class="opt">A retry loop that keeps reconnecting before serving each request</button>
+    <button class="opt">A health check that verifies the whole database before startup</button>
+  </div>
+  <p class="feedback"></p>
+</div>
+
+<div class="quiz" data-right="Correct — and the attempt count keeps a job that crashes the process from looping forever." data-wrong="Not quite — the correct answer is highlighted.">
+  <q>A worker is killed while a job is <code>running</code>. What brings that job back?</q>
+  <div class="options">
+    <button class="opt">A lease: running for too long means nobody is running it</button>
+    <button class="opt">A poll: the worker re-checks every row on each idle tick</button>
+    <button class="opt">A retry: the handler is re-run until it finally reports success</button>
+    <button class="opt">A trigger: the database restarts the job as soon as unlocked</button>
+  </div>
+  <p class="feedback"></p>
+</div>
+
+<div class="quiz" data-right="Correct — the lease re-queues it, so the same job can run a second time." data-wrong="Not quite — the correct answer is highlighted.">
+  <q>Why must a re-queued job's handler be idempotent?</q>
+  <div class="options">
+    <button class="opt">The job can run twice: once before the crash, once after the lease</button>
+    <button class="opt">The handler can time out: on the claim, or on the last write</button>
+    <button class="opt">The worker can stall: once for the lock, once for the polling timer</button>
+    <button class="opt">The queue can fill up: once with retries, once with the failed jobs</button>
+  </div>
+  <p class="feedback"></p>
+</div>
+
+<h2>Read next (15 min)</h2>
+<p><strong>Primary source:</strong> the <a href="https://nodejs.org/api/cli.html#--unhandled-rejectionsmode">Node.js CLI docs on <code>--unhandled-rejections</code></a> — one entry that explains Faults 1 and 3: “throw: Emit <code>unhandledRejection</code>. If this hook is not set, raise the unhandled rejection as an uncaught exception. This is the default.” Then the same manual's <a href="https://nodejs.org/api/http.html#serverclosecallback"><code>server.close()</code></a> and <code>closeIdleConnections()</code> — the two calls behind Fault 5. Second read: <a href="https://node-postgres.com/apis/pool">node-postgres on pool events</a>, the <code>error</code> entry: “if a pool emits an <code>error</code> event and no listeners are added node will emit an uncaught error and potentially crash your node process.” Every fault in this lesson is a sentence in a document you already had.</p>
+
+<hr class="rule">
+<div class="footer">
+  <p class="next"><strong>Next:</strong> <a href="0013-your-api-meets-a-browser.html">Lesson 13 — <em>Your API Meets a Browser</em></a>: a real page calls your API and the browser withholds the answer — CORS, the preflight, and the two limits left open here (rate and body).</p>
+  <p><strong>Stuck? Curious? Disagree?</strong> Ask your agent (me) — <code>return await</code> vs <code>return</code> inside a <code>try</code>, why Node chose to crash on unhandled rejections, lease length vs handler duration, SIGTERM grace periods per platform, <code>closeIdleConnections</code> vs <code>closeAllConnections</code>, or whether <code>process.on("unhandledRejection")</code> is a safety net or a trap — all fair game.</p>
+  <p><a href="0000-table-of-contents.html">↑ Course index</a> · Reference: <a href="../reference/production-first-aid.html">Production First Aid</a> · Previous: <a href="0011-queues.html">Lesson 11</a> · <a href="../MISSION.md">Mission</a> · <a href="../RESOURCES.md">Resources</a> · <a href="../lessons-tw/0012-capstone-break-it-on-purpose.html">繁體中文</a></p>
+</div>
+
+<script src="../assets/quiz.js"></script>
+<script src="../assets/checklist.js"></script>
+</article>
+<script src="../assets/highlight.js"></script>
+</body>
+</html>
