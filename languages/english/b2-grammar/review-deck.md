@@ -1,11 +1,12 @@
 # 錯題自測本（Review Deck）
 
-用法：遮住答案行 → 念出正確形式 → 對答案。全錯題來源：2026-10-27 ～ 11-23 練習紀錄。
+用法：遮住答案行 → 念出正確形式 → 對答案。全錯題來源：2026-10-27 ～ 11-27 練習紀錄。
 規則忘了 → [cheatsheet](cheatsheet.md)；要完整講解 → 各主題檔。每節頭部有該家族口訣。
 
 ## 01 假設語氣與條件句
 
 判斷流程：wish 先問「**已發生嗎？**」→ 已發生：had + p.p.｜現在狀態：過去式｜抱怨別人/外部未來行為：would + 原形。wish 後面沒有現在式。
+分流器二（11-27）：空格動詞**狀態**（know、have、be — 沒法決定去做）→ 過去式；**行為改變**（stop、call、fix）→ would。「與現在事實相反」兩條路共有，選不出形式。
 主句口訣（遮 if 子句，圈時間詞）：**now → would + 原形｜then → would have + p.p.**
 規則全文 → [主題檔 01](topics/01-conditionals-wish.md)
 
@@ -82,6 +83,18 @@
 33. 同框對照（11-20 同句框、錨點不同答案不同）：
     a. I wish you ___ (tell) me sooner — the party is next Saturday. → **would tell**
     b. I wish you ___ (tell) me sooner — the party was last Saturday. → **had told**（寫 had ~~tell~~）
+34. I wish you ___ (not / leave) the door open all the time — it's freezing in here!（11-27 寫 didn't leave）
+    → **wouldn't leave**｜路三：抱怨別人反覆行為（didn't leave 口語存在，考試取 would）
+35. 同框對照（11-27 a 錯 b 對）：
+    a. I wish we ___ (book) the hotel earlier — the trip is next month. → **would book**｜還沒發生 + 外部
+    b. I wish we ___ (book) the hotel earlier — the trip was last month. → **had booked**｜已發生
+36. 改錯：I wish she would came to the meeting yesterday.（11-27 保留 would）
+    → **I wish she had come to the meeting yesterday.**｜過去遺憾：見 would 先刪、補 had；came → come
+37. 同框對照（11-27 補課兩格對調）：
+    a. I wish it ___ (stop) raining — I want to go out now. → **would stop**｜還沒發生 + 外部
+    b. I wish it ___ (stop) raining before we left the house. → **had stopped**｜before 過去點 = 已發生
+38. I wish I ___ (remember) his name.（11-27 補課寫 would remember：「可以決定記」誤判）
+    → **remembered**｜remember = 腦內狀態：決定不保證發生（只能 try to remember），狀態 → 過去式
 
 ## 02 動名詞 vs 不定詞
 
@@ -178,6 +191,10 @@
     → **had she ridden**｜before that day → had；ride-rode-ridden
 22. Seldom ___ (the kitchen / be) so clean.（11-23 補課寫 ~~deos~~ the kitchen be）
     → **is the kitchen so clean**｜be 直接提前，不找 does
+23. Never ___ (I / hear) such a boring lecture.（11-27 寫 had I heard）
+    → **have I heard**｜無錨 → have；had 只住「先發生」家族
+24. Not until the police arrived ___ (we / leave) the scene.（11-27 寫 had we left）
+    → **did we leave**｜Not until → did；had 是 No sooner/Hardly 專利
 
 ## 05 片語動詞
 
@@ -263,13 +280,13 @@
    | sit | sat | ★sat | 11-12 p.p. 誤用原形 sit |
    | meet | met | met | 11-13 自創 meeted |
    | drink | drank | ★drunk | 11-13 drank 當 p.p. |
-   | pay | paid | ★paid | 11-13 拼 paied |
+   | pay | paid | ★paid | 11-13 拼 paied；11-27 paid ✓ |
    | tell | told | told | 11-13、11-20 had 後誤用原形 tell |
    | raise | raised | raised | 規則動詞；11-16 自創 raisen |
    | come | came | ★come | p.p. 與原形同形；11-16 had came |
    | wear | wore | ★worn | 11-18 自創 worned |
-   | hear | heard | heard | 過去式 = p.p. 同形；11-23 未穩 |
-   | ride | rode | ★ridden | 11-23 p.p. 誤用原形 ride |
+   | hear | heard | heard | 過去式 = p.p. 同形；11-27 三態考過 ✓ |
+   | ride | rode | ★ridden | 11-23 p.p. 誤用原形 ride；11-27 ridden ✓ |
 
 4. 假設 were vs 事實 was（11-04 混淆）：The waiter **was** rude（真實過去事實）vs If I **were** you / I wish I **were**（假設 → were 萬用）
    判斷：真的發生過嗎？真的 → was/were；假的、許願 → were
@@ -292,4 +309,10 @@
    → **for**｜for + 期間；since + 起點
 7. 改錯：This new policy is consider of the diverting attention of public.
    → **is seen as an attempt to divert public attention**｜被動 = be + p.p.；divert attention from（C1 題，照天花板）
-8. 拼字清單：rainy、tomorrow、picnic、ambitious、perspective、colleague（≠ college）、pandemic、economic（≠ economical）、compensation、receive、newspapers、every
+8. 拼字清單：rainy、tomorrow、picnic、ambitious、perspective、colleague（≠ college；11-27 日記二犯）、pandemic、economic（≠ economical）、compensation、receive、newspapers、every
+9. 改錯：It was very awesome for me. Because we usually grab lunch from convenention store.（11-27 日記）
+   → **It was awesome, because we usually grab lunch from convenience stores.**｜Because 不單獨成句（fragment 併回前句）；awesome 本身極端、不加 very；常態習慣 → 複數
+10. 改錯：Afternoon, I bought some egg white.（11-27 日記）
+    → **In the afternoon**, I bought some egg **whites**｜時間詞開頭要 in the；蛋白可數 → 複數（yolk = 蛋黃）
+11. 改錯：our neigboor company which they sell product of chicken and eggs.（11-27 日記）
+    → **our neighboring company, which sells chicken and egg products**｜which 自己就是主詞，不留 they；product 複數

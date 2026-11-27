@@ -42,6 +42,31 @@ wish 後面永遠用假設語氣（表示與事實相反）。看時間點選形
 
 限制：wish + would 只用於**別人的行為**或外部事物（天氣），不能說 I wish I would...
 
+**為什麼不能？would 內建「會去做」的意志。** 主詞必須**能執行**那個動作，would 才通。know 沒辦法被「決定去做」——你無法決定讓自己知道答案，所以 ✗ I wish I would know。
+
+#### 狀態 vs 行為：wish 的第二個分流器（11-27 確立）
+
+「與現在事實相反」是**所有 wish 共同的背景**，用它選不出形式。真正分流看兩件事：**錨點**（已發生嗎？）+ **動詞種類**（狀態還是行為？）。
+
+| | 狀態動詞（stative） | 行為動詞（dynamic） |
+|---|---|---|
+| 特徵 | 說「現在是什麼樣子」，無意志、無起止 | 有開始/停止，可以被「決定去做」 |
+| wish 形式 | 只能**過去式** | 可走 **would + 原形** |
+| 常見字 | be、have、know、understand、remember、live、like、want、need、believe | stop、start、come、leave、call、reply、fix、listen、help、change、tell |
+| 例句 | I wish I **knew** the answer. | I wish you **would call** me. |
+
+同個概念換動詞就換路——**意思決定種類，不是形式**：
+
+- I wish you **would listen** to me.（listen = 主動聽 = 行為）
+- I wish I **heard** better.（hear = 聽覺能力 = 狀態）
+- I wish I **had** a car.（have = 擁有 = 狀態）
+
+**三步判斷流程**：
+
+1. 這件事**已發生**嗎？→ 是：had + p.p.（錨點：yesterday、before、last...）
+2. 空格動詞是**狀態**（無法決定去做）？→ 過去式
+3. 是**行為**、希望它發生/停止（常是別人或外部）？→ would + 原形
+
 ### would rather
 
 也走假設語氣：
