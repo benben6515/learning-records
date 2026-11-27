@@ -11,13 +11,12 @@
     "embed": "node scripts/embed.mjs"
   },
   "dependencies": {
-    "@open-slide/core": "^1.19.1",
-    "react": "^18.3.1",
-    "react-dom": "^18.3.1"
+    "@open-slide/core": "^2.4.1",
+    "react": "^19.2.8",
+    "react-dom": "^19.2.8"
   },
   "devDependencies": {
-    "@types/react": "^18.3.12",
-    "@types/react-dom": "^18.3.1",
-    "vite": "^5.4.10"
+    "@types/react": "^19.2.18",
+    "@types/react-dom": "^19.2.5"
   }
 }

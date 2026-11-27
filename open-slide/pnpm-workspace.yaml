@@ -1,3 +1,5 @@
 allowBuilds:
   esbuild: false
   msw: false
+minimumReleaseAgeExclude:
+  - '@open-slide/core@2.4.1'
