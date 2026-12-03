@@ -69,26 +69,39 @@
 | 11-27 | 狀態/行為快判 3 題 | 2/3（remember 誤判可決定） |
 | 11-27 | wish 路三最終驗收 4 格（remember 重做 + landlord 同框 + tomorrow 錨點） | 4/4 全對，路三收掉 |
 | 11-27 | 週五日記（麥當勞午餐 + 買蛋白） | 敢用關係子句 ✓；碎片首犯、複數二犯、colleague 二犯、yolk/egg white 補課 |
+| 12-01 | 倒裝間隔驗收 4 格 + wish 同框 2 格（11-30 出題） | 2 全、1 半、3 錯；Not until → did ✓、路三 ✓、be 提前 ✓ |
+| 12-01 | 同日補課 5 格（轉換法 + 快問法） | 1 全、1 半、3 錯；無錨→have 再犯、過去遺憾兩犯、did/do 過度矯正 |
+| 12-02 | 二輪補課 3 格（給正常句倒裝） | 2 全、1 錯；mechanics ✓，無錨獨立判斷未過 → 倒裝收工改隔日慢磨 |
+| 12-02 | 綜合 9 格（片語動詞+字彙+Hardly，久未碰三家） | 2 全、7 錯；Hardly...when 新缺口、historic/historical 翻轉、raisen 再創 |
+| 12-03 | 同日補課 6 格 | 3 全、3 半；Hardly 錨點 ✓、turn down/make out/historical 修掉；set/sit、since 完成式待間隔 |
+| 12-03 | 分流器間隔驗收 4 格（11-27 教，隔 6 天） | 2 全、2 錯；狀態→would、還來得及→had 兩邊都倒 |
+| 12-03 | 分流器三步決策樹補課 4 格 | 4/4 全對，當日收掉；待隔日掃 deck + 3 天複驗 |
 
-## 弱點現況快照（agent 用：出題/複習依據；歷史明細在進度表 + deck 各題註記，最後更新 11-23）
+## 弱點現況快照（agent 用：出題/複習依據；歷史明細在進度表 + deck 各題註記，最後更新 12-03）
 
 ### 過關家族（含通過日）
 
-動名詞/不定詞｜despite/in spite of｜whose｜need + V-ing｜倒裝觸發結構｜過去完成式判斷｜片語動詞（10-29）｜did/has 時態選擇（11-04）｜助動詞位置：No sooner 手先寫 had（11-12）｜wish 判斷三條路 + 鐵律（11-17）｜wish 路三：狀態/行為分流（11-27 修復收掉）｜混合條件句 now 分支（11-03 修復法守住）｜rise/raise（11-12）｜historic（11-12）｜11-11 寫作家族：need to V、for/since、call off、被動 is seen as（守住；複數+冠詞 11-27 二犯回歸弱點表）
+動名詞/不定詞｜despite/in spite of｜whose｜need + V-ing｜倒裝觸發結構｜過去完成式判斷｜did/has 時態選擇（11-04）｜助動詞位置：No sooner 手先寫 had（11-12；12-02 重驗 ✓）｜wish 判斷三條路 + 鐵律（11-17）｜wish 路三：狀態/行為分流（11-27 修復收掉）｜混合條件句 now 分支（11-03 修復法守住）｜rise/raise 用詞（11-12；risEn 形狀與 since 完成式 12-03 回退見現役）｜11-11 寫作家族：need to V、call off、被動 is seen as（守住；for/since 12-03 回退、複數+冠詞 11-27 二犯回歸弱點表）
 
-### 現役弱點（出題優先；犯次 + 最後犯日，最後更新 11-27）
+### 現役弱點（出題優先；犯次 + 最後犯日，最後更新 12-02）
 
 | 家族 | 狀態 | 最後犯 |
 |---|---|---|
-| wish 路三（抱怨別人/還沒發生 → would + 原形） | 11-27 修復收掉（最終驗收 4/4）；待間隔驗收 | 11-27 |
-| wish 過去遺憾：刪 would 補 had | 11-27 補課守住一次（#4 ✓）；待間隔驗收 | 11-27 |
-| 倒裝錨點 | 間隔驗收 2/4 回退：無錨 → have、Not until → did 又黏 had；before 過去點 → had ✓、be 提前 ✓；排 11-28 驗收 | 11-27（§04 #23 #24） |
-| 狀態 vs 行為分流（新路） | remember 重做 ✓；速測法：意志一步直達 = 行為，決定不保證發生 = 狀態；待間隔驗收 | 11-27（§01 #38） |
-| 寫作：句子碎片（Because/Afternoon 開頭） | 新犯，roadmap §3 預言成真 | 11-27（§09 #9 #10） |
-| 寫作：複數+限定詞 | 二犯（stores、egg whites、products） | 11-27（§09 #9–11） |
-| 寫作：關係子句 which/that | roadmap 缺口首犯（which they sell） | 11-27（§09 #11） |
-| 寫作：拼字 | colleague 二犯 + convenience、neighbor、yolk | 11-27（§09 #8） |
-| 助動詞後動詞形狀 | 11-27 全對（come、heard、left、ridden），保鮮中 | 11-23 |
+| 倒裝：無錨 → have（had 黏著症） | **6 犯**（11-23 ×2、11-27、12-01 ×2、12-02）；給正常句 mechanics ✓、抽掉 scaffold 獨立判 ✗；同日打 12 格無效 → 改隔日掃 deck 慢磨，別再同日加打 | 12-02（§04 #27） |
+| 倒裝：習慣現在 → do | 二犯（11-23 #19、12-01 #26）；12-01 已會抓 do 系，壞在 does 一致 | 12-01（§04 #26） |
+| 倒裝：did/do 搖擺（Not until） | 12-01 同日先對後錯，矯正過頭；did 是 Not until 專利、do 只給習慣 | 12-01（§04 #28） |
+| wish 路三（抱怨別人/還沒發生 → would + 原形） | 11-30 間隔 ✓、12-03 常態格 ✓（would stay）；過 3 天再複驗 | 12-03 ✓ |
+| wish 過去遺憾：刪 would 補 had | 12-01 兩犯 → 快問法當日修；12-03 驗收 ✓（had asked、had booked）；待間隔 | 12-03 ✓ |
+| 狀態 vs 行為分流（三步決策樹） | 12-03 間隔 2/4 回退（狀態→would、來不及→had 都倒）→ 決策樹當日修 4/4；待隔日掃 deck + 3 天複驗 | 12-03（§01 #41 #42） |
+| 寫作：句子碎片（Because/Afternoon 開頭） | 新犯，roadmap §3 預言成真；待日記驗 | 11-27（§09 #9 #10） |
+| 寫作：複數+限定詞 | 二犯（stores、egg whites、products）；待日記驗 | 11-27（§09 #9–11） |
+| 寫作：關係子句 which/that | roadmap 缺口首犯（which they sell）；待日記驗 | 11-27（§09 #11） |
+| 寫作：拼字 | colleague 二犯 + convenience、neighbor、yolk；待日記驗 | 11-27（§09 #8） |
+| 助動詞後動詞形狀 | 12-02 met 犯在 did 後（根因錨點錯）；主線 11-27 四格全對保鮮中 | 12-02（§04 #27） |
+| 片語動詞：意思映射 | 12-02 綜合 0/4 全崩（hear from/cut off/take off 意思亂配、puted 加 -ed）；12-03 補課 turn down/make out ✓、set aside 半（set/sit 混） | 12-03（§05 #11–14） |
+| 字彙：historic/historical 翻轉 | 12-02 letters 誤用 historic（11-12 temple ✓ 反向犯）；12-03 historical ✓ 當日修 | 12-02（§07 #11） |
+| Hardly...when → had | 12-02 寫 did I close（19 天沒碰回退）；12-03 錨點 ✓、steped 拼字錯待間隔 | 12-03（§03 #10） |
+| since → 現在完成 + risEn 形狀 | 12-02 raisen 自創（11-16 再犯）、12-03 寫 rose 漏 has risen；用詞 rise/raise 已會 | 12-03（§07 #12） |
 | 三態拼字（§08 表 20 組） | ride/hear/pay 11-27 過；其餘持續掃表 | 11-23 |
 
 ### 策略結論（多日驗證，出題時遵守）

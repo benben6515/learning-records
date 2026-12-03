@@ -95,6 +95,15 @@
     b. I wish it ___ (stop) raining before we left the house. → **had stopped**｜before 過去點 = 已發生
 38. I wish I ___ (remember) his name.（11-27 補課寫 would remember：「可以決定記」誤判）
     → **remembered**｜remember = 腦內狀態：決定不保證發生（只能 try to remember），狀態 → 過去式
+39. I wish the bus ___ (come) sooner this morning — I missed my interview.（12-01 寫 came）
+    → **had come**｜this morning + 已發生 → 過去遺憾；11-30 路三剛過，隔日就回退
+40. I wish I ___ (write) down the address — now I'm lost.（12-01 寫 would write）
+    → **had written**｜快問法：現在還來得及嗎？來不及（該做沒做已發生）→ had + p.p.
+41. I wish I ___ (understand) what the professor meant in his lecture.（12-03 寫 would unserstand，狀態誤判 + 拼字）
+    → **understood**｜狀態動詞（懂/知道/相信/記得）→ 過去式；would 只給行為
+42. 同框對照（12-03 hotel 格錯、book 補課格 ✓）：
+    a. I wish we ___ (book) seats earlier — the show sold out yesterday. → **had booked**｜sold out = 來不及 → had
+    b. I wish the hotel ___ (give) us a room upgrade — we've waited two hours. → **would give**｜還在等 = 來得及 → would（12-03 寫 had given）
 
 ## 02 動名詞 vs 不定詞
 
@@ -137,6 +146,8 @@
    → **had the meeting begun**｜begin-began-**begun**
 9. No sooner ___ (he / drink) his coffee than the bell rang.（11-13 寫 had he drank）
    → **had he drunk**｜drink-drank-**drunk**
+10. Hardly ___ (we / step) outside when it started snowing.（12-03 寫 had we steped：錨點 ✓ 拼字錯）
+    → **had we stepped**｜Hardly...when 與 No sooner...than 同家族 = 先發生 → had；step 雙 p
 
 ## 04 倒裝
 
@@ -195,6 +206,16 @@
     → **have I heard**｜無錨 → have；had 只住「先發生」家族
 24. Not until the police arrived ___ (we / leave) the scene.（11-27 寫 had we left）
     → **did we leave**｜Not until → did；had 是 No sooner/Hardly 專利
+25. Never ___ (I / see) this park so crowded.（12-01 寫 had i saw，黏著症）
+    → **have I seen**｜無錨 → have；saw → seen（p.p.）
+26. Rarely ___ (we / order) dessert, but yesterday we shared a cake.（12-01 寫 did we order，二犯）
+    → **do we order**｜but yesterday = 平常習慣、昨天例外 → 習慣現在 → do
+27. Seldom ___ (I / meet) anyone as kind as her.（12-02 寫 did i met，第 6 犯）
+    → **have I met**｜無錨句加 "so far" 仍成立 = 現在完成；did 後面要原形 meet
+28. Not until I read the contract ___ (I / notice) the hidden fee.（12-01 寫 do I notice，矯正過頭）
+    → **did I notice**｜Not until + 過去子句 → did；do 只給習慣現在
+29. Seldom ___ (the office / be) this quiet.（12-01 寫 were the office，單複數錯；12-02 同族 station ✓）
+    → **is the office so quiet**｜be 提前 ✓ 但 the office 單數真實句 → is；were 只屬假設
 
 ## 05 片語動詞
 
@@ -218,6 +239,14 @@
    → **allow for**｜事前預留；account for = 事後解釋、佔比
 10. Never put ___ until tomorrow what you can do today.（兩次都錯：選 up、away）
     → **off**｜put off = 延期（off = 事件被推走）；諺語「今日事今日畢」
+11. The music was so loud that I couldn't ___ what she was saying.（12-02 寫 hear from）
+    → **make out**｜噪音中聽清/辨認；hear from = 收到來信
+12. The committee ___ his proposal after a short discussion.（12-02 寫 putted off）
+    → **turned down**｜拒絕提案；put off = 延期；put-put-put 不加 -ed
+13. We should ___ some money each month for unexpected expenses.（12-02 寫 cut off）
+    → **set aside**｜預留備用；cut off = 切斷
+14. The train ___ at platform 3 and we all got on.（12-02 寫 take off）
+    → **pulled in**｜火車進站；take off = 起飛；got on 是過去 → pulled
 
 ## 06 雜項
 
@@ -254,6 +283,10 @@
    → **risen**｜與 #5 同家族二犯：價格自己漲 → rise；raise 要施動者
 10. The temple is over a thousand years old and is very ___.（11-12 選 historical，二犯）
     → **historic**｜histor**ic** = 里程碑「重要時刻」感；historical = 有關歷史
+11. The museum keeps ___ letters written by soldiers during the war.（12-02 寫 historic，翻轉犯）
+    → **historical**｜letters/photographs/records = 講歷史的物件 → historical；historic 只給重要時刻
+12. The number of visitors ___ since the festival ended last year.（12-02 寫 rose、12-03 同型再錯）
+    → **has risen**｜since + 過去點 → 現在完成；rise-rose-risen，數字自己漲
 
 ## 08 動詞形狀與三態
 
@@ -282,7 +315,8 @@
    | drink | drank | ★drunk | 11-13 drank 當 p.p. |
    | pay | paid | ★paid | 11-13 拼 paied；11-27 paid ✓ |
    | tell | told | told | 11-13、11-20 had 後誤用原形 tell |
-   | raise | raised | raised | 規則動詞；11-16 自創 raisen |
+   | raise | raised | raised | 規則動詞；11-16 自創 raisen；12-02 再創 raisen |
+   | set | set | set | set-set-set；12-03 誤用 sit aside（set/sit 混） |
    | come | came | ★come | p.p. 與原形同形；11-16 had came |
    | wear | wore | ★worn | 11-18 自創 worned |
    | hear | heard | heard | 過去式 = p.p. 同形；11-27 三態考過 ✓ |
