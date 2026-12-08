@@ -4,7 +4,7 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "node --test",
+    "test": "node --env-file=.env --test tests/",
     "start": "node --env-file=.env server7.mjs"
   },
   "keywords": [],

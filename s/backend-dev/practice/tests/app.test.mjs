@@ -1,6 +1,6 @@
 import test from "node:test"
 import assert from "node:assert/strict"
-import { start } from "../server7.mjs"
+import { start, stopWorker } from "../server7.mjs"
 import { pool } from "../utils/db.mjs"
 
 let app, base
@@ -47,6 +47,7 @@ test("the notes contract, through real HTTP", async () => {
 test.after(async () => {
   app?.closeAllConnections()
   await app?.close()
+  await stopWorker()
   await pool.end()
 })
 

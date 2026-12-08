@@ -11,14 +11,15 @@ const SECURE = process.env.NODE_ENV === "production" ? "; Secure" : ""
 // lesson 11 queue
 const sleep = (ms) => new Promise(res => setTimeout(res, ms))
 
+const EMAIL_MS = Number(process.env.EMAIL_MS ?? 2000)
 // async function sendWelcomeEmail(email) {
-//   await sleep(2000)
+//   await sleep(EMAIL_MS)
 //   console.log(`welcome email sent to ${email}`)
 // }
 
 const handlers = {
   welcome_email: async (payload) => {
-    await sleep(2000)
+    await sleep(EMAIL_MS)
     console.log(`welcome to ${payload.email}`)
   },
   export_notes: async (payload) => {
@@ -27,25 +28,36 @@ const handlers = {
   }
 }
 
+const LEASE_MS = 10_000
+const MAX_ATTEMPTS = 3
+
+async function reap() {
+  const {rows} = await pool.query(
+    "UPDATE jobs SET status = 'pending' WHERE status = 'running' AND started_at < $1 RETURNING id",
+    [new Date(Date.now() - LEASE_MS)]
+  )
+  for (const {id} of rows) console.log(`job #${id} was abandoned - back to pending`)
+}
+
 async function tick() {
   const {rows} = await pool.query(`
-    UPDATE jobs SET status = 'running', started_at = now()
+    UPDATE jobs SET status = 'running', started_at = now(), attempts = attempts + 1
     WHERE id = (
       SELECT id FROM jobs WHERE status = 'pending'
       ORDER BY id LIMIT 1 FOR UPDATE SKIP LOCKED
     )
     RETURNING *`)
-  return rows?.[0] ?? null
+  const job = rows?.[0]
+  if (!job) return null
+  if (job.attempts > MAX_ATTEMPTS) {
+    await pool.query("UPDATE jobs SET status = 'failed', finished_at = now() WHERE id = $1", [job.id])
+    console.log(`job #${job.id}: giving up after ${MAX_ATTEMPTS} attempts`)
+    return null
+  }
+  return job
 }
 
-async function runWorker(name = "w1") {
-  // Note: same as `while(true)`
-  for (;;) {
-    const job = await tick()
-    if (!job) {
-      await sleep(500)
-      continue
-    }
+async function runJob(job, name) {
     console.log(`${name} claimed job #${job.id} (${job.type})`)
     try {
       await handlers[job.type](job.payload)
@@ -54,9 +66,33 @@ async function runWorker(name = "w1") {
       console.error(err)
       await pool.query("UPDATE jobs SET status = 'failed', finished_at = now() WHERE id = $1", [job.id])
     }
+}
+
+let stopping = false
+
+async function runWorker(name = "w1") {
+  while(!stopping) {
+    try {
+      await reap()
+      const job = await tick()
+      if (!job) {
+        await sleep(500)
+        continue
+      }
+      await runJob(job, name)
+    } catch (err) {
+      console.error(`${name}: queue unreachable - retrying`, err.message)
+        await sleep(500)
+    }
   }
 }
-runWorker()
+
+const worker = runWorker()
+
+async function stopWorker() {
+  stopping = true
+  await worker
+}
 
 async function postExport(req, res) {
   const me = await getUser(req)
@@ -65,7 +101,7 @@ async function postExport(req, res) {
     "INSERT INTO jobs (type, payload) VALUES ('export_notes', $1) RETURNING id",
     [JSON.stringify({userId: me.id})]
   )
-  return json(res, 200, {id: rows[0].id, status: "pending" },
+  return json(res, 202, {id: rows[0].id, status: "pending" },
     { location: `/jobs/${rows[0].id}` })
 }
 
@@ -168,20 +204,26 @@ async function register(req, res) {
   const body = parseJson(await readBody(req))
   if (body === null) return fail(res, 400, "BAD_JSON", "body is not valid JSON")
   if (!body?.email || !body?.password) return fail(res, 400, "VALIDATION", "email and password are required")
+  const client = await pool?.connect()
   try {
-    const u = (await pool.query(
+    const hash = await hashPassword(body.password)
+    await client.query("BEGIN")
+    const u = (await client.query(
       "INSERT INTO users (email, password_hash) VALUES ($1, $2) RETURNING id, email",
-      [body.email, await hashPassword(body.password)]
-    )).rows[0];
-    await pool.query(
+      [body.email, hash]
+    )).rows[0]
+    await client.query(
       "INSERT INTO jobs (type, payload) VALUES ('welcome_email', $1)",
       [JSON.stringify({email: u.email})]
     )
-    // await sendWelcomeEmail(u.email)
+    await client.query("COMMIT")
     return json(res, 201, u)
   } catch (err) {
-    if (err.code === "23505") return fail(res, 409, "EMAIL_TAKEN", "this email")
+    await client.query("ROLLBACK").catch(() => {})
+    if (err.code === "23505") return fail(res, 409, "EMAIL_TAKEN", "this email is taken")
     throw err
+  } finally {
+    client.release()
   }
 }
 
@@ -250,18 +292,30 @@ async function postNote(req, res) {
 }
 
 async function putNoteById(req, res, p) {
+  const me = await getUser(req)
+  if (!me) return fail(res, 401, "UNAUTHENTICATED", "log in first")
   const id = Number(p.id)
   const note = parseJson(await readBody(req))
-  if (note === null) return fail(res, 400, "bad json", "body is not valid JSON")
-  if (!note.title) return fail(res, 400, "validation", "title is required")
+  if (note === null) return fail(res, 400, "BAD_JSON", "body is not valid JSON")
+  if (!note?.title) return fail(res, 400, "VALIDATION", "title is required")
   const existed = await q.has(id)
-  await q.upsert(id, note.title)
-  return json(res, existed ? 200 : 201, note, { location: `/notes/${id}` })
+  try {
+    const saved = await q.upsert(id, note.title, me.id)   // no row back = that note is not yours
+    if (!saved) return fail(res, 403, "FORBIDDEN", "not your note")
+    return json(res, existed ? 200 : 201, saved, { location: `/notes/${id}` })
+  } catch (error) {
+    if (error.code === '23514') return fail(res, 400, "VALIDATION", "title must be 1-200 chars")
+    throw error
+  }
 }
 
-async function deleteNoteById(_req, res, p) {
-  if ((await q.del(Number(p.id))).rowCount === 0)
-    return fail(res, 404, "NOT_FOUND", "note not found")
+async function deleteNoteById(req, res, p) {
+  const me = await getUser(req)
+  if (!me) return fail(res, 401, "UNAUTHENTICATED", "log in first")
+  const note = await q.get(Number(p.id))
+  if (!note) return fail(res, 404, "NOT_FOUND", "note not found")
+  if (note.user_id !== me.id) return fail(res, 403, "FORBIDDEN", "not your note")
+  await q.del(note.id)
   json(res, 204)
 }
 
@@ -308,7 +362,7 @@ const app = createServer(async (req, res) => {
       if (!match) continue
       allowed.add(route.method)
       if (req.method !== route.method) continue
-      return route.handler(req, res, match.groups ?? {})
+      return await route.handler(req, res, match.groups ?? {})
     }
     if (allowed.size) {
       const allow = [...allowed].sort().join(", ")
@@ -327,6 +381,19 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
   })
 }
 
-export function start(port = PORT) {
+async function shutdown() {
+  console.log("shutting down: no new requests, no new jobs")
+  const sweep = setInterval(() => app.closeIdleConnections(), 250)
+  await new Promise(resolve => app.close(resolve))
+  clearInterval(sweep)
+  await stopWorker()
+  await pool.end()
+}
+process.once("SIGTERM", shutdown)
+process.once("SIGINT", shutdown)
+
+function start(port = PORT) {
   return new Promise(resolve => app.listen(port, () => resolve(app)))
 }
+
+export { start, stopWorker }
