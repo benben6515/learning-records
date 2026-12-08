@@ -104,6 +104,16 @@
 42. 同框對照（12-03 hotel 格錯、book 補課格 ✓）：
     a. I wish we ___ (book) seats earlier — the show sold out yesterday. → **had booked**｜sold out = 來不及 → had
     b. I wish the hotel ___ (give) us a room upgrade — we've waited two hours. → **would give**｜還在等 = 來得及 → would（12-03 寫 had given）
+43. I wish I ___ (have) more patience with slow internet.（12-07 寫 would have，狀態誤判）
+    → **had**｜have = 狀態：決定不保證發生，不走 would
+44. I wish my roommate ___ (wash) his dishes once in a while. He never does it.（12-07 寫 had washed，行為判成已發生）
+    → **would wash**｜反覆行為 + 未發生 → would；had 只給已發生
+45. 同框對照（12-07 a 錯 b 對）：
+    a. I wish you ___ (call) the restaurant — it's still open, we can book for tonight. → **would call**｜還來得及 → would
+    b. I wish you ___ (call) me earlier — the event ended ten minutes ago. → **had called**｜來不及 → had
+46. 同框對照（12-08 補課 5/5，兩格 ✓）：
+    a. I wish this apartment ___ (have) a balcony. → **had**｜狀態
+    b. I wish the landlord ___ (fix) the heater — we haven't called him yet. → **would fix**｜行為、還沒叫
 
 ## 02 動名詞 vs 不定詞
 
@@ -148,6 +158,8 @@
    → **had he drunk**｜drink-drank-**drunk**
 10. Hardly ___ (we / step) outside when it started snowing.（12-03 寫 had we steped：錨點 ✓ 拼字錯）
     → **had we stepped**｜Hardly...when 與 No sooner...than 同家族 = 先發生 → had；step 雙 p
+11. Hardly ___ (we / stop) the car when smoke started coming from the engine.（12-07 寫 did we stop，錨點回退）
+    → **had we stopped**｜Hardly = 先發生 → had；同日 Not until 格 ✓——did 被 Not until 拿走，Hardly 只認 had
 
 ## 04 倒裝
 
@@ -216,6 +228,8 @@
     → **did I notice**｜Not until + 過去子句 → did；do 只給習慣現在
 29. Seldom ___ (the office / be) this quiet.（12-01 寫 were the office，單複數錯；12-02 同族 station ✓）
     → **is the office so quiet**｜be 提前 ✓ 但 the office 單數真實句 → is；were 只屬假設
+30. Never ___ (I / experience) such a long delay at an airport.（12-07 寫 had I experience，第 7 犯 + 缺 p.p.）
+    → **have I experienced**｜無錨 → have；experience-experienced-experienced
 
 ## 05 片語動詞
 
@@ -287,6 +301,8 @@
     → **historical**｜letters/photographs/records = 講歷史的物件 → historical；historic 只給重要時刻
 12. The number of visitors ___ since the festival ended last year.（12-02 寫 rose、12-03 同型再錯）
     → **has risen**｜since + 過去點 → 現在完成；rise-rose-risen，數字自己漲
+13. Rents in Taipei ___ sharply since I moved here three years ago.（12-07 寫 rasied：選詞 + 拼字雙回退）
+    → **have risen**｜租金自己漲 → rise（raise 需受詞）；拼字 ris**en**，rasied = 自創形
 
 ## 08 動詞形狀與三態
 
@@ -294,9 +310,11 @@
 
 1. Not until the second alarm rang ___ (I / wake) up.（11-04 寫 did I woke）
    → **did I wake**｜did + 原式
-2. 改錯：She have left the office at 6 p.m. yesterday.（11-04）
+2. Not until the movie ended ___ (we / notice) the fire exit sign.（12-07 寫 did we noticed：錨點 ✓ 形狀 ✗）
+   → **did we notice**｜did + 原式（notice 為規則動詞）
+3. 改錯：She have left the office at 6 p.m. yesterday.（11-04）
    → **She left the office at 6 p.m. yesterday.**｜yesterday → 過去簡單式；She 不配 have
-3. 不規則三態（★ = 錯過或易錯的 p.p.，註記 = 自創形歷史；遮表自測：蓋住右兩欄）：
+4. 不規則三態（★ = 錯過或易錯的 p.p.，註記 = 自創形歷史；遮表自測：蓋住右兩欄）：
 
    | 原形 | 過去式 | p.p. | 註記 |
    |---|---|---|---|
@@ -315,14 +333,14 @@
    | drink | drank | ★drunk | 11-13 drank 當 p.p. |
    | pay | paid | ★paid | 11-13 拼 paied；11-27 paid ✓ |
    | tell | told | told | 11-13、11-20 had 後誤用原形 tell |
-   | raise | raised | raised | 規則動詞；11-16 自創 raisen；12-02 再創 raisen |
+   | raise | raised | raised | 規則動詞；11-16 自創 raisen；12-02 再創 raisen；12-07 拼 rasied |
    | set | set | set | set-set-set；12-03 誤用 sit aside（set/sit 混） |
    | come | came | ★come | p.p. 與原形同形；11-16 had came |
    | wear | wore | ★worn | 11-18 自創 worned |
    | hear | heard | heard | 過去式 = p.p. 同形；11-27 三態考過 ✓ |
    | ride | rode | ★ridden | 11-23 p.p. 誤用原形 ride；11-27 ridden ✓ |
 
-4. 假設 were vs 事實 was（11-04 混淆）：The waiter **was** rude（真實過去事實）vs If I **were** you / I wish I **were**（假設 → were 萬用）
+5. 假設 were vs 事實 was（11-04 混淆）：The waiter **was** rude（真實過去事實）vs If I **were** you / I wish I **were**（假設 → were 萬用）
    判斷：真的發生過嗎？真的 → was/were；假的、許願 → were
 
 ## 09 寫作診斷新家族
