@@ -361,10 +361,18 @@
    → **for**｜for + 期間；since + 起點
 7. 改錯：This new policy is consider of the diverting attention of public.
    → **is seen as an attempt to divert public attention**｜被動 = be + p.p.；divert attention from（C1 題，照天花板）
-8. 拼字清單：rainy、tomorrow、picnic、ambitious、perspective、colleague（≠ college；11-27 日記二犯）、pandemic、economic（≠ economical）、compensation、receive、newspapers、every
+8. 拼字清單：rainy、tomorrow、picnic、ambitious、perspective、colleague（≠ college；11-27 日記二犯，12-08 ✓ 過）、pandemic、economic（≠ economical）、compensation、receive、newspapers、every、convenience（convenention 11-27 → convenitent 12-08，三犯）、community（comnunity 12-08 新犯）
 9. 改錯：It was very awesome for me. Because we usually grab lunch from convenention store.（11-27 日記）
    → **It was awesome, because we usually grab lunch from convenience stores.**｜Because 不單獨成句（fragment 併回前句）；awesome 本身極端、不加 very；常態習慣 → 複數
 10. 改錯：Afternoon, I bought some egg white.（11-27 日記）
     → **In the afternoon**, I bought some egg **whites**｜時間詞開頭要 in the；蛋白可數 → 複數（yolk = 蛋黃）
 11. 改錯：our neigboor company which they sell product of chicken and eggs.（11-27 日記）
     → **our neighboring company, which sells chicken and egg products**｜which 自己就是主詞，不留 they；product 複數
+12. 翻譯：那個賣手工蛋糕的攤位總是大排長龍。（12-08 寫 which sell... always stay in a long line）
+    → **The stall that sells handmade cakes always has a long line.**｜which/that 自己是主詞 → 動詞第三人稱單數；隊伍長 = has a long line；賣的東西複數
+13. 翻譯：自從我搬來台北，這個社區變了很多。（12-08 寫 comnunity have changed、since I move）
+    → **This neighborhood has changed a lot since I moved to Taipei.**｜單數主詞 → has；since 子句 = 過去點 → moved
+14. 改錯：The match puted off due to the heavy rain.（12-08 寫 puted off）
+    → **The match was put off / was called off due to the heavy rain.**｜比賽被延 → 被動 be + p.p.；put-put-put 永不加 -ed（二犯）
+15. 翻譯：我的同事明天會來開會。（12-08 寫 go to meeting）
+    → **My colleague will come to the meeting tomorrow.**｜可數名詞不能光溜溜 → the meeting；colleague 拼字 ✓

@@ -78,6 +78,7 @@
 | 12-03 | 分流器三步決策樹補課 4 格 | 4/4 全對，當日收掉；待隔日掃 deck + 3 天複驗 |
 | 12-07 | 綜合複驗 11 格（分流器 3 天複驗 + Hardly/since 間隔 + 倒裝回歸 + set/sit 同框） | 4 全、1 半、6 錯；分流器三格全倒、Hardly 錨點回退、無錨→had 第 7 犯、rasied 自創；set/sit ✓ |
 | 12-08 | 分流器補課 5 格（決策樹重講 + 理由快問） | 5/5 全對 + 理由 ✓，收掉；12-11 複驗 |
+| 12-08 | 中翻英 6 句（產出型，§09 家族驗收） | 1 全、4 半、1 錯；need to V ✓、colleague ✓、關係子句結構 ✓、句子完整 ✓；主詞-動詞一致 -s 雙崩（新家族）、複數+限定詞三犯、convenitent 三犯、comnunity 新犯、since 子句 move、putted 二犯漏被動 |
 
 ## 弱點現況快照（agent 用：出題/複習依據；歷史明細在進度表 + deck 各題註記，最後更新 12-08）
 
@@ -95,15 +96,17 @@
 | wish 路三（抱怨別人/還沒發生 → would + 原形） | 12-07 間隔大回退（wash→had、call→過去式，had 擴張污染）；12-08 補課 5/5 + 理由 ✓ 收掉；12-11 複驗 | 12-08 ✓（補課） |
 | wish 過去遺憾：刪 would 補 had | 12-01 兩犯 → 12-03 ✓；12-07 間隔 ✓（had called、hadn't spent）——had 路本身穩，問題在擴張到不該 had 的格 | 12-07 ✓ |
 | 狀態 vs 行為分流（三步決策樹） | 12-03 當日修 4/4 → 12-07 隔 4 天三格全倒（狀態→would、行為→had、來得及→過去式）＝判斷層間隔極限 <4 天；12-08 補課 5/5 + 理由 ✓；進每日掃 deck 名單，12-11 複驗 | 12-08 ✓（補課） |
-| 寫作：句子碎片（Because/Afternoon 開頭） | 新犯，roadmap §3 預言成真；待日記驗 | 11-27（§09 #9 #10） |
-| 寫作：複數+限定詞 | 二犯（stores、egg whites、products）；待日記驗 | 11-27（§09 #9–11） |
-| 寫作：關係子句 which/that | roadmap 缺口首犯（which they sell）；待日記驗 | 11-27（§09 #11） |
-| 寫作：拼字 | colleague 二犯 + convenience、neighbor、yolk；待日記驗 | 11-27（§09 #8） |
+| 寫作：句子碎片（Because/Afternoon 開頭） | 11-27 首犯；12-08 中翻英句子完整 ✓、用 due to 避開 Because——仍待日記自由寫作驗 | 12-08 ✓ |
+| 寫作：複數+限定詞 | 三犯+（stores、egg whites、products、cake、meeting 光溜）；12-08 stores 複數 ✓ 但限定詞照崩 | 12-08（§09 #12 #15） |
+| 寫作：關係子句 which/that | roadmap 缺口首犯（which they sell）；12-08 結構 ✓（which 當主詞敢用、不留 they），壞在內部一致（見主詞-動詞一致） | 12-08 ✓（結構） |
+| 寫作：拼字 | colleague 12-08 ✓ 過（二犯後首過）；convenience 三犯（convenention → convenitent）、community 新犯（comnunity）；neighbor、yolk 未驗 | 12-08（§09 #8） |
+| 寫作：主詞-動詞一致（第三人稱單數 -s） | 12-08 中翻英雙現（which sell、always stay、community have）——新家族；修法：寫完找動詞前面的主詞 | 12-08（§09 #12 #13） |
+| 寫作：被動 be + p.p. | roadmap §1 缺口；12-08 puted off 主動漏被動（putted 加 -ed 二犯）；需補進主系統 | 12-08（§09 #14） |
 | 助動詞後動詞形狀 | 12-07 did 後 noticed 再犯（12-02 met 同型）；§08 鐵律 did + 原式持續慢磨 | 12-07（§08 #5） |
 | 片語動詞：意思映射 | 12-02 綜合 0/4 全崩；12-03 補課 turn down/make out ✓；set/sit 分流 12-07 同框 ✓ 收掉；其餘意思映射待新句驗 | 12-07（set/sit ✓） |
 | 字彙：historic/historical 翻轉 | 12-02 letters 誤用 historic（11-12 temple ✓ 反向犯）；12-03 historical ✓ 當日修 | 12-02（§07 #11） |
 | Hardly...when → had | 12-03 錨點 ✓ → 12-07 又倒回 did（we stop）；同日 Not until → did ✓——did 被 Not until 拿走，Hardly 找不到 had；stopped 拼字仍未驗到 | 12-07（§03 #11） |
-| since → 現在完成 + risEn 形狀 | 12-07 寫 rasied：rise/raise 選詞回退 + 拼字自創（raisen ×2、rasied）；「用詞已會」撤銷 | 12-07（§07 #13） |
+| since → 現在完成 + risEn 形狀 | 12-07 寫 rasied：rise/raise 選詞回退 + 拼字自創（raisen ×2、rasied）；12-08 產出框架 ✓ 但 since 子句寫 move 漏過去式 | 12-08（§09 #13） |
 | 三態拼字（§08 表 20 組） | ride/hear/pay 11-27 過；raise 家族拼字持續犯；did 後 noticed 12-07 再犯 | 12-07 |
 
 ### 策略結論（多日驗證，出題時遵守）
