@@ -26,7 +26,7 @@ const signUp = async (name) => {
   return res.headers.getSetCookie()[0].split(';')[0]
 }
 
-const jobRow = (id) => pool.query('SELECT status, attampts FROM jobs WHERE id = $1', [id]).then((r) => r.rows[0])
+const jobRow = (id) => pool.query('SELECT status, attempts FROM jobs WHERE id = $1', [id]).then((r) => r.rows[0])
 
 const stale = (attempts) =>
   pool
@@ -87,7 +87,7 @@ test('PUT and DELETE /notes/:id belong to the woner', async () => {
   assert.equal((await mine.json()).title, 'still mine')
 
   // the CHECK constraint is a 400, the same as POST (L06)
-  const tooLong = await send('PUT', path, { title: 'x'.repeat(300) })
+  const tooLong = await send('PUT', path, { title: 'x'.repeat(300) }, owner)
   assert.equal(tooLong.status, 400)
 
   assert.equal((await api(path, asOwner)).status, 204)
@@ -104,7 +104,7 @@ test('POST /exports answers 202; the job finishes; strangers get 403', async () 
   const location = res.headers.get('location')
   assert.ok(location)
 
-  assert.equal((await api(location, { headers: { cookie: stranger } })).stats, 403)
+  assert.equal((await api(location, { headers: { cookie: stranger } })).status, 403)
   const done = await until(location.split('/').pop(), 'done')
 
   assert.equal(done.status, 'done')
