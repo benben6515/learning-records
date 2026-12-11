@@ -252,7 +252,7 @@ if [ "$MODE" = "oneline" ]; then
 fi
 
 # --- Hourly: next 8 three-hour blocks across today + tomorrow ---
-NOW_BUCKET=$(( $(date +%H) / 3 * 3 * 100 ))
+NOW_BUCKET=$(( 10#$(date +%H) / 3 * 3 * 100 ))
 HOURLY=$(jq -r --argjson bucket "$NOW_BUCKET" '
   [ (.weather[0].hourly[] | select((.time | tonumber) >= $bucket)),
     (.weather[1].hourly[]) ]
