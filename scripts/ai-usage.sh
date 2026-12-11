@@ -46,7 +46,7 @@ while [ $# -gt 0 ]; do
     ;;
   [0-9]*)
     if [ "$NEXT_IS_LOOP" = "1" ]; then
-      LOOP_MINUTES=$1
+      LOOP_MINUTES=$((10#$1))
       NEXT_IS_LOOP=0
     else
       echo "unexpected argument: $1" >&2
