@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>My 2026 AI Wrapped</title>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+html,body{height:100%;margin:0;background:#1d0111}
+#app{height:100vh;height:100dvh;width:min(100vw,56.25vh);margin:0 auto}
+@font-face{font-family:"WrD";src:local("Impact"),local("DIN Condensed Bold"),local("Arial Narrow Bold"),local("Roboto Condensed Bold")}
+.wr-box{container-type:size}
+.wr{--wine:#32021D;--cream:#FFFBF9;--off:#F8F6F4;--or:#FF6B41;--mut:#735A4F;position:relative;width:100%;height:100%;overflow:hidden;font:400 min(4.1cqw,2.3cqh)/1.35 "Outfit",system-ui,sans-serif;color:var(--cream);background:var(--wine);user-select:none;-webkit-tap-highlight-color:transparent;text-align:left}
+.wr *{box-sizing:border-box;margin:0;padding:0}
+.wr h2,.wr .n,.wr .d{font-family:"Anton","WrD",Impact,"Arial Narrow",sans-serif;font-weight:400;letter-spacing:.015em;line-height:1.12}
+.wr h2{text-transform:uppercase}
+.wr-s{position:absolute;inset:0;padding:5.6em 1.7em 2.4em;display:flex;flex-direction:column;visibility:hidden;transition:visibility 0s .55s;overflow:hidden}
+.wr-s.on{visibility:visible;transition:none;z-index:2;animation:wr-in .55s cubic-bezier(.7,0,.2,1)}
+@keyframes wr-in{from{clip-path:inset(100% 0 0 0)}to{clip-path:inset(0)}}
+.g-w{--bg:var(--wine);--fg:var(--cream);--soft:rgba(255,251,249,.26);background:var(--wine);color:var(--cream)}.g-c{--bg:var(--cream);--fg:var(--wine);--soft:rgba(50,2,29,.22);background:var(--cream);color:var(--wine)}
+.wr .a{opacity:0}
+.wr-s.on .a{animation:wr-up .7s cubic-bezier(.16,.84,.24,1) both;animation-delay:calc(var(--i,0)*.13s + .2s)}
+@keyframes wr-up{from{opacity:0;transform:translateY(1.6em)}to{opacity:1;transform:none}}
+@keyframes wr-spin{to{transform:rotate(360deg)}}
+@keyframes wr-slide{to{background-position:6.8em 0}}
+@keyframes wr-beat{50%{transform:scale(1.07)}}
+@keyframes wr-grow{from{transform:scaleY(0)}}
+@keyframes wr-wide{from{transform:scaleX(0)}}
+.wr-sh{position:absolute;pointer-events:none}
+.sh-burst{width:30em;height:30em;border-radius:50%;background:repeating-conic-gradient(var(--or) 0 7deg,transparent 7deg 18deg);animation:wr-spin 38s linear infinite;-webkit-mask:radial-gradient(circle,transparent 26%,#000 27%);mask:radial-gradient(circle,transparent 26%,#000 27%)}
+.sh-rings{width:26em;height:26em;border-radius:50%;background:repeating-radial-gradient(circle,var(--or) 0 .9em,transparent .9em 2.2em);animation:wr-beat 5s ease-in-out infinite}
+.sh-stripes{inset:auto -2em 0 -2em;height:11em;background:repeating-linear-gradient(115deg,var(--or) 0 1.3em,transparent 1.3em 3.4em);animation:wr-slide 3.5s linear infinite;transform:skewY(-7deg);transform-origin:left bottom}
+.sh-dot{width:17em;height:17em;border-radius:50%;background:var(--or);animation:wr-beat 6s ease-in-out infinite}
+.wr-p{position:absolute;top:1.1em;left:1.1em;right:1.1em;display:flex;gap:.28em;z-index:5}
+.wr-p i{flex:1;height:.2em;border-radius:1em;background:rgba(255,251,249,.32);overflow:hidden}
+.wr-p b{display:block;height:100%;background:var(--cream);transform-origin:left;transform:scaleX(var(--f,0))}
+.wr[data-g=c] .wr-p i{background:rgba(50,2,29,.18)}.wr[data-g=c] .wr-p b{background:var(--wine)}.wr[data-g=c] .wr-top{color:var(--wine)}
+.wr-top{position:absolute;left:1.7em;right:1.7em;z-index:5;font-size:.72em;font-weight:600;letter-spacing:.14em;text-transform:uppercase;display:flex;justify-content:space-between}
+.wr-top{top:2.9em}.wr-top span+span{letter-spacing:.04em;text-transform:none;font-weight:500;opacity:.8}
+.wr .k{font-size:.78em;font-weight:600;letter-spacing:.14em;text-transform:uppercase}
+.wr h2{font-size:3.1em}.wr .k+h2{margin-top:.28em}.wr .xl{font-size:5.1em;line-height:1.06;position:relative}.wr .xl b{color:var(--or);display:block;font-weight:400;font-size:1.5em;line-height:1}.wr .xl+.lede{font-size:1.45em;font-weight:600;line-height:1.2;max-width:13em;margin-bottom:2.2em;position:relative}.wr .k+.xl{margin-top:.2em}
+.wr .lede{font-size:1.15em;line-height:1.3;margin-top:.9em;max-width:17em}
+.wr .mute{opacity:.72}
+.wr .n{font-size:9.8em;line-height:1;margin:.04em 0 0}.wr .n.m{font-size:7.8em}.wr .n.s{font-size:6em}
+.wr .rows{margin-top:auto;display:grid;gap:.55em}
+.wr .row{display:flex;justify-content:space-between;gap:1em;padding:.7em 0 0;border-top:.08em solid currentColor;font-size:1.02em}
+.wr .row b{font-weight:600;text-align:right}
+.wr .tp{display:grid;grid-template-columns:2.6em 1fr auto;align-items:baseline;column-gap:.4em;padding:.85em 0 .7em;position:relative}
+.wr .tp .r{font:400 2.7em/1 "Anton","WrD",Impact,"Arial Narrow",sans-serif;color:var(--or)}
+.wr .tp .t{font-size:1.4em;font-weight:500;line-height:1.1}
+.wr .tp .v{font-weight:600}
+.wr .tp::after{content:"";position:absolute;left:0;bottom:0;height:.16em;width:calc(var(--w)*1%);background:var(--or);transform-origin:left;animation:wr-wide 1s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i)*.13s + .5s)}
+.wr .eq{margin-top:auto;display:flex;align-items:flex-end;gap:.7em;height:25em}
+.wr .eq div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;height:100%;text-align:center}
+.wr .eq u{display:block;text-decoration:none;font:400 1.6em/1.35 "Anton","WrD",Impact,"Arial Narrow",sans-serif;letter-spacing:.02em}
+.wr .eq s{display:block;height:calc(var(--h)*1%);min-height:.4em;background:var(--fg);border-radius:.5em .5em 0 0;transform-origin:bottom}
+.wr .eq .top s{background:var(--or)}
+.wr-s.on .eq s{animation:wr-grow .9s cubic-bezier(.2,.9,.2,1) both;animation-delay:calc(var(--i)*.09s + .45s)}
+.wr .eq em{font-style:normal;font-size:.7em;font-weight:600;letter-spacing:.08em;padding-top:.6em;border-top:.1em solid var(--fg)}
+.wr .card{background:var(--cream);color:var(--wine);border-radius:1.1em;padding:1.15em 1.25em;margin-top:auto;transform:rotate(-2deg);box-shadow:0 .9em 2em rgba(0,0,0,.28)}
+.wr .card .k{color:var(--mut)}.wr .card p{font-size:1.08em;line-height:1.3;margin-top:.35em;font-weight:500}
+.wr .q{font:700 2.05em/1.1 "Outfit",system-ui,sans-serif;letter-spacing:-.02em;margin-top:.5em}
+.wr .sks{flex:1;display:flex;flex-direction:column;justify-content:space-evenly;margin-top:.8em}.wr .sk{padding:1em 0 0;border-top:.08em solid var(--soft)}
+.wr .sk div{display:flex;align-items:center;justify-content:space-between}
+.wr .sk b{font:400 2.1em/1 "Anton","WrD",Impact,"Arial Narrow",sans-serif;letter-spacing:.02em;text-transform:uppercase}
+.wr .sk span{display:flex;gap:.28em}
+.wr .sk span i{width:1.5em;height:.62em;border-radius:1em;background:var(--soft)}.wr .sk span i.f{background:var(--or)}
+.wr .sk p{font-size:.95em;line-height:1.3;opacity:.78;margin-top:.5em}
+.wr .disc{position:relative;align-self:center;flex:none;width:13em;height:13em;margin-top:3.7em;border-radius:50%;background:var(--wine);color:var(--cream);display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 0 0 1em var(--cream),0 0 0 1.95em var(--wine),0 0 0 3.1em var(--or),0 0 0 4.05em var(--wine),0 0 0 5.2em var(--or);animation:wr-beat 4.5s ease-in-out infinite}
+.wr .disc .d{font-size:9.4em;line-height:1;color:var(--or)}
+.wr .plate{background:var(--wine);margin:auto -1.7em -2.4em;padding:1.2em 1.7em 2.2em;position:relative;flex:none}
+.wr .plate h2{font-size:3.8em;margin:.08em 0 .12em}.wr .plate .k{color:var(--or)}.wr .plate p{font-size:1em;line-height:1.32}
+.wr .scale{display:grid;grid-template-columns:repeat(5,1fr);gap:.4em;margin-top:1.1em}
+.wr .scale i{display:block;height:.36em;border-radius:1em;background:rgba(255,251,249,.24)}.wr .scale .past i{background:var(--cream)}.wr .scale .on i{background:var(--or)}
+.wr .scale b{display:block;font:400 1.2em/1.15 "Anton","WrD",Impact,"Arial Narrow",sans-serif;letter-spacing:.02em;margin-top:.4em;opacity:.5}
+.wr .scale em{display:block;font-style:normal;font-size:.66em;font-weight:600;line-height:1.15;margin-top:.15em;opacity:.55}
+.wr .scale .on b,.wr .scale .on em,.wr .scale .past b,.wr .scale .past em{opacity:.85}.wr .scale .on b{color:var(--or);opacity:1}.wr .scale .on em{opacity:1}
+.wr .plate .how{font-size:.88em;font-weight:600;opacity:.85;margin-top:.9em}
+.wr pre{white-space:pre-wrap;font:500 .88em/1.45 ui-monospace,Menlo,Consolas,monospace;background:var(--wine);color:var(--cream);border-radius:1em;padding:1.2em 1.2em;margin-top:1.6em;user-select:text;border-left:.5em solid var(--or)}
+.wr .share{background:var(--cream);color:var(--wine);border-radius:1.5em;padding:1.6em 1.4em 1.4em;margin:auto 0;position:relative;overflow:hidden;box-shadow:0 1em 2.4em rgba(0,0,0,.35)}
+.wr .share .d{font-size:9em;line-height:1;margin-top:.04em}.wr .share h2{font-size:2.8em;margin-top:0}.wr .share .yrs{font-size:.7em;font-weight:600;letter-spacing:.12em;text-transform:uppercase;margin:0 0 .55em}
+.wr .share dl{display:grid;grid-template-columns:1fr 1fr;gap:.8em .9em;margin-top:1.2em;padding-top:1em;border-top:.08em solid rgba(50,2,29,.25)}
+.wr .share dt{font-size:.66em;font-weight:600;letter-spacing:.12em;text-transform:uppercase;opacity:.7}.wr .share dd{font-weight:600;font-size:1em;line-height:1.2}
+.wr .share .sh-burst{width:15em;height:15em;right:-5.5em;top:-5.5em}
+.wr .btn{display:block;text-align:center;background:var(--wine);color:var(--cream);font-weight:600;font-size:1.05em;padding:1em 1.2em;border-radius:99em;text-decoration:none;margin-top:1.2em;position:relative;z-index:6}
+.wr .share .url{font-size:.78em;font-weight:600;letter-spacing:.02em;margin-top:1.1em;opacity:.75}
+.wr .pdf{align-self:flex-start;background:var(--cream);color:var(--wine);border:0;font:600 .95em/1 "Outfit",system-ui,sans-serif;padding:.85em 1.25em;border-radius:99em;margin-top:.9em;cursor:pointer;position:relative;z-index:6}
+.wr .next{background:var(--wine);color:var(--cream);border-radius:1.2em;padding:1.1em 1.25em 1em;margin-top:1em;position:relative;z-index:6}
+.wr .next .k{color:var(--or)}.wr .next p{font-size:1.2em;font-weight:600;line-height:1.2;margin-top:.45em}
+.wr .next .btn{background:var(--cream);color:var(--wine);margin-top:.9em}
+.wr .next .alt{font-size:.9em;font-weight:400;margin-top:.95em}.wr .next .alt a{color:inherit;font-weight:600;text-underline-offset:.2em}
+.wr .again{background:none;border:0;color:inherit;font:inherit;font-size:.85em;text-decoration:underline;opacity:.75;margin-top:.8em;cursor:pointer;position:relative;z-index:6;align-self:flex-start}
+.wr .row{position:relative}.wr h2+.lede{max-width:11.5em;margin-top:.7em}.wr h2+.lede.wide{max-width:none;font-size:1.1em}
+@keyframes wr-orbit{from{transform:rotate(0)}}
+@keyframes wr-swing{50%{rotate:-.5deg}}
+.wr .dial{position:relative;align-self:center;width:14em;height:14em;margin-top:2.4em;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.wr .dial::before{content:"";position:absolute;inset:0;border-radius:50%;background:repeating-conic-gradient(from -.7deg,currentColor 0 1.4deg,transparent 1.4deg 15deg);-webkit-mask:radial-gradient(circle closest-side,transparent 84%,#000 85%);mask:radial-gradient(circle closest-side,transparent 84%,#000 85%);opacity:.5}
+.wr .dial i{position:absolute;inset:0;transform:rotate(calc(var(--deg)*1deg))}
+.wr .dial i::after{content:"";position:absolute;left:50%;top:-.45em;width:2em;height:2em;margin-left:-1em;border-radius:50%;background:var(--or);box-shadow:0 0 0 .4em var(--bg)}
+.wr-s.on .dial i{animation:wr-orbit 1.7s cubic-bezier(.2,.8,.2,1) .45s both}
+.wr .dial b{font:400 4.6em/1 "Anton","WrD",Impact,"Arial Narrow",sans-serif;letter-spacing:.02em}
+.wr .dial span{font-size:.78em;font-weight:600;letter-spacing:.14em;text-transform:uppercase;margin-top:.6em}
+.wr .dial+.q{margin-top:1.1em}
+.wr .parts{margin-top:auto;display:grid;grid-template-columns:repeat(4,1fr);gap:.6em}
+.wr .parts div{padding-top:.6em;border-top:.12em solid var(--soft)}.wr .parts .top{border-color:var(--or)}
+.wr .parts u{display:block;text-decoration:none;font:400 1.7em/1.2 "Anton","WrD",Impact,"Arial Narrow",sans-serif;letter-spacing:.02em}.g-w .parts .top u{color:var(--or)}
+.wr .parts em{font-style:normal;font-size:.66em;font-weight:600;letter-spacing:.08em;text-transform:uppercase;opacity:.8}
+.wr .bub{position:relative;align-self:flex-start;display:flex;align-items:baseline;gap:.55em;background:var(--wine);color:var(--cream);padding:.6em 1.2em .75em;border-radius:1.7em 1.7em 1.7em .3em;margin-top:2.4em;rotate:-3deg}
+.wr .bub b{font:400 6.4em/1 "Anton","WrD",Impact,"Arial Narrow",sans-serif;letter-spacing:.02em}.wr .bub span{font-size:1.25em;font-weight:600}
+.wr .bub.alt{align-self:flex-end;background:var(--cream);color:var(--wine);box-shadow:inset 0 0 0 .18em var(--wine);border-radius:1.7em 1.7em .3em 1.7em;rotate:2.5deg;margin-top:1.6em}
+.wr .bub~.q{margin-top:auto;position:relative;max-width:11em}
+.wr .badge{position:relative;margin:auto 0;background:var(--fg);color:var(--bg);border-radius:1.3em;padding:3.3em 1.4em 1.6em;rotate:-3.5deg;transform-origin:50% 0;box-shadow:0 1em 2.4em rgba(0,0,0,.35)}
+.wr-s.on .badge{animation:wr-up .7s cubic-bezier(.16,.84,.24,1) .33s both,wr-swing 5s ease-in-out 1.2s infinite}
+.wr .badge::before{content:"";position:absolute;left:50%;top:1.1em;width:3.4em;height:.9em;margin-left:-1.7em;border-radius:1em;background:var(--bg)}
+.wr .badge::after{content:"";position:absolute;left:50%;top:-1.4em;width:1.2em;height:3.1em;margin-left:-.6em;border-radius:.3em;background:var(--or)}
+.wr .badge .k{opacity:.72}.wr .badge h2{font-size:3.3em;margin-top:.3em}.wr .badge p{font-size:1.1em;font-weight:500;line-height:1.3;margin-top:.7em}
+.wr .src{font-size:.78em;opacity:.7;margin-top:.9em}
+.wr .rows+.src{position:relative}
+.wr .shy{position:relative;margin:2.6em 0 0;background:var(--wine);color:var(--cream);border-radius:1.4em;padding:5.4em 1.3em 1.4em;rotate:-2deg;box-shadow:0 1em 2.2em rgba(50,2,29,.3)}
+.wr .shy p{font:700 1.75em/1.14 "Outfit",system-ui,sans-serif;letter-spacing:-.02em}
+.wr .face{position:absolute;left:1.3em;top:1.3em;display:flex;gap:1.5em}
+.wr .face i{position:relative;width:.85em;height:1.25em;border-radius:50%;background:var(--cream)}
+.wr .face i::after{content:"";position:absolute;left:50%;top:1.55em;width:1.7em;height:1.1em;margin-left:-.85em;border-radius:50%;background:var(--or)}
+.wr-s.on .face i{animation:wr-blink 3.6s ease-in-out 1.4s infinite}
+@keyframes wr-blink{0%,92%,100%{transform:scaleY(1)}96%{transform:scaleY(.12)}}
+.wr .shy+.q{margin-top:1.3em;position:relative}
+.wr .poster{position:relative;overflow:hidden;margin-top:1.3em;background:var(--wine);color:var(--cream);border-radius:1.2em;padding:10.8em 1.3em 1.3em;box-shadow:0 1em 2.2em rgba(50,2,29,.3)}
+.wr .poster .sun{position:absolute;left:50%;top:-8em;width:17.5em;height:17.5em;margin-left:-8.75em;border-radius:50%;background:repeating-linear-gradient(var(--or) 0 1.15em,transparent 1.15em 1.75em)}
+.wr-s.on .poster .sun{animation:wr-up 1.1s cubic-bezier(.16,.84,.24,1) .35s both}
+.wr .poster .k{display:block;color:var(--or)}
+.wr .poster .by{display:block;font-size:.82em;font-weight:500;opacity:.8;margin-top:.7em}
+.wr .poster h2{margin-top:.08em}.wr .poster h2+.by{margin-top:.3em}
+.wr .poster+.q{font-size:1.5em;margin-top:.8em}
+.wr .vinyl{position:absolute;right:-8.5em;bottom:-8.5em;width:27em;height:27em;border-radius:50%;background:repeating-radial-gradient(circle,#1c0110 0 .16em,#32021D .16em .42em);box-shadow:0 0 0 .5em var(--or),0 0 0 .62em rgba(255,251,249,.5);animation:wr-spin 9s linear infinite}
+.wr .vinyl b{position:absolute;left:50%;top:50%;width:9.4em;height:9.4em;margin:-4.7em 0 0 -4.7em;border-radius:50%;background:radial-gradient(circle,var(--wine) 0 .5em,var(--cream) .55em 1.3em,var(--or) 1.35em)}
+.wr .vinyl b::after{content:"";position:absolute;left:12%;top:46%;width:30%;height:8%;border-radius:1em;background:var(--cream);opacity:.85}
+.wr .tune{margin-top:.35em;position:relative}
+.wr .by2{font-size:1.2em;font-weight:600;margin-top:.5em;position:relative}
+.wr .by2+.q{font-size:1.5em;margin-top:1em;position:relative;max-width:11.5em}
+.wr .times{margin-top:1.6em;display:flex;align-items:baseline;gap:.6em}
+.wr .times b{font:400 5.6em/1 "Anton","WrD",Impact,"Arial Narrow",sans-serif;letter-spacing:.02em;color:var(--or)}
+.wr .times span{font-size:.78em;font-weight:600;letter-spacing:.14em;text-transform:uppercase}
+.wr-z{position:absolute;top:0;bottom:0;z-index:4;cursor:pointer}.wr-z.l{left:0;width:32%}.wr-z.r{right:0;width:68%}
+@media (prefers-reduced-motion:reduce){.wr *,.wr *::after{animation-duration:.01s!important;animation-delay:0s!important;animation-iteration-count:1!important}}
+.wr-pdf{display:none;box-sizing:border-box;width:1080px;height:1350px;font-size:30px;padding:2.2em 2.4em 2.1em;flex-direction:column;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.wr-pdf *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.wr-pdf .pt{display:flex;justify-content:space-between;font-size:.8em;font-weight:600;letter-spacing:.14em;text-transform:uppercase;position:relative}
+.wr-pdf .share{font-size:1.22em;box-shadow:none}.wr-pdf .share .sh-burst{width:17em;height:17em;right:-6em;top:-6em;animation:none}
+.wr-pdf .pb{display:flex;flex-direction:column;gap:.15em;font-size:1.05em;position:relative}.wr-pdf .pb b{font:400 1.75em/1.15 "Anton","WrD",Impact,"Arial Narrow",sans-serif;letter-spacing:.03em}
+@page{size:1080px 1350px;margin:0}
+@media print{html,body{height:auto;background:#32021D}#app{display:none}.wr-pdf{display:flex}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+// ===== DATA: the only part you change =====
+var DATA = {
+  lang: "en",                // "en" or "fr"
+  source: "export",          // "export" if counted from a file, "memory" if estimated
+  range: "7 February to 20 November 2026",   // first to last conversation, max 32 characters
+  coverLine: "The year you tried to automate yourself.",   // the cover's one-line verdict on my year, dry and specific, max 54 characters
+  count: "490",              // number of conversations, "~" in front if estimated, max 6 characters
+  countNote: "conversations",
+  countLine: "48% of them on weekends.",   // one dry line about the count, max 42 characters, or "" to hide it
+  facts: [                   // 2 to 4 rows, only what you measured. Label max 16 characters, value max 14
+    ["Busiest month", "August"],
+    ["Longest streak", "13 days"],
+    ["Longest chat", "690 messages"],
+    ["One and done", "33%"]
+  ],
+  clock: {                   // when I use you. null if you couldn't measure it in my time zone
+    day: "Saturday",         // busiest weekday
+    hour: "22:00",           // busiest hour, 24-hour clock
+    parts: [11, 15, 47, 27],  // % of conversations started in the morning, afternoon, evening, night
+    line: "Mostly when you should be asleep."   // one dry joke about it, max 38 characters
+  },
+  topics: [                  // exactly 5, biggest first. Name max 22 characters, then its share in %
+    ["Setting up AI tools", 16],
+    ["Learning & courses", 11],
+    ["Web & content builds", 11],
+    ["Terminal & editor", 10],
+    ["Skills & automations", 8]
+  ],
+  mix: { ASK: 16, FIX: 11, MAKE: 62, THINK: 8, BUILD: 3 },   // whole numbers that add up to 100
+  mixLine: "Real work. The rest was 'hi'.",                       // one dry line about the mix, max 30 characters
+  manners: {                 // null if you couldn't count
+    please: 76,              // my messages that say please, in any language
+    thanks: 7,              // my messages that say thanks or thank you
+    line: "Seventy-six pleases. Seven thanks."          // one dry joke about it, max 34 characters
+  },
+  embarrassing: "Nine chats in one evening to watch a quota bar already at 99%.",   // my most embarrassing prompt, harmless and safe to post, max 80 characters, or "" to hide it
+  embarrassingLine: "It never dropped below 95%.",                 // one dry line about it, max 34 characters, or ""
+  movie: "The Quiet Operator",                                     // the film of my year, a made-up title, max 20 characters
+  actor: "Keanu Reeves",                                        // the well-known actor who would play me, max 20 characters
+  actorWhy: "Calm, kind, and great with machines.",      // why them, kind and dry, max 46 characters
+  song: "Mr. Roboto",                                      // the real, well-known song that best describes my year with you, max 24 characters
+  songBy: "Styx",                             // who it's by, max 28 characters
+  songWhy: "You built robots to post your homework.",         // why this one, dry, max 44 characters
+  signature: "Paste the diff. Ask for a review.",        // my signature prompt, max 60 characters
+  signatureTimes: "78",                                        // how often I did it, "~" in front if estimated, or "" to hide it
+  jobTitle: "VP of Second Opinions",            // my unofficial job title, max 26 characters
+  jobLine: "78 code reviews. You never merge alone.",     // the citation that goes with it, max 40 characters
+  skills: [                  // these four, in this order. Score 1 to 5, evidence max 70 characters
+    ["Frame", 3, "The article prompt names rules and template. The rest: 'fix this'."],
+    ["Prompt", 3, "Pastes full error logs, then hopes. Format almost never asked."],
+    ["Evaluate", 4, "Seventy-eight review requests. Flags anything still broken fast."],
+    ["Iterate", 5, "Five chats ran 350 to 690 messages. You never leave early."]
+  ],
+  level: 4,                  // 1 to 5
+  age: 31,                   // my age in AI years, picked inside the band of my level
+  reason: "73% real work. Instructor needs 15% reusable builds; you logged 3%.",   // why this age: my share of real work (MAKE + THINK + BUILD) and what the next level needs, max 70 characters
+  tryHabit: "State the format you want back.",                   // the habit as one plain instruction that makes sense on its own, max 40 characters
+  tryPrompt: "Generate today's article from [outline.md].\nFollow the rules in [prompts/generate.md].\nFormat: markdown, [three sections], code blocks where used.\nDone looks like: publishable with no edits."   // max 4 short lines, \n between lines
+};
+// ===== END OF DATA. Change nothing below this line. =====
+</script>
+<script>
+(function(){
+var T={en:{brand:"AI Wrapped 2026",your:"My",exp:"Counted from your export.",mem:"Estimated from what I remember. Numbers with ~ are estimates.",started:"I started",topics:"My top 5",mix:"Where my time goes",sig:"My signature prompt",times:"times this year",shameK:"The prompt I'd rather nobody sees",songK:"The song that best sums it up",castK:"Who AI thinks should play me in a movie",starring:"Starring",asYou:"as me",playedBy:"Played by",skills:"My skills",ageK:"My age, in AI years",ageUnit:"My age in AI years",ageHow:"More real work, more AI years.",cheat:"No cheat codes.",from:[0,6,13,18,25,40],level:"Level",of:"of 5",tryK:"One thing to try in 2027",shareK:"My 2026 with AI",shot:"Screenshot this one.",top:"Most used for",topic:"Top topic",best:"Strongest skill",next:"Working on",again:"Play it again",clockK:"When I get in the AI-zone",parts:["Morning","Afternoon","Evening","Night"],mannersK:"Minding my manners",please:"please",thanks:"thank you",jobK:"My unofficial job title",badge:"Staff pass",job:"Unofficial title",
+names:["","Passenger","Learner","Licensed","Road tripper","Instructor"],
+lines:["","Someone else is driving.","Hands on the wheel, still in the car park.","On the road, every week.","Old enough to rent the car.","Other people drive what you built."],
+types:{ASK:"Ask",FIX:"Fix",MAKE:"Make",THINK:"Think",BUILD:"Build"},
+endH:"",endP:"",endP2:"",
+nextK:"",or:"",
+nq:["","",""],
+nb:["","",""],ns:["","",""],
+nu:["","",""],
+pdf:"Save the card as PDF",pdfHint:"No dialog? Open this file in a browser.",pdfGet:""},
+fr:{brand:"AI Wrapped 2026",your:"Mon",exp:"Compté à partir de votre export.",mem:"Estimé de mémoire. Les chiffres précédés de ~ sont des estimations.",started:"J'ai lancé",topics:"Mon top 5",mix:"Où passe mon temps",sig:"Mon prompt signature",times:"fois cette année",shameK:"Le prompt que je préférerais cacher",songK:"La chanson qui résume tout",castK:"Qui devrait jouer mon rôle, selon l'IA",starring:"Avec",asYou:"dans mon rôle",playedBy:"Joué par",skills:"Mes compétences",ageK:"Mon âge, en années IA",ageUnit:"Mon âge en années IA",ageHow:"Plus de vrai travail, plus d'années IA.",cheat:"Sans code de triche.",from:[0,6,13,18,25,40],level:"Niveau",of:"sur 5",tryK:"À essayer en 2027",shareK:"Mon année 2026 avec l'IA",shot:"C'est celle-ci qu'on capture.",top:"Usage principal",topic:"Sujet n° 1",best:"Point fort",next:"À travailler",again:"Rejouer",clockK:"Quand je passe en mode IA",parts:["Matin","Après-midi","Soir","Nuit"],mannersK:"Mes bonnes manières",please:"s'il vous plaît",thanks:"merci",jobK:"Mon titre officieux",badge:"Badge du personnel",job:"Titre officieux",
+names:["","Passager","Apprenti","Permis en poche","Grand routier","Moniteur"],
+lines:["","Quelqu'un d'autre conduit.","Les mains sur le volant, encore sur le parking.","Sur la route, chaque semaine.","Assez âgé pour louer la voiture.","D'autres conduisent ce que vous avez construit."],
+types:{ASK:"Demander",FIX:"Corriger",MAKE:"Produire",THINK:"Réfléchir",BUILD:"Construire"},
+endH:"",endP:"",endP2:"",
+nextK:"",or:"",
+nq:["","",""],
+nb:["","",""],ns:["","",""],
+nu:["","",""],
+pdf:"Enregistrer la carte en PDF",pdfHint:"Rien ne s'ouvre\u00a0? Ouvrez ce fichier dans un navigateur.",pdfGet:""}};
+var SITE="";
+function e(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function a(i,h,tag,cls,css){return"<"+(tag||"div")+' class="a '+(cls||"")+'" style="--i:'+i+(css?";"+css:"")+'">'+h+"</"+(tag||"div")+">"}
+function build(D){
+var t=T[D.lang]||T.en,L=Math.min(5,Math.max(1,+D.level||1)),mx=D.mix||{},keys=["ASK","FIX","MAKE","THINK","BUILD"],hi=keys.reduce(function(m,k){return(+mx[k]||0)>(+mx[m]||0)?k:m},"ASK"),top=Math.max.apply(0,keys.map(function(k){return+mx[k]||0}))||1;
+var sk=(D.skills||[]).slice().sort(function(x,y){return y[1]-x[1]}),S=[];
+function fit(s,max,room){return Math.min(max,room/Math.max.apply(0,String(s).split(/\s+/).map(function(x){return x.length}))).toFixed(2)}
+S.push(["w",'<i class="wr-sh sh-burst" style="width:21em;height:21em;right:-7.5em;top:-7.6em"></i><i class="wr-sh sh-stripes" style="height:2.3em"></i>'+a(0,e(D.range),"p","k","margin-top:auto")+a(1,e(t.your)+" AI<br>Wrapped<b>2026</b>","h2","xl")+(D.coverLine?a(3,e(D.coverLine),"p","lede"):""),"cover"]);
+var cl=String(D.count).length;S.push(["w",'<i class="wr-sh sh-dot" style="width:9.5em;height:9.5em;right:-3.4em;top:20.5em"></i>'+a(0,e(t.started),"p","k")+a(1,e(D.count),"div","n"+(cl>5?" s":cl>3?" m":""))+a(2,e(D.countNote),"h2")+(D.countLine?a(3,e(D.countLine),"p","lede"):"")+'<div class="rows">'+(D.facts||[]).map(function(f,i){return a(4+i,"<span>"+e(f[0])+"</span><b>"+e(f[1])+"</b>","div","row")}).join("")+"</div>"+a(8,e(D.source=="export"?t.exp:t.mem),"p","src"),"count"]);
+if(D.clock){var ck=D.clock,pp=ck.parts||[],pm=Math.max.apply(0,pp.map(Number));S.push(["c",a(0,e(t.clockK),"p","k")+'<div class="dial a" style="--i:1;--deg:'+((parseInt(ck.hour,10)||0)/24*360)+'"><i></i><b>'+e(ck.hour)+"</b><span>"+e(ck.day)+"</span></div>"+a(2,e(ck.line),"p","q")+'<div class="parts">'+t.parts.map(function(x,i){return'<div class="a'+(+pp[i]==pm?" top":"")+'" style="--i:'+(3+i)+'"><u>'+e(pp[i])+"%</u><em>"+e(x)+"</em></div>"}).join("")+"</div>","clock"])}
+S.push(["w",'<div class="disc a" style="--i:0"><span class="d" data-n="'+e(D.age)+'">'+e(D.age)+"</span></div>"+a(4,'<span class="k">'+e(t.ageK)+" · "+e(t.level)+" "+L+" "+e(t.of)+"</span><h2>"+e(t.names[L])+"</h2><p>"+e(t.lines[L])+" "+e(D.reason)+'</p><div class="scale">'+[1,2,3,4,5].map(function(j){return'<div class="'+(j==L?"on":j<L?"past":"")+'"><i></i><b>'+t.from[j]+"+</b><em>"+e(t.names[j])+"</em></div>"}).join("")+'</div><p class="how">'+e(t.ageHow)+"</p>","div","plate"),"age"]);
+if(D.manners){var mn=D.manners;S.push(["c",'<i class="wr-sh sh-dot" style="width:10em;height:10em;right:-4.6em;bottom:11.5em"></i>'+a(0,e(t.mannersK),"p","k")+'<div class="bub a" style="--i:1"><b data-n="'+e(mn.please)+'">'+e(mn.please)+"</b><span>× "+e(t.please)+'</span></div><div class="bub alt a" style="--i:2"><b data-n="'+e(mn.thanks)+'">'+e(mn.thanks)+"</b><span>× "+e(t.thanks)+"</span></div>"+a(3,e(mn.line),"p","q"),"manners"])}
+S.push(["w",'<i class="wr-sh sh-stripes" style="height:6.5em"></i>'+a(0,e(t.topics),"h2")+'<div style="margin-top:1em">'+(D.topics||[]).map(function(x,i){return'<div class="a tp" style="--i:'+(1+i)+";--w:"+(+x[1]||0)+'"><span class="r">'+(i+1)+'</span><span class="t">'+e(x[0])+'</span><span class="v">'+e(x[1])+"%</span></div>"}).join("")+"</div>","topics"]);
+if(D.embarrassing)S.push(["c",'<i class="wr-sh sh-dot" style="width:11em;height:11em;left:-5em;bottom:-5em"></i>'+a(0,e(t.shameK),"p","k")+'<div class="shy a" style="--i:1"><div class="face"><i></i><i></i></div><p>'+e(D.embarrassing)+"</p></div>"+(D.embarrassingLine?a(3,e(D.embarrassingLine),"p","q"):""),"shame"]);
+S.push(["w",a(0,e(t.mix),"p","k")+a(1,e(D.mixLine),"h2")+'<div class="eq">'+keys.map(function(k,i){return'<div class="'+(k==hi?"top":"")+'" style="--i:'+i+'"><u>'+e(mx[k])+'%</u><s style="--h:'+Math.round((+mx[k]||0)/top*78)+'"></s><em>'+e(t.types[k])+"</em></div>"}).join("")+"</div>","mix"]);
+if(D.actor)S.push(["c",a(0,e(t.castK),"p","k")+'<div class="poster a" style="--i:1"><i class="sun"></i><span class="k">'+e(D.movie||t.brand)+'</span><span class="by">'+e(t.starring)+'</span><h2 style="font-size:'+fit(D.actor,3.6,30)+'em">'+e(D.actor)+'</h2><span class="by">'+e(t.asYou)+"</span></div>"+(D.actorWhy?a(3,e(D.actorWhy),"p","q"):""),"cast"]);
+if(D.song)S.push(["w",'<i class="vinyl"><b></b></i>'+a(0,e(t.songK),"p","k")+a(1,e(D.song),"h2","tune",'font-size:'+fit(D.song,4.4,34)+'em')+(D.songBy?a(2,e(D.songBy),"p","by2"):"")+(D.songWhy?a(3,e(D.songWhy),"p","q"):""),"song"]);
+S.push(["w",'<i class="wr-sh sh-rings" style="right:-9em;bottom:-9em"></i>'+a(0,e(t.sig),"p","k")+a(1,e(D.signature),"p","q")+(D.signatureTimes?a(2,"<b>"+e(D.signatureTimes)+"</b><span>"+e(t.times)+"</span>","div","times"):""),"sig"]);
+if(D.jobTitle)S.push(["c",'<i class="wr-sh sh-stripes" style="height:5em"></i>'+a(0,e(t.jobK),"p","k")+'<div class="badge a" style="--i:1"><span class="k">'+e(t.brand)+" · "+e(t.badge)+'</span><h2 style="font-size:'+fit(D.jobTitle,3.3,30)+'em">'+e(D.jobTitle)+"</h2><p>"+e(D.jobLine)+"</p></div>","job"]);
+S.push(["w",a(0,e(t.skills),"h2")+'<div class="sks">'+(D.skills||[]).map(function(s,i){for(var d="",j=1;j<=5;j++)d+='<i class="'+(j<=s[1]?"f":"")+'"></i>';return a(1+i,"<div><b>"+e(s[0])+"</b><span>"+d+"</span></div><p>"+e(s[2])+"</p>","div","sk")}).join("")+"</div>","skills"]);
+S.push(["c",'<i class="wr-sh sh-dot" style="right:-7em;bottom:-8em"></i><div style="margin-top:2.5em"></div>'+a(0,e(t.tryK),"p","k")+a(1,e(D.tryHabit),"p","q")+a(2,e(D.tryPrompt),"pre"),"try"]);
+var tier=L<3?0:L<4?1:2,f3=D.jobTitle?[t.job,D.jobTitle]:[t.best,(sk[0]||[""])[0]],f4=D.actor?[t.playedBy,D.actor]:[t.next,(sk[sk.length-1]||[""])[0]];
+var card='<span class="k">'+e(t.shareK)+'</span><div class="d">'+e(D.age)+"</div><p class='yrs'>"+e(t.ageUnit)+"</p><h2>"+e(t.names[L])+"</h2><p class='mute'>"+e(t.level)+" "+L+" "+e(t.of)+". "+e(t.cheat)+"</p><dl><div><dt>"+e(t.top)+"</dt><dd>"+e(t.types[hi])+" "+e(mx[hi])+"%</dd></div><div><dt>"+e(t.topic)+"</dt><dd>"+e((D.topics||[[""]])[0][0])+"</dd></div><div><dt>"+e(f3[0])+"</dt><dd>"+e(f3[1])+"</dd></div><div><dt>"+e(f4[0])+"</dt><dd>"+e(f4[1])+"</dd></div></dl>";
+S.push(["w",'<div class="share a" style="--i:0"><i class="wr-sh sh-burst"></i>'+card+"</div>"+a(3,e(t.shot),"p","k mute")+'<button class="pdf a" style="--i:4" type="button">'+e(t.pdf)+"</button>","share"]);
+S.push(["c",'<i class="wr-sh sh-stripes" style="height:2.3em"></i>'+a(0,"The End","h2")+(D.coverLine?a(1,e(D.coverLine),"p","lede"):"")+'<button class="again" type="button">'+e(t.again)+"</button>","end"]);
+return{S:S,t:t,card:'<div class="pt"><span>'+e(t.brand)+"</span><span>"+e(D.range)+'</span></div><div class="share"><i class="wr-sh sh-burst"></i>'+card+"</div>"};
+}
+function mount(box,D,o){
+o=o||{};var el=document.createElement("div"),r,cur=-1,t0=0,held=0,raf=0,n=0,DUR=o.duration||7000;el.className="wr";box.classList.add("wr-box");box.textContent="";box.appendChild(el);
+function draw(){r=build(D);n=r.S.length;el.innerHTML='<div class="wr-p">'+r.S.map(function(){return"<i><b></b></i>"}).join("")+'</div><div class="wr-top"><span>'+e(r.t.brand)+"</span></div>"+r.S.map(function(s){return'<section class="wr-s g-'+s[0]+'">'+s[1]+"</section>"}).join("")+'<div class="wr-z l"></div><div class="wr-z r"></div>';if(o.pdf){var pc=document.querySelector(".wr-pdf");if(!pc){pc=document.createElement("div");pc.className="wr wr-pdf";pc.setAttribute("aria-hidden","true");document.body.appendChild(pc)}pc.innerHTML=r.card}var k=cur;cur=-1;show(k<0?0:k,1)}
+function bars(i,f){[].forEach.call(el.querySelectorAll(".wr-p b"),function(b,j){b.style.setProperty("--f",j<i?1:j==i?f:0)})}
+function count(s){[].forEach.call(s.querySelectorAll("[data-n]"),function(x){var to=parseFloat(x.getAttribute("data-n"));if(isNaN(to)||o.still)return;var st=performance.now()+650;x.textContent="0";(function tick(now){var p=Math.min(1,Math.max(0,(now-st)/1300));x.textContent=Math.round(to*(1-Math.pow(1-p,3)));if(p<1&&s.classList.contains("on"))requestAnimationFrame(tick);else x.textContent=x.getAttribute("data-n")})(performance.now())})}
+function show(i,quiet){i=Math.max(0,Math.min(n-1,i));if(i==cur)return;cur=i;var ss=el.querySelectorAll(".wr-s");[].forEach.call(ss,function(s,j){s.classList.toggle("on",j==i)});el.setAttribute("data-g",r.S[i][0]=="c"?"c":"d");t0=performance.now();count(ss[i]);if(!quiet&&o.onchange)o.onchange(i)}
+function loop(now){if(o.auto!==false){if(held)t0+=now-held,held=now;var f=Math.min(1,(now-t0)/DUR);bars(cur,cur==n-1?1:f);if(f>=1&&cur<n-1)show(cur+1)}raf=requestAnimationFrame(loop)}
+el.addEventListener("click",function(ev){var c=ev.target.closest(".wr-z,.again,.pdf");if(!c)return;if(c.classList.contains("pdf")){if(o.onpdf)o.onpdf();else{c.previousSibling.textContent=r.t.pdfHint;try{window.print()}catch(x){}}return}if(c.classList.contains("again"))show(0);else show(cur+(c.classList.contains("l")?-1:1));if(o.onuser)o.onuser()});
+el.addEventListener("pointerdown",function(){held=performance.now()});["pointerup","pointerleave","pointercancel"].forEach(function(k){el.addEventListener(k,function(){held=0})});
+if(o.keys)document.addEventListener("keydown",function(ev){if(ev.key=="ArrowRight"||ev.key==" ")show(cur+1);if(ev.key=="ArrowLeft")show(cur-1)});
+draw();raf=requestAnimationFrame(loop);
+return{el:el,count:function(){return n},index:function(){return cur},id:function(i){return r.S[i][2]},go:show,seek:function(x){x=Math.max(0,Math.min(n-.0001,x));show(Math.floor(x));bars(cur,x-cur)},set:function(d){D=d;draw()},auto:function(v){o.auto=v;t0=performance.now()}};
+}
+window.Wrap={mount:mount};
+})();
+Wrap.mount(document.getElementById("app"),DATA,{keys:true,pdf:true});
+</script>
+</body>
+</html>
