@@ -158,36 +158,36 @@ html,body{height:100%;margin:0;background:#1d0111}
 var DATA = {
   lang: "en",                // "en" or "fr"
   source: "export",          // "export" if counted from a file, "memory" if estimated
-  range: "7 February to 20 November 2026",   // first to last conversation, max 32 characters
-  coverLine: "The year you tried to automate yourself.",   // the cover's one-line verdict on my year, dry and specific, max 54 characters
-  count: "490",              // number of conversations, "~" in front if estimated, max 6 characters
+  range: "7 February to 9 December 2026",   // first to last conversation, max 32 characters
+  coverLine: "Two laptops, six agents, 1,147 chats.",   // the cover's one-line verdict on my year, dry and specific, max 54 characters
+  count: "1147",              // number of conversations, "~" in front if estimated, max 6 characters
   countNote: "conversations",
-  countLine: "48% of them on weekends.",   // one dry line about the count, max 42 characters, or "" to hide it
+  countLine: "66% of them in Jul-Sep.",   // one dry line about the count, max 42 characters, or "" to hide it
   facts: [                   // 2 to 4 rows, only what you measured. Label max 16 characters, value max 14
     ["Busiest month", "August"],
-    ["Longest streak", "13 days"],
-    ["Longest chat", "690 messages"],
-    ["One and done", "33%"]
+    ["Longest streak", "53 days"],
+    ["Longest chat", "5342 msgs"],
+    ["One and done", "38%"]
   ],
   clock: {                   // when I use you. null if you couldn't measure it in my time zone
-    day: "Saturday",         // busiest weekday
-    hour: "22:00",           // busiest hour, 24-hour clock
-    parts: [11, 15, 47, 27],  // % of conversations started in the morning, afternoon, evening, night
-    line: "Mostly when you should be asleep."   // one dry joke about it, max 38 characters
+    day: "Tuesday",         // busiest weekday
+    hour: "10:00",           // busiest hour, 24-hour clock
+    parts: [26, 30, 25, 19],  // % of conversations started in the morning, afternoon, evening, night
+    line: "Ten a.m. is the new midnight."   // one dry joke about it, max 38 characters
   },
   topics: [                  // exactly 5, biggest first. Name max 22 characters, then its share in %
-    ["Setting up AI tools", 16],
-    ["Learning & courses", 11],
-    ["Web & content builds", 11],
-    ["Terminal & editor", 10],
+    ["Work projects", 24],
+    ["Web & content builds", 19],
+    ["Setting up AI tools", 19],
+    ["Learning & courses", 9],
     ["Skills & automations", 8]
   ],
-  mix: { ASK: 16, FIX: 11, MAKE: 62, THINK: 8, BUILD: 3 },   // whole numbers that add up to 100
-  mixLine: "Real work. The rest was 'hi'.",                       // one dry line about the mix, max 30 characters
+  mix: { ASK: 13, FIX: 11, MAKE: 59, THINK: 16, BUILD: 1 },   // whole numbers that add up to 100
+  mixLine: "Real work. Still some 'hi'.",                       // one dry line about the mix, max 30 characters
   manners: {                 // null if you couldn't count
-    please: 76,              // my messages that say please, in any language
-    thanks: 7,              // my messages that say thanks or thank you
-    line: "Seventy-six pleases. Seven thanks."          // one dry joke about it, max 34 characters
+    please: 379,              // my messages that say please, in any language
+    thanks: 44,              // my messages that say thanks or thank you
+    line: "379 pleases. 44 thanks. Growth."          // one dry joke about it, max 34 characters
   },
   embarrassing: "Nine chats in one evening to watch a quota bar already at 99%.",   // my most embarrassing prompt, harmless and safe to post, max 80 characters, or "" to hide it
   embarrassingLine: "It never dropped below 95%.",                 // one dry line about it, max 34 characters, or ""
@@ -198,18 +198,18 @@ var DATA = {
   songBy: "Styx",                             // who it's by, max 28 characters
   songWhy: "You built robots to post your homework.",         // why this one, dry, max 44 characters
   signature: "Paste the diff. Ask for a review.",        // my signature prompt, max 60 characters
-  signatureTimes: "78",                                        // how often I did it, "~" in front if estimated, or "" to hide it
+  signatureTimes: "807",                                        // how often I did it, "~" in front if estimated, or "" to hide it
   jobTitle: "VP of Second Opinions",            // my unofficial job title, max 26 characters
-  jobLine: "78 code reviews. You never merge alone.",     // the citation that goes with it, max 40 characters
+  jobLine: "807 code reviews. You never merge alone.",     // the citation that goes with it, max 40 characters
   skills: [                  // these four, in this order. Score 1 to 5, evidence max 70 characters
     ["Frame", 3, "The article prompt names rules and template. The rest: 'fix this'."],
     ["Prompt", 3, "Pastes full error logs, then hopes. Format almost never asked."],
-    ["Evaluate", 4, "Seventy-eight review requests. Flags anything still broken fast."],
-    ["Iterate", 5, "Five chats ran 350 to 690 messages. You never leave early."]
+    ["Evaluate", 4, "Eight hundred review requests. Nothing merges unreviewed."],
+    ["Iterate", 5, "Top five chats ran 1,500 to 5,342 messages."]
   ],
   level: 4,                  // 1 to 5
   age: 31,                   // my age in AI years, picked inside the band of my level
-  reason: "73% real work. Instructor needs 15% reusable builds; you logged 3%.",   // why this age: my share of real work (MAKE + THINK + BUILD) and what the next level needs, max 70 characters
+  reason: "76% real work. Instructor needs 15% reusable builds; you logged 1%.",   // why this age: my share of real work (MAKE + THINK + BUILD) and what the next level needs, max 70 characters
   tryHabit: "State the format you want back.",                   // the habit as one plain instruction that makes sense on its own, max 40 characters
   tryPrompt: "Generate today's article from [outline.md].\nFollow the rules in [prompts/generate.md].\nFormat: markdown, [three sections], code blocks where used.\nDone looks like: publishable with no edits."   // max 4 short lines, \n between lines
 };

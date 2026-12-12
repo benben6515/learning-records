@@ -158,58 +158,58 @@ html,body{height:100%;margin:0;background:#1d0111}
 var DATA = {
   lang: "zh",                // "en" or "fr"
   source: "export",          // "export" if counted from a file, "memory" if estimated
-  range: "2026年2月7日至11月20日",   // first to last conversation, max 32 characters
-  coverLine: "這一年，你忙著自動化你自己。",   // the cover's one-line verdict on my year, dry and specific, max 54 characters
-  count: "490",              // number of conversations, "~" in front if estimated, max 6 characters
+  range: "2026年2月7日至12月9日",   // first to last conversation, max 32 characters
+  coverLine: "兩台電腦、六個 agent、1,147 場對話。",   // the cover's one-line verdict on my year, dry and specific, max 54 characters
+  count: "1147",              // number of conversations, "~" in front if estimated, max 6 characters
   countNote: "個對話",
-  countLine: "48% 發生在週末。",   // one dry line about the count, max 42 characters, or "" to hide it
+  countLine: "七到九月佔了 66%。",   // one dry line about the count, max 42 characters, or "" to hide it
   facts: [                   // 2 to 4 rows, only what you measured. Label max 16 characters, value max 14
     ["最忙月份", "八月"],
-    ["最長連續", "13 天"],
-    ["最長對話", "690 則"],
-    ["講一句就走", "33%"]
+    ["最長連續", "53 天"],
+    ["最長對話", "5342 則"],
+    ["講一句就走", "38%"]
   ],
   clock: {                   // when I use you. null if you couldn't measure it in my time zone
-    day: "星期六",         // busiest weekday
-    hour: "22:00",           // busiest hour, 24-hour clock
-    parts: [11, 15, 47, 27],  // % of conversations started in the morning, afternoon, evening, night
-    line: "大多在你該睡覺的時候。"   // one dry joke about it, max 38 characters
+    day: "星期二",         // busiest weekday
+    hour: "10:00",           // busiest hour, 24-hour clock
+    parts: [26, 30, 25, 19],  // % of conversations started in the morning, afternoon, evening, night
+    line: "上午十點，上班名正言順。"   // one dry joke about it, max 38 characters
   },
   topics: [                  // exactly 5, biggest first. Name max 22 characters, then its share in %
-    ["AI 工具設定", 16],
-    ["學習與課程", 11],
-    ["網頁與內容開發", 11],
-    ["終端機與編輯器", 10],
+    ["工作專案開發", 24],
+    ["網頁與內容開發", 19],
+    ["AI 工具設定", 19],
+    ["學習與課程", 9],
     ["技能與自動化", 8]
   ],
-  mix: { ASK: 16, FIX: 11, MAKE: 62, THINK: 8, BUILD: 3 },   // whole numbers that add up to 100
-  mixLine: "正事為主。其餘都在打招呼。",                       // one dry line about the mix, max 30 characters
+  mix: { ASK: 13, FIX: 11, MAKE: 59, THINK: 16, BUILD: 1 },   // whole numbers that add up to 100
+  mixLine: "正事為主。還是有人打招呼。",                       // one dry line about the mix, max 30 characters
   manners: {                 // null if you couldn't count
-    please: 76,              // my messages that say please, in any language
-    thanks: 7,              // my messages that say thanks or thank you
-    line: "請了 76 次。謝了 7 次。"          // one dry joke about it, max 34 characters
+    please: 379,              // my messages that say please, in any language
+    thanks: 44,              // my messages that say thanks or thank you
+    line: "379 次請。44 次謝謝。"          // one dry joke about it, max 34 characters
   },
   embarrassing: "一個晚上連開九個對話，只為盯著配額條，而它一直停在 99%。",   // my most embarrassing prompt, harmless and safe to post, max 80 characters, or "" to hide it
   embarrassingLine: "它從來沒低於 95%。",                 // one dry line about it, max 34 characters, or ""
-  movie: "夜間總調度師",                                     // the film of my year, a made-up title, max 20 characters
+  movie: "無聲總調度師",                                     // the film of my year, a made-up title, max 20 characters
   actor: "基努·李維",                                        // the well-known actor who would play me, max 20 characters
   actorWhy: "冷靜、溫和，而且跟機器很熟。",      // why them, kind and dry, max 46 characters
   song: "Mr. Roboto",                                      // the real, well-known song that best describes my year with you, max 24 characters
   songBy: "Styx",                             // who it's by, max 28 characters
   songWhy: "你造機器人幫你寫作業。",         // why this one, dry, max 44 characters
   signature: "貼上 diff，請它 review。",        // my signature prompt, max 60 characters
-  signatureTimes: "78",                                        // how often I did it, "~" in front if estimated, or "" to hide it
+  signatureTimes: "807",                                        // how often I did it, "~" in front if estimated, or "" to hide it
   jobTitle: "第二意見副總",            // my unofficial job title, max 26 characters
-  jobLine: "78 次 code review，你從不單獨 merge。",     // the citation that goes with it, max 40 characters
+  jobLine: "807 次 code review，你從不單獨 merge。",     // the citation that goes with it, max 40 characters
   skills: [                  // these four, in this order. Score 1 to 5, evidence max 70 characters
     ["Frame", 3, "寫文章的 prompt 會指定規則與模板；其他都只說「修一下」。"],
     ["Prompt", 3, "錯誤 log 會整段貼上，然後祈禱。幾乎不指定格式。"],
-    ["Evaluate", 4, "78 次 review 請求。東西沒修好，你馬上抓到。"],
-    ["Iterate", 5, "最長五個對話有 350 到 690 則訊息。你從不提早收工。"]
+    ["Evaluate", 4, "807 次 review 請求。沒 review 過的東西你不上線。"],
+    ["Iterate", 5, "最長五個對話有 1,500 到 5,342 則訊息。"]
   ],
   level: 4,                  // 1 to 5
   age: 31,                   // my age in AI years, picked inside the band of my level
-  reason: "73% 是正事。教練級要 15% 可重複使用；你只有 3%。",   // why this age: my share of real work (MAKE + THINK + BUILD) and what the next level needs, max 70 characters
+  reason: "76% 是正事。教練級要 15% 可重複使用；你只有 1%。",   // why this age: my share of real work (MAKE + THINK + BUILD) and what the next level needs, max 70 characters
   tryHabit: "先說清楚你要的格式。",                   // the habit as one plain instruction that makes sense on its own, max 40 characters
   tryPrompt: "根據 [outline.md] 生出今天的文章。\n遵守 [prompts/generate.md] 的規則。\n格式：markdown、[三個段落]、該加程式碼就加區塊。\n完成的定義：不必修改就能發佈。"   // max 4 short lines, \n between lines
 };
