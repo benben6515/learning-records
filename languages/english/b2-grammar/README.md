@@ -82,6 +82,7 @@
 | 12-09 | 綜合 11 格（分流器隔日驗收 + Hardly/倒裝間隔 + §09 產出 6 格中翻英） | 1 全、4 半、6 錯；Hardly→did 二連、無錨→had 8 犯、習慣→did 三犯、狀態 wish→had（跳過第一步）、主詞一致單數臉全崩（price have、elevator broke）、putted 三犯、rasie 四犯；Not until 類 did+原式 ✓、community/convenience 拼字 ✓ 過 |
 | 12-09 | 同日補課 8 格（錨點地圖 4 + wish 現狀 2 + 單數 -s 2；12-10 批） | 4 全、1 半、3 錯；Not until→did ✓、Rarely→does ✓ 首過、starts/doesn't ✓；Never→had、Hardly→did 三連、be→would 狀態誤判 |
 | 12-10 | 二輪補課 3 格（12-15 批，隔 5 天＝同日規則破功） | 0 全、3 錯；Hardly→did 四連、無錨→does + 缺 p.p.、be→would 二犯——快問法退役，改轉換法鷹架 |
+| 12-16 | 轉換法鷹架驗收 5 格（Hardly 兩行鷹架 + Never + be 同框 + 單數 -s 中翻英） | 2 全、3 錯；**Hardly→had ✓ 四連斷**、be 現在格 were ✓ 首過；無錨→does 再犯（11 犯，have 仍零出場）、be yesterday 漏 had been（同框對調）、washes -s 崩（starts 昨過今崩＝不穩） |
 
 ## 弱點現況快照（agent 用：出題/複習依據；歷史明細在進度表 + deck 各題註記，最後更新 12-15）
 
@@ -93,22 +94,22 @@
 
 | 家族 | 狀態 | 最後犯 |
 |---|---|---|
-| 倒裝：無錨 → have（had/does 亂流） | **10 犯**（11-23 ×2、11-27、12-01 ×2、12-02、12-07 had I experience、12-09 had I seen（8）、12-09 補課 had she replied（9）、12-10 二輪 does this team 缺 p.p.（10））；空格快問失效 → 改轉換法鷹架 | 12-10（§04 #32） |
-| 倒裝：習慣現在 → do/does | did 三犯（11-23、12-01、12-09 quiz #3b）後 **12-09 補課 Rarely does he check ✓ 首過**；但 12-10 無錨句亂答 does——助動詞還在亂流，待新句複驗 | 12-09 ✓（補課） |
+| 倒裝：無錨 → have（did/had/does 亂流） | **11 犯**（…12-09 had I seen（8）、12-09 補課 had she replied（9）、12-10 二輪 does this team（10）、12-16 does my uncle visit 缺 p.p.（11））；**have 從零出場**——規則改為「無習慣訊號 → 一律 have/has + p.p.」 | 12-16（§04 #33） |
+| 倒裝：習慣現在 → do/does | 12-09 補課 Rarely does he check ✓ 首過；12-16 無錨句誤用 does——「習慣訊號」判斷未分清（有 so.../but yesterday... 才用） | 12-16（§04 #33） |
 | 倒裝：did/do 搖擺（Not until） | 12-01 同日先對後錯，矯正過頭；did 是 Not until 專利、do 只給習慣；12-07 Not until 格 ✓ | 12-07 ✓ |
 | wish 路三（抱怨別人/還沒發生 → would + 原形） | 12-08 補課 5/5 → 12-09 隔日行為格 ✓（would reply）——路三站住；12-16 複驗照排 | 12-09 ✓ |
 | wish 過去遺憾：刪 would 補 had | 12-01 兩犯 → 12-03 ✓；12-07 間隔 ✓（had called、hadn't spent）——had 路本身穩，問題在擴張到不該 had 的格 | 12-07 ✓ |
-| 狀態 vs 行為分流（三步決策樹） | 12-08 補課 5/5 → 12-09 隔日半過：行為→would ✓、狀態→had（跳過第一步，knew 格錯）；**be→would 二犯**（12-09 #6、12-10 二輪 #3）＝狀態清單未內化；進每日掃 deck | 12-10（二輪 #3） |
+| 狀態 vs 行為分流（三步決策樹） | 12-08 補課 5/5 → 12-09 隔日半過：行為→would ✓、狀態→had（跳過第一步，knew 格錯）；be→would 二犯 → **12-16 現在格 were ✓ 首過**、yesterday 格漏 had been（同框對調）＝be 過去路未通；進每日掃 deck | 12-16（§01 #49） |
 | 寫作：句子碎片（Because/Afternoon 開頭） | 11-27 首犯；12-08 中翻英句子完整 ✓、用 due to 避開 Because——仍待日記自由寫作驗 | 12-08 ✓ |
 | 寫作：複數+限定詞 | 三犯+（stores、egg whites、products、cake、meeting 光溜）；12-09 中翻英複數臉 ✓（stores 複數、close 無 s）——限定詞語序滑過（different two → two different） | 12-09（半過） |
 | 寫作：關係子句 which/that | roadmap 缺口首犯（which they sell）；12-08 結構 ✓（which 當主詞敢用、不留 they），壞在內部一致（見主詞-動詞一致） | 12-08 ✓（結構） |
 | 寫作：拼字 | **community ✓、convenience ✓ 12-09 雙解鎖**（各三犯後首過）；新輸入性犯：shops（shope）、restaurant（resturant）、elevator（elevactor）、usually（usullay）、morning（moring）；neighbor、yolk 未驗 | 12-09（§09 #8） |
-| 寫作：主詞-動詞一致（第三人稱單數 -s） | 12-09 中翻英單數臉全崩（price have、elevator broke）→ 補課 **starts ✓、doesn't ✓** 首過；複數臉穩（close ✓）；12-16 新句複驗 | 12-09 ✓（補課） |
+| 寫作：主詞-動詞一致（第三人稱單數 -s） | 12-09 單數臉全崩 → 補課 starts/doesn't ✓ 首過 → **12-16 washes 崩（昨過今崩＝不穩）**；複數臉穩；進每日掃 deck，每句寫完圈主詞找 -s | 12-16（§09 #18） |
 | 寫作：被動 be + p.p. | 12-08 putted 二犯 → 12-09 was putted off：**被動框架 ✓** 但 putted **三犯**（put-put-put 永不加 -ed）；框架已立、形狀歸 §08；until December 寫 to 滑過 | 12-09（§05 #15） |
 | 助動詞後動詞形狀 | 12-09 quiz Did...arrived 自改 **arrive ✓**（did 後原式首過）；12-10 二輪 does 後缺 lost（缺 p.p. 新臉） | 12-10（§04 #32） |
 | 片語動詞：意思映射 | 12-02 綜合 0/4；12-03 補課 turn down/make out ✓；set/sit 12-07 ✓ 收掉；12-09 中翻英 break down 漏 down | 12-09（§09 #17） |
 | 字彙：historic/historical 翻轉 | 12-02 letters 誤用 historic（11-12 temple ✓ 反向犯）；12-03 historical ✓ 當日修 | 12-02（§07 #11） |
-| Hardly...when → had | **四連 did**：12-07 stop → 12-09 sit → 12-09 補課 begin → 12-10 二輪 close；Not until→did 已穩（12-09 ✓）——差在「先發生」排序沒做；改轉換法鷹架：正常句 I had closed 先寫再倒 | 12-10（§03 #12） |
+| Hardly...when → had | 四連 did（12-07～12-10）→ **12-16 had we checked ✓ 首過**（轉換法鷹架後）；單點過關待隔日新句確認，暫留每日掃 deck | 12-16 ✓（§03 #12 註記） |
 | since → 現在完成 + risEn 形狀 | 12-07 rasied、12-08 since 子句 move；12-09 The price of eggs **have rasie**——price 單數（→has）+ rasie 第四自創形（→risen）；since+have 框架穩 | 12-09（§07 #14） |
 | 三態拼字（§08 表 20 組） | ride/hear/pay 11-27 過；raise 家族四自創形（最新 12-09 rasie）；putted 三犯（12-09）；did 後原式 12-09 quiz ✓ 過 | 12-09 |
 

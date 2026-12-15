@@ -116,8 +116,11 @@
     b. I wish the landlord ___ (fix) the heater — we haven't called him yet. → **would fix**｜行為、還沒叫
 47. I wish I ___ (know) her new address — I want to mail the gift today.（12-09 寫 had known，跳過第一步）
     → **knew**｜時間錨：today 還想寄 = 現狀 → 沒發生路；狀態 know → 過去式；had 只給已結束的過去動作
-48. I wish the weather ___ (be) warmer today.（12-09 寫 would be、12-10 二輪再寫 would be，二犯）
+48. I wish the weather ___ (be) warmer today.（12-09 寫 would be、12-10 二輪再寫 would be，二犯；12-16 同型 were ✓ 首過）
     → **were**｜be = 狀態（沒人能「去做」）→ 過去式；假設句 be 萬用 were；would 只給行為動作
+49. 同框 be 對調（12-16 a ✓ b 錯）：
+    a. I wish the office ___ (be) closer to my home. → **were**｜現在狀態 → 過去式
+    b. I wish I ___ (be) at the meeting yesterday.（12-16 寫 were，同框對調）→ **had been**｜yesterday = 已結束 → be 也走 had 路
 
 ## 02 動名詞 vs 不定詞
 
@@ -164,7 +167,7 @@
     → **had we stepped**｜Hardly...when 與 No sooner...than 同家族 = 先發生 → had；step 雙 p
 11. Hardly ___ (we / stop) the car when smoke started coming from the engine.（12-07 寫 did we stop，錨點回退）
     → **had we stopped**｜Hardly = 先發生 → had；同日 Not until 格 ✓——did 被 Not until 拿走，Hardly 只認 had
-12. Hardly ___ (I / close) the door when the cat pushed it open.（12-10 二輪寫 did I close，**四連 did**：stop→sit→begin→close）
+12. Hardly ___ (I / close) the door when the cat pushed it open.（12-10 二輪寫 did I close，四連 did；12-16 checked face **had we checked ✓ 首過**）
     → **had I closed**｜先排時間：closed 先、pushed 後 → 先發生 → had；轉換法：正常句 I had closed the door when... → Hardly had I closed
 
 ## 04 倒裝
@@ -240,6 +243,8 @@
     → **have I seen**｜無錨至今經驗 → have；正常句 I have never seen... → 倒裝
 32. Never ___ (this team / lose) a match at home.（12-10 二輪寫 does this team——助動詞亂流 + 缺 p.p.）
     → **has this team lost**｜Never 無錨 = 現在完成一家 → has + lost（lose-lost-lost）；轉換法：This team has never lost... → Never has this team lost
+33. Never ___ (my uncle / visit) us during the holidays.（12-16 寫 does my uncle visit，11 犯——have 從零出場）
+    → **has my uncle visited**｜無錨無習慣訊號 → 一律 have/has + p.p.；轉換法：My uncle has never visited us... → Never has my uncle visited；只有句尾出現平常/例外對照（so last night...、but yesterday...）才換 do/does
 
 ## 05 片語動詞
 
@@ -394,3 +399,5 @@
     → **The café in our community stays open late / is open until late.**｜營業到很晚 = stay open late；lately = 最近（時間點 ≠ 營業時長）
 17. 翻譯：我們大樓的電梯常常壞。（12-09 寫 broke in our building）
     → **The elevator in our building often breaks down.**｜習慣現在 + 單數主詞 → breaks；壞掉 = break down（down 必帶）
+18. 翻譯：我妹妹每天洗碗。（12-16 寫 wash the dishes everyday）
+    → **My sister washes the dishes every day.**｜單數主詞 → washes（寫完圈主詞找 -s）；every day 兩字 = 每天（everyday 連字 = 日常的，形容詞）
