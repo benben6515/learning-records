@@ -79,35 +79,38 @@
 | 12-07 | 綜合複驗 11 格（分流器 3 天複驗 + Hardly/since 間隔 + 倒裝回歸 + set/sit 同框） | 4 全、1 半、6 錯；分流器三格全倒、Hardly 錨點回退、無錨→had 第 7 犯、rasied 自創；set/sit ✓ |
 | 12-08 | 分流器補課 5 格（決策樹重講 + 理由快問） | 5/5 全對 + 理由 ✓，收掉；12-11 複驗 |
 | 12-08 | 中翻英 6 句（產出型，§09 家族驗收） | 1 全、4 半、1 錯；need to V ✓、colleague ✓、關係子句結構 ✓、句子完整 ✓；主詞-動詞一致 -s 雙崩（新家族）、複數+限定詞三犯、convenitent 三犯、comnunity 新犯、since 子句 move、putted 二犯漏被動 |
+| 12-09 | 綜合 11 格（分流器隔日驗收 + Hardly/倒裝間隔 + §09 產出 6 格中翻英） | 1 全、4 半、6 錯；Hardly→did 二連、無錨→had 8 犯、習慣→did 三犯、狀態 wish→had（跳過第一步）、主詞一致單數臉全崩（price have、elevator broke）、putted 三犯、rasie 四犯；Not until 類 did+原式 ✓、community/convenience 拼字 ✓ 過 |
+| 12-09 | 同日補課 8 格（錨點地圖 4 + wish 現狀 2 + 單數 -s 2；12-10 批） | 4 全、1 半、3 錯；Not until→did ✓、Rarely→does ✓ 首過、starts/doesn't ✓；Never→had、Hardly→did 三連、be→would 狀態誤判 |
+| 12-10 | 二輪補課 3 格（12-15 批，隔 5 天＝同日規則破功） | 0 全、3 錯；Hardly→did 四連、無錨→does + 缺 p.p.、be→would 二犯——快問法退役，改轉換法鷹架 |
 
-## 弱點現況快照（agent 用：出題/複習依據；歷史明細在進度表 + deck 各題註記，最後更新 12-08）
+## 弱點現況快照（agent 用：出題/複習依據；歷史明細在進度表 + deck 各題註記，最後更新 12-15）
 
 ### 過關家族（含通過日）
 
 動名詞/不定詞｜despite/in spite of｜whose｜need + V-ing｜倒裝觸發結構｜過去完成式判斷｜did/has 時態選擇（11-04）｜助動詞位置：No sooner 手先寫 had（11-12；12-02 重驗 ✓）｜wish 判斷三條路 + 鐵律（11-17）｜wish 路三：狀態/行為分流（11-27 修復收掉）｜混合條件句 now 分支（11-03 修復法守住）｜rise/raise 用詞（11-12；risEn 形狀與 since 完成式 12-03 回退見現役）｜11-11 寫作家族：need to V、call off、被動 is seen as（守住；for/since 12-03 回退、複數+冠詞 11-27 二犯回歸弱點表）
 
-### 現役弱點（出題優先；犯次 + 最後犯日，最後更新 12-08）
+### 現役弱點（出題優先；犯次 + 最後犯日，最後更新 12-15）
 
 | 家族 | 狀態 | 最後犯 |
 |---|---|---|
-| 倒裝：無錨 → have（had 黏著症） | **7 犯**（11-23 ×2、11-27、12-01 ×2、12-02、12-07 寫 had I experience——錨點回退再 + experienced 缺 p.p. 雙錯）；隔日掃 deck 慢磨 | 12-07（§04 #30） |
-| 倒裝：習慣現在 → do | 二犯（11-23 #19、12-01 #26）；12-01 已會抓 do 系，壞在 does 一致 | 12-01（§04 #26） |
+| 倒裝：無錨 → have（had/does 亂流） | **10 犯**（11-23 ×2、11-27、12-01 ×2、12-02、12-07 had I experience、12-09 had I seen（8）、12-09 補課 had she replied（9）、12-10 二輪 does this team 缺 p.p.（10））；空格快問失效 → 改轉換法鷹架 | 12-10（§04 #32） |
+| 倒裝：習慣現在 → do/does | did 三犯（11-23、12-01、12-09 quiz #3b）後 **12-09 補課 Rarely does he check ✓ 首過**；但 12-10 無錨句亂答 does——助動詞還在亂流，待新句複驗 | 12-09 ✓（補課） |
 | 倒裝：did/do 搖擺（Not until） | 12-01 同日先對後錯，矯正過頭；did 是 Not until 專利、do 只給習慣；12-07 Not until 格 ✓ | 12-07 ✓ |
-| wish 路三（抱怨別人/還沒發生 → would + 原形） | 12-07 間隔大回退（wash→had、call→過去式，had 擴張污染）；12-08 補課 5/5 + 理由 ✓ 收掉；12-11 複驗 | 12-08 ✓（補課） |
+| wish 路三（抱怨別人/還沒發生 → would + 原形） | 12-08 補課 5/5 → 12-09 隔日行為格 ✓（would reply）——路三站住；12-16 複驗照排 | 12-09 ✓ |
 | wish 過去遺憾：刪 would 補 had | 12-01 兩犯 → 12-03 ✓；12-07 間隔 ✓（had called、hadn't spent）——had 路本身穩，問題在擴張到不該 had 的格 | 12-07 ✓ |
-| 狀態 vs 行為分流（三步決策樹） | 12-03 當日修 4/4 → 12-07 隔 4 天三格全倒（狀態→would、行為→had、來得及→過去式）＝判斷層間隔極限 <4 天；12-08 補課 5/5 + 理由 ✓；進每日掃 deck 名單，12-11 複驗 | 12-08 ✓（補課） |
+| 狀態 vs 行為分流（三步決策樹） | 12-08 補課 5/5 → 12-09 隔日半過：行為→would ✓、狀態→had（跳過第一步，knew 格錯）；**be→would 二犯**（12-09 #6、12-10 二輪 #3）＝狀態清單未內化；進每日掃 deck | 12-10（二輪 #3） |
 | 寫作：句子碎片（Because/Afternoon 開頭） | 11-27 首犯；12-08 中翻英句子完整 ✓、用 due to 避開 Because——仍待日記自由寫作驗 | 12-08 ✓ |
-| 寫作：複數+限定詞 | 三犯+（stores、egg whites、products、cake、meeting 光溜）；12-08 stores 複數 ✓ 但限定詞照崩 | 12-08（§09 #12 #15） |
+| 寫作：複數+限定詞 | 三犯+（stores、egg whites、products、cake、meeting 光溜）；12-09 中翻英複數臉 ✓（stores 複數、close 無 s）——限定詞語序滑過（different two → two different） | 12-09（半過） |
 | 寫作：關係子句 which/that | roadmap 缺口首犯（which they sell）；12-08 結構 ✓（which 當主詞敢用、不留 they），壞在內部一致（見主詞-動詞一致） | 12-08 ✓（結構） |
-| 寫作：拼字 | colleague 12-08 ✓ 過（二犯後首過）；convenience 三犯（convenention → convenitent）、community 新犯（comnunity）；neighbor、yolk 未驗 | 12-08（§09 #8） |
-| 寫作：主詞-動詞一致（第三人稱單數 -s） | 12-08 中翻英雙現（which sell、always stay、community have）——新家族；修法：寫完找動詞前面的主詞 | 12-08（§09 #12 #13） |
-| 寫作：被動 be + p.p. | roadmap §1 缺口；12-08 puted off 主動漏被動（putted 加 -ed 二犯）；需補進主系統 | 12-08（§09 #14） |
-| 助動詞後動詞形狀 | 12-07 did 後 noticed 再犯（12-02 met 同型）；§08 鐵律 did + 原式持續慢磨 | 12-07（§08 #5） |
-| 片語動詞：意思映射 | 12-02 綜合 0/4 全崩；12-03 補課 turn down/make out ✓；set/sit 分流 12-07 同框 ✓ 收掉；其餘意思映射待新句驗 | 12-07（set/sit ✓） |
+| 寫作：拼字 | **community ✓、convenience ✓ 12-09 雙解鎖**（各三犯後首過）；新輸入性犯：shops（shope）、restaurant（resturant）、elevator（elevactor）、usually（usullay）、morning（moring）；neighbor、yolk 未驗 | 12-09（§09 #8） |
+| 寫作：主詞-動詞一致（第三人稱單數 -s） | 12-09 中翻英單數臉全崩（price have、elevator broke）→ 補課 **starts ✓、doesn't ✓** 首過；複數臉穩（close ✓）；12-16 新句複驗 | 12-09 ✓（補課） |
+| 寫作：被動 be + p.p. | 12-08 putted 二犯 → 12-09 was putted off：**被動框架 ✓** 但 putted **三犯**（put-put-put 永不加 -ed）；框架已立、形狀歸 §08；until December 寫 to 滑過 | 12-09（§05 #15） |
+| 助動詞後動詞形狀 | 12-09 quiz Did...arrived 自改 **arrive ✓**（did 後原式首過）；12-10 二輪 does 後缺 lost（缺 p.p. 新臉） | 12-10（§04 #32） |
+| 片語動詞：意思映射 | 12-02 綜合 0/4；12-03 補課 turn down/make out ✓；set/sit 12-07 ✓ 收掉；12-09 中翻英 break down 漏 down | 12-09（§09 #17） |
 | 字彙：historic/historical 翻轉 | 12-02 letters 誤用 historic（11-12 temple ✓ 反向犯）；12-03 historical ✓ 當日修 | 12-02（§07 #11） |
-| Hardly...when → had | 12-03 錨點 ✓ → 12-07 又倒回 did（we stop）；同日 Not until → did ✓——did 被 Not until 拿走，Hardly 找不到 had；stopped 拼字仍未驗到 | 12-07（§03 #11） |
-| since → 現在完成 + risEn 形狀 | 12-07 寫 rasied：rise/raise 選詞回退 + 拼字自創（raisen ×2、rasied）；12-08 產出框架 ✓ 但 since 子句寫 move 漏過去式 | 12-08（§09 #13） |
-| 三態拼字（§08 表 20 組） | ride/hear/pay 11-27 過；raise 家族拼字持續犯；did 後 noticed 12-07 再犯 | 12-07 |
+| Hardly...when → had | **四連 did**：12-07 stop → 12-09 sit → 12-09 補課 begin → 12-10 二輪 close；Not until→did 已穩（12-09 ✓）——差在「先發生」排序沒做；改轉換法鷹架：正常句 I had closed 先寫再倒 | 12-10（§03 #12） |
+| since → 現在完成 + risEn 形狀 | 12-07 rasied、12-08 since 子句 move；12-09 The price of eggs **have rasie**——price 單數（→has）+ rasie 第四自創形（→risen）；since+have 框架穩 | 12-09（§07 #14） |
+| 三態拼字（§08 表 20 組） | ride/hear/pay 11-27 過；raise 家族四自創形（最新 12-09 rasie）；putted 三犯（12-09）；did 後原式 12-09 quiz ✓ 過 | 12-09 |
 
 ### 策略結論（多日驗證，出題時遵守）
 
@@ -118,3 +121,6 @@
 - **單主題別連打超過三天**：wish 連四天 → had 黏著症（訓練副作用污染其他家族）；單點後換主題 + 排回歸驗收
 - **had 擴張症（12-07 新發現）**：wish 的「來不及 → had」路線學太強，反向污染路三——該 would 的格全塞 had；同時倒裝句裡 had 反而失蹤（Hardly 寫 did）。wish 兩路 + 倒裝錨點都要靠同框對照分流，別單路連打
 - **判斷層間隔極限 <4 天**：分流器 12-03 當日修 → 12-07 照倒；剛收掉的判斷層家族進每日掃 deck 名單，別直接排 3 天大間隔
+- **轉換法鷹架（12-10 新，快問法退役）**：同日補課仍錯 → 空格快問擋不住，改三步：①先寫正常語序句 ②圈正常句本來的助動詞 ③搬到主詞前。11-23 錨點靠這法 4/4 過
+- **Hardly 句先排時間**：兩個過去動作先排先後（closed 先、pushed 後），先發生 → had；單背「Hardly→had」擋不住四連 did
+- **補課必須當天交**：12-10 二輪隔 5 天才寫（12-15 交），判斷層白補——同日規則破功等於沒補
