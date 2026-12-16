@@ -83,6 +83,7 @@
 | 12-09 | 同日補課 8 格（錨點地圖 4 + wish 現狀 2 + 單數 -s 2；12-10 批） | 4 全、1 半、3 錯；Not until→did ✓、Rarely→does ✓ 首過、starts/doesn't ✓；Never→had、Hardly→did 三連、be→would 狀態誤判 |
 | 12-10 | 二輪補課 3 格（12-15 批，隔 5 天＝同日規則破功） | 0 全、3 錯；Hardly→did 四連、無錨→does + 缺 p.p.、be→would 二犯——快問法退役，改轉換法鷹架 |
 | 12-16 | 轉換法鷹架驗收 5 格（Hardly 兩行鷹架 + Never + be 同框 + 單數 -s 中翻英） | 2 全、3 錯；**Hardly→had ✓ 四連斷**、be 現在格 were ✓ 首過；無錨→does 再犯（11 犯，have 仍零出場）、be yesterday 漏 had been（同框對調）、washes -s 崩（starts 昨過今崩＝不穩） |
+| 12-16 | 日記 3 句（兩週催交後首篇，vibe coding 主題） | 1 半、1 半、1 錯；**無碎片 ✓**（自由寫作首驗過）、過去式 built/told ✓；other team 光溜 + kind of nightmare 缺 a＝限定詞雙犯、devevloper/opionion 拼字、is→will be 未來 |
 
 ## 弱點現況快照（agent 用：出題/複習依據；歷史明細在進度表 + deck 各題註記，最後更新 12-15）
 
@@ -100,10 +101,10 @@
 | wish 路三（抱怨別人/還沒發生 → would + 原形） | 12-08 補課 5/5 → 12-09 隔日行為格 ✓（would reply）——路三站住；12-16 複驗照排 | 12-09 ✓ |
 | wish 過去遺憾：刪 would 補 had | 12-01 兩犯 → 12-03 ✓；12-07 間隔 ✓（had called、hadn't spent）——had 路本身穩，問題在擴張到不該 had 的格 | 12-07 ✓ |
 | 狀態 vs 行為分流（三步決策樹） | 12-08 補課 5/5 → 12-09 隔日半過：行為→would ✓、狀態→had（跳過第一步，knew 格錯）；be→would 二犯 → **12-16 現在格 were ✓ 首過**、yesterday 格漏 had been（同框對調）＝be 過去路未通；進每日掃 deck | 12-16（§01 #49） |
-| 寫作：句子碎片（Because/Afternoon 開頭） | 11-27 首犯；12-08 中翻英句子完整 ✓、用 due to 避開 Because——仍待日記自由寫作驗 | 12-08 ✓ |
-| 寫作：複數+限定詞 | 三犯+（stores、egg whites、products、cake、meeting 光溜）；12-09 中翻英複數臉 ✓（stores 複數、close 無 s）——限定詞語序滑過（different two → two different） | 12-09（半過） |
+| 寫作：句子碎片（Because/Afternoon 開頭） | 11-27 首犯；12-08 中翻英 ✓；**12-16 日記 3 句全完整 ✓——自由寫作首驗過關** | 12-16 ✓ |
+| 寫作：複數+限定詞 | 三犯+（stores、egg whites、products、cake、meeting 光溜）→ 12-09 中翻英複數臉 ✓、限定詞語序滑過 → **12-16 日記雙犯**（other team 光溜、kind of nightmare 缺 a）＝自由寫作最頑固家族 | 12-16（§09 #19） |
 | 寫作：關係子句 which/that | roadmap 缺口首犯（which they sell）；12-08 結構 ✓（which 當主詞敢用、不留 they），壞在內部一致（見主詞-動詞一致） | 12-08 ✓（結構） |
-| 寫作：拼字 | **community ✓、convenience ✓ 12-09 雙解鎖**（各三犯後首過）；新輸入性犯：shops（shope）、restaurant（resturant）、elevator（elevactor）、usually（usullay）、morning（moring）；neighbor、yolk 未驗 | 12-09（§09 #8） |
+| 寫作：拼字 | **community ✓、convenience ✓ 12-09 雙解鎖**（各三犯後首過）；輸入性犯：shops（shope）、restaurant（resturant）、elevator（elevactor）、usually（usullay）、morning（moring）、developer（devevloper）、opinion（opionion）（12-09/12-16）；neighbor、yolk 未驗 | 12-16（§09 #8） |
 | 寫作：主詞-動詞一致（第三人稱單數 -s） | 12-09 單數臉全崩 → 補課 starts/doesn't ✓ 首過 → **12-16 washes 崩（昨過今崩＝不穩）**；複數臉穩；進每日掃 deck，每句寫完圈主詞找 -s | 12-16（§09 #18） |
 | 寫作：被動 be + p.p. | 12-08 putted 二犯 → 12-09 was putted off：**被動框架 ✓** 但 putted **三犯**（put-put-put 永不加 -ed）；框架已立、形狀歸 §08；until December 寫 to 滑過 | 12-09（§05 #15） |
 | 助動詞後動詞形狀 | 12-09 quiz Did...arrived 自改 **arrive ✓**（did 後原式首過）；12-10 二輪 does 後缺 lost（缺 p.p. 新臉） | 12-10（§04 #32） |

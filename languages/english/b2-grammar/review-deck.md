@@ -380,7 +380,7 @@
    → **for**｜for + 期間；since + 起點
 7. 改錯：This new policy is consider of the diverting attention of public.
    → **is seen as an attempt to divert public attention**｜被動 = be + p.p.；divert attention from（C1 題，照天花板）
-8. 拼字清單：rainy、tomorrow、picnic、ambitious、perspective、colleague（≠ college；11-27 二犯，12-08 ✓ 過）、pandemic、economic（≠ economical）、compensation、receive、newspapers、every、convenience（三犯，12-09 ✓ 過）、community（三犯，12-09 ✓ 過）、shops（12-09 寫 shopes）、restaurant（resturant）、elevator（elevactor）、usually（usullay）、morning（moring）
+8. 拼字清單：rainy、tomorrow、picnic、ambitious、perspective、colleague（≠ college；11-27 二犯，12-08 ✓ 過）、pandemic、economic（≠ economical）、compensation、receive、newspapers、every、convenience（三犯，12-09 ✓ 過）、community（三犯，12-09 ✓ 過）、shops（12-09 寫 shopes）、restaurant（resturant）、elevator（elevactor）、usually（usullay）、morning（moring）、developer（12-16 寫 devevloper）、opinion（opionion）
 9. 改錯：It was very awesome for me. Because we usually grab lunch from convenention store.（11-27 日記）
    → **It was awesome, because we usually grab lunch from convenience stores.**｜Because 不單獨成句（fragment 併回前句）；awesome 本身極端、不加 very；常態習慣 → 複數
 10. 改錯：Afternoon, I bought some egg white.（11-27 日記）
@@ -401,3 +401,6 @@
     → **The elevator in our building often breaks down.**｜習慣現在 + 單數主詞 → breaks；壞掉 = break down（down 必帶）
 18. 翻譯：我妹妹每天洗碗。（12-16 寫 wash the dishes everyday）
     → **My sister washes the dishes every day.**｜單數主詞 → washes（寫完圈主詞找 -s）；every day 兩字 = 每天（everyday 連字 = 日常的，形容詞）
+19. 改錯：They got ideas from other team. It is kind of nightmare.（12-16 日記雙犯）
+    → **from other teams / another team**｜光溜單數必帶複數或限定詞（四犯+，自由寫作最頑固）
+    → **kind of a nightmare**｜kind of + a + 單數可數；未來語境 is → will be
