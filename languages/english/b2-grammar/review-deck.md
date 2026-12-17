@@ -114,6 +114,13 @@
 46. 同框對照（12-08 補課 5/5，兩格 ✓）：
     a. I wish this apartment ___ (have) a balcony. → **had**｜狀態
     b. I wish the landlord ___ (fix) the heater — we haven't called him yet. → **would fix**｜行為、還沒叫
+47. I wish I ___ (know) her new address — I want to mail the gift today.（12-09 寫 had known，跳過第一步）
+    → **knew**｜時間錨：today 還想寄 = 現狀 → 沒發生路；狀態 know → 過去式；had 只給已結束的過去動作
+48. I wish the weather ___ (be) warmer today.（12-09 寫 would be、12-10 二輪再寫 would be，二犯；12-16 同型 were ✓ 首過）
+    → **were**｜be = 狀態（沒人能「去做」）→ 過去式；假設句 be 萬用 were；would 只給行為動作
+49. 同框 be 對調（12-16 a ✓ b 錯）：
+    a. I wish the office ___ (be) closer to my home. → **were**｜現在狀態 → 過去式
+    b. I wish I ___ (be) at the meeting yesterday.（12-16 寫 were，同框對調）→ **had been**｜yesterday = 已結束 → be 也走 had 路
 
 ## 02 動名詞 vs 不定詞
 
@@ -160,6 +167,8 @@
     → **had we stepped**｜Hardly...when 與 No sooner...than 同家族 = 先發生 → had；step 雙 p
 11. Hardly ___ (we / stop) the car when smoke started coming from the engine.（12-07 寫 did we stop，錨點回退）
     → **had we stopped**｜Hardly = 先發生 → had；同日 Not until 格 ✓——did 被 Not until 拿走，Hardly 只認 had
+12. Hardly ___ (I / close) the door when the cat pushed it open.（12-10 二輪寫 did I close，四連 did；12-16 checked face **had we checked ✓ 首過**）
+    → **had I closed**｜先排時間：closed 先、pushed 後 → 先發生 → had；轉換法：正常句 I had closed the door when... → Hardly had I closed
 
 ## 04 倒裝
 
@@ -230,6 +239,12 @@
     → **is the office so quiet**｜be 提前 ✓ 但 the office 單數真實句 → is；were 只屬假設
 30. Never ___ (I / experience) such a long delay at an airport.（12-07 寫 had I experience，第 7 犯 + 缺 p.p.）
     → **have I experienced**｜無錨 → have；experience-experienced-experienced
+31. Never ___ (I / see) such a tiny smartphone.（12-09 寫 had I seen，第 8 犯）
+    → **have I seen**｜無錨至今經驗 → have；正常句 I have never seen... → 倒裝
+32. Never ___ (this team / lose) a match at home.（12-10 二輪寫 does this team——助動詞亂流 + 缺 p.p.）
+    → **has this team lost**｜Never 無錨 = 現在完成一家 → has + lost（lose-lost-lost）；轉換法：This team has never lost... → Never has this team lost
+33. Never ___ (my uncle / visit) us during the holidays.（12-16 寫 does my uncle visit，11 犯——have 從零出場）
+    → **has my uncle visited**｜無錨無習慣訊號 → 一律 have/has + p.p.；轉換法：My uncle has never visited us... → Never has my uncle visited；只有句尾出現平常/例外對照（so last night...、but yesterday...）才換 do/does
 
 ## 05 片語動詞
 
@@ -261,6 +276,8 @@
     → **set aside**｜預留備用；cut off = 切斷
 14. The train ___ at platform 3 and we all got on.（12-02 寫 take off）
     → **pulled in**｜火車進站；take off = 起飛；got on 是過去 → pulled
+15. 翻譯：演唱會被延期到十二月。（12-09 寫 was putted off to December，putted 三犯）
+    → **The concert was put off until December.**｜被動 be + p.p. 框架 ✓；put-put-put 永不加 -ed（三犯）；延期「到」= until
 
 ## 06 雜項
 
@@ -303,6 +320,8 @@
     → **has risen**｜since + 過去點 → 現在完成；rise-rose-risen，數字自己漲
 13. Rents in Taipei ___ sharply since I moved here three years ago.（12-07 寫 rasied：選詞 + 拼字雙回退）
     → **have risen**｜租金自己漲 → rise（raise 需受詞）；拼字 ris**en**，rasied = 自創形
+14. The price of eggs ___ sharply since last year.（12-09 中翻英寫 have rasie，第四自創形）
+    → **has risen**｜主詞 = The price（of eggs 只是修飾）→ 單數 has；rise-rose-**risen**；since + 過去點 → 現在完成
 
 ## 08 動詞形狀與三態
 
@@ -333,7 +352,7 @@
    | drink | drank | ★drunk | 11-13 drank 當 p.p. |
    | pay | paid | ★paid | 11-13 拼 paied；11-27 paid ✓ |
    | tell | told | told | 11-13、11-20 had 後誤用原形 tell |
-   | raise | raised | raised | 規則動詞；11-16 自創 raisen；12-02 再創 raisen；12-07 拼 rasied |
+   | raise | raised | raised | 規則動詞；11-16 raisen、12-02 raisen、12-07 rasied、12-09 rasie（第四自創形） |
    | set | set | set | set-set-set；12-03 誤用 sit aside（set/sit 混） |
    | come | came | ★come | p.p. 與原形同形；11-16 had came |
    | wear | wore | ★worn | 11-18 自創 worned |
@@ -361,7 +380,7 @@
    → **for**｜for + 期間；since + 起點
 7. 改錯：This new policy is consider of the diverting attention of public.
    → **is seen as an attempt to divert public attention**｜被動 = be + p.p.；divert attention from（C1 題，照天花板）
-8. 拼字清單：rainy、tomorrow、picnic、ambitious、perspective、colleague（≠ college；11-27 日記二犯，12-08 ✓ 過）、pandemic、economic（≠ economical）、compensation、receive、newspapers、every、convenience（convenention 11-27 → convenitent 12-08，三犯）、community（comnunity 12-08 新犯）
+8. 拼字清單：rainy、tomorrow、picnic、ambitious、perspective、colleague（≠ college；11-27 二犯，12-08 ✓ 過）、pandemic、economic（≠ economical）、compensation、receive、newspapers、every、convenience（三犯，12-09 ✓ 過）、community（三犯，12-09 ✓ 過）、shops（12-09 寫 shopes）、restaurant（resturant）、elevator（elevactor）、usually（usullay）、morning（moring）、developer（12-16 寫 devevloper）、opinion（opionion）
 9. 改錯：It was very awesome for me. Because we usually grab lunch from convenention store.（11-27 日記）
    → **It was awesome, because we usually grab lunch from convenience stores.**｜Because 不單獨成句（fragment 併回前句）；awesome 本身極端、不加 very；常態習慣 → 複數
 10. 改錯：Afternoon, I bought some egg white.（11-27 日記）
@@ -376,3 +395,12 @@
     → **The match was put off / was called off due to the heavy rain.**｜比賽被延 → 被動 be + p.p.；put-put-put 永不加 -ed（二犯）
 15. 翻譯：我的同事明天會來開會。（12-08 寫 go to meeting）
     → **My colleague will come to the meeting tomorrow.**｜可數名詞不能光溜溜 → the meeting；colleague 拼字 ✓
+16. 翻譯：我們社區的咖啡廳營業到很晚。（12-09 寫 open lately——lately = 最近，詞義崩）
+    → **The café in our community stays open late / is open until late.**｜營業到很晚 = stay open late；lately = 最近（時間點 ≠ 營業時長）
+17. 翻譯：我們大樓的電梯常常壞。（12-09 寫 broke in our building）
+    → **The elevator in our building often breaks down.**｜習慣現在 + 單數主詞 → breaks；壞掉 = break down（down 必帶）
+18. 翻譯：我妹妹每天洗碗。（12-16 寫 wash the dishes everyday）
+    → **My sister washes the dishes every day.**｜單數主詞 → washes（寫完圈主詞找 -s）；every day 兩字 = 每天（everyday 連字 = 日常的，形容詞）
+19. 改錯：They got ideas from other team. It is kind of nightmare.（12-16 日記雙犯）
+    → **from other teams / another team**｜光溜單數必帶複數或限定詞（四犯+，自由寫作最頑固）
+    → **kind of a nightmare**｜kind of + a + 單數可數；未來語境 is → will be
