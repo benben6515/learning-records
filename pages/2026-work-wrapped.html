@@ -1,0 +1,689 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>2026 Wrapped ・ 入職第一年</title>
+<!-- empty data URL icon: keeps the browser from requesting /favicon.ico -->
+<link rel="icon" href="data:,">
+<!-- Font: Cubic 11 (https://github.com/ACh-K/Cubic-11), SIL Open Font License 1.1 -->
+<style>
+@font-face{font-family:'Cubic 11';src:url("https://cdn.jsdelivr.net/gh/ACh-K/Cubic-11@v1.500/fonts/web/Cubic_11.woff2") format("woff2");font-display:swap}
+:root{--bg:#1a1b26;--fg:#a9b1d6;--ac:#7aa2f7;--dim:#939ab9;--surface:#24283b;--red:#f7768e;--green:#9ece6a;--gold:#e0af68;--hud:44px;--sp:22px;--sp-lg:33px;--pad-top:22px;--pad-bottom:44px;--fact-pad:11px 22px;--toast-pad:11px 22px;--toast-gap:22px;--stat-pad:11px;--chart-h:132px;--chart-title-gap:22px;--lab-gap:4px;--pixel-frame:polygon(0 8px,4px 8px,4px 4px,8px 4px,8px 0,calc(100% - 8px) 0,calc(100% - 8px) 4px,calc(100% - 4px) 4px,calc(100% - 4px) 8px,100% 8px,100% calc(100% - 8px),calc(100% - 4px) calc(100% - 8px),calc(100% - 4px) calc(100% - 4px),calc(100% - 8px) calc(100% - 4px),calc(100% - 8px) 100%,8px 100%,8px calc(100% - 4px),4px calc(100% - 4px),4px calc(100% - 8px),0 calc(100% - 8px))}
+*{box-sizing:border-box}
+html{background:var(--bg);color:var(--fg);font:11px/22px 'Cubic 11','PingFang TC','Noto Sans TC',sans-serif;-webkit-font-smoothing:none}
+body{margin:0;overflow:hidden}
+h1,h2,h3,p,ul,ol{margin:0;padding:0}
+ul,ol{list-style:none}
+h1,h2,h3,b{font-weight:normal}
+i,b{font-style:normal}
+code{font-family:inherit;color:var(--c,var(--ac));background:color-mix(in srgb,var(--c,var(--ac)) 18%,transparent);padding:0 .3em;overflow-wrap:anywhere}
+
+/* background: drifting pixel stars, CRT scanlines, vignette */
+.stars{position:fixed;inset:-704px 0 0 0;z-index:0;pointer-events:none;opacity:.75;background:
+conic-gradient(from 0deg at 2px 2px,transparent 0 270deg,#a9b1d6 270deg 360deg) 0 0/176px 176px repeat,
+conic-gradient(from 0deg at 2px 2px,transparent 0 270deg,#a9b1d6 270deg 360deg) 70px 90px/352px 352px repeat,
+conic-gradient(from 0deg at 4px 4px,transparent 0 270deg,#7aa2f7 270deg 360deg) 200px 40px/352px 352px repeat,
+conic-gradient(from 0deg at 2px 2px,transparent 0 270deg,#a9b1d6 270deg 360deg) 300px 260px/704px 704px repeat;
+animation:drift 60s steps(176,end) infinite}
+@keyframes drift{to{transform:translateY(704px)}}
+.crt{position:fixed;inset:0;z-index:5;pointer-events:none;background:
+repeating-linear-gradient(to bottom,rgba(0,0,0,.22) 0 1px,transparent 1px 3px),
+radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.6) 100%)}
+.crt-on{position:fixed;inset:0;z-index:10;background:#c0caf5;opacity:0;transform:scaleY(.01);pointer-events:none}
+.crt-on.on{animation:crt-on .9s steps(9,end) 1}
+@keyframes crt-on{0%{opacity:0}11%{opacity:1;transform:scaleY(.01)}44%{opacity:1;transform:scaleY(.01)}77%{opacity:1;transform:scaleY(1)}100%{opacity:0;transform:scaleY(1)}}
+
+/* HUD */
+.xp{position:fixed;top:0;left:0;right:0;z-index:6;display:flex;align-items:center;gap:22px;height:var(--hud);padding:0 22px;background:var(--bg);border-bottom:4px solid var(--surface)}
+.xp-label{color:var(--ac);white-space:nowrap}
+.xp-track{flex:1;height:11px;background:var(--surface);clip-path:var(--pixel-frame)}
+.xp-fill{display:block;height:100%;width:0;background:var(--ac);transition:width .3s steps(3)}
+
+/* story */
+.story{position:relative;z-index:2;height:100vh;height:100dvh;overflow-y:auto;overscroll-behavior:contain;scroll-snap-type:y mandatory;scrollbar-width:none}
+.story::-webkit-scrollbar{display:none}
+.story.locked{overflow:hidden}
+.card{position:relative;display:flex;flex-direction:column;height:100vh;height:100svh;padding-top:var(--hud);scroll-snap-align:start;overflow:hidden;text-align:center}
+.card:last-child{height:100vh;height:100dvh}
+.card::after{content:"";position:absolute;left:0;right:0;top:-44px;height:44px;background:linear-gradient(to bottom,transparent,rgba(122,162,247,.28),transparent);pointer-events:none}
+.card.in::after{animation:sweep .7s steps(14,end) 1}
+@keyframes sweep{from{transform:translateY(0)}to{transform:translateY(calc(100svh + 44px))}}
+.card-body{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;display:flex;padding:var(--pad-top) 22px var(--pad-bottom)}
+.card-body:focus-visible{outline:4px solid var(--fg);outline-offset:-8px}
+.card-inner{margin:auto;width:100%;max-width:880px}
+.more{display:none;position:absolute;left:50%;bottom:11px;transform:translateX(-50%);padding:0 11px;border:4px solid var(--ac);background:var(--bg);color:var(--ac);font-size:22px;line-height:22px;pointer-events:none}
+.card.overflow .more{display:block}
+
+/* heading: typed + glitch echo layers (same technique as index.html) */
+.stage{margin-bottom:11px;color:var(--c,var(--ac))}
+.stage::before{content:"[ "}
+.stage::after{content:" ]"}
+.heading{position:relative;display:inline-block;max-width:100%;font-size:33px;line-height:44px;margin-bottom:var(--sp);text-wrap:balance}
+#boot .heading{font-size:44px;line-height:44px}
+#final .heading{font-size:88px;line-height:88px}
+.heading.code{color:var(--c,var(--ac));background:color-mix(in srgb,var(--c,var(--ac)) 18%,transparent);padding:0 .2em}
+.heading .main{position:relative;display:inline-block;filter:drop-shadow(0 0 .08em rgba(122,162,247,.55))}
+.heading .echo{position:absolute;inset:0;color:transparent;-webkit-text-stroke:1px rgba(169,177,214,.45);pointer-events:none;user-select:none}
+.heading .echo-a{transform:translate(.14em,-.14em);opacity:.5}
+.heading .echo-b{transform:translate(.28em,-.28em);opacity:.22}
+.card.in .heading .main{animation:glitch-main 1.1s steps(1,end) 1}
+.card.in .heading .echo-a{animation:glitch-echo-a 1.1s steps(1,end) 1}
+.card.in .heading .echo-b{animation:glitch-echo-b 1.1s steps(1,end) 1}
+@keyframes glitch-main{0%,36%,60%,100%{transform:translate(0,0);clip-path:inset(0 0 0 0);text-shadow:none}8%{transform:translate(-.07em,.03em);clip-path:inset(12% 0 55% 0);text-shadow:-.06em 0 rgba(248,113,113,.85),.06em 0 rgba(34,211,238,.85)}16%{transform:translate(.06em,-.02em);clip-path:inset(58% 0 10% 0);text-shadow:.05em 0 rgba(248,113,113,.85),-.05em 0 rgba(34,211,238,.85)}24%{transform:translate(-.05em,.01em);clip-path:inset(30% 0 38% 0)}30%{transform:translate(.05em,0);clip-path:inset(75% 0 2% 0);text-shadow:-.04em 0 rgba(248,113,113,.7),.04em 0 rgba(34,211,238,.7)}44%{transform:translate(.06em,.02em);clip-path:inset(8% 0 68% 0);text-shadow:.05em 0 rgba(248,113,113,.75),-.05em 0 rgba(34,211,238,.75)}52%{transform:translate(-.06em,-.01em);clip-path:inset(45% 0 25% 0)}56%{transform:translate(.03em,0);clip-path:inset(66% 0 12% 0)}}
+@keyframes glitch-echo-a{0%,36%,60%,100%{transform:translate(.14em,-.14em);opacity:.5}8%{transform:translate(.2em,-.06em);opacity:.75}44%{transform:translate(.05em,-.2em);opacity:.3}}
+@keyframes glitch-echo-b{0%,36%,60%,100%{transform:translate(.28em,-.28em);opacity:.22}16%{transform:translate(.16em,-.36em);opacity:.45}52%{transform:translate(.38em,-.2em);opacity:.12}}
+
+/* content */
+.huge{font-size:132px;line-height:132px;color:var(--c,var(--ac))}
+.unit{margin-left:22px;font-size:22px;line-height:44px;color:var(--fg);white-space:nowrap}
+.text{margin-top:var(--sp);font-size:22px;line-height:33px}
+.sub{font-size:22px;line-height:33px;color:var(--dim)}
+.nowrap{white-space:nowrap}
+.hint{margin-top:var(--sp-lg);color:var(--dim)}
+.btn-row{margin-top:var(--sp-lg)}
+.frame{border:8px solid transparent;background:linear-gradient(var(--surface),var(--surface)) padding-box,linear-gradient(var(--c,var(--ac)),var(--c,var(--ac))) border-box;clip-path:var(--pixel-frame)}
+.btn{padding:11px 33px;font:inherit;font-size:22px;line-height:33px;color:var(--c,var(--ac));cursor:pointer;outline:none}
+.btn:focus-visible{box-shadow:inset 0 0 0 4px var(--fg)}
+.btn:active{background:linear-gradient(var(--c,var(--ac)),var(--c,var(--ac))) padding-box,linear-gradient(var(--c,var(--ac)),var(--c,var(--ac))) border-box;color:var(--bg)}
+.start{animation:blink 1s steps(1,end) infinite}
+@keyframes blink{0%{opacity:1}50%{opacity:0}100%{opacity:1}}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:22px;margin-top:var(--sp-lg)}
+.stat{padding:var(--stat-pad)}
+.stat b{display:block;font-size:44px;line-height:44px;color:var(--c,var(--ac))}
+.stat span{display:block;font-size:11px;line-height:22px}
+
+.bars{margin-top:var(--sp);text-align:left}
+.bars li+li{margin-top:var(--sp)}
+.bar-row{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:0 22px;font-size:22px;line-height:33px}
+.bar-row .pct{margin-left:22px;color:var(--c,var(--ac))}
+.bar-row .dim{color:var(--dim)}
+.track{height:22px;margin-top:4px;background:var(--surface);clip-path:var(--pixel-frame)}
+.bar{display:block;height:100%;width:var(--v);background:repeating-linear-gradient(to right,transparent 0 11px,rgba(26,27,38,.4) 11px 13px),linear-gradient(var(--c,var(--ac)),var(--c,var(--ac)));transition:width .8s steps(12)}
+
+.charts{display:grid;gap:var(--sp);margin-top:var(--sp);text-align:left}
+.chart-title{font-size:22px;line-height:22px;color:var(--dim);margin-bottom:var(--chart-title-gap)}
+.cols{display:flex;height:var(--chart-h)}
+.cell{position:relative;flex:1;height:100%;display:flex;align-items:flex-end;justify-content:center}
+.col{display:block;width:70%;max-width:44px;height:var(--v);background:repeating-linear-gradient(to bottom,transparent 0 11px,rgba(26,27,38,.4) 11px 13px),linear-gradient(var(--ac),var(--ac));transition:height .8s steps(12)}
+.cell.peak .col{background:repeating-linear-gradient(to bottom,transparent 0 11px,rgba(26,27,38,.4) 11px 13px),linear-gradient(var(--gold),var(--gold))}
+.val{position:absolute;left:50%;bottom:calc(var(--v) + 4px);transform:translateX(-50%);font-size:11px;line-height:22px;color:var(--dim);white-space:nowrap}
+.cell.peak .val{color:var(--gold)}
+.labs{display:flex;margin-top:var(--lab-gap);font-size:11px;line-height:22px;color:var(--dim)}
+.labs span{flex:1;text-align:center}
+.js .card:not(.in) .bar{width:0}
+.js .card:not(.in) .col{height:0}
+
+.facts{display:grid;gap:var(--sp);margin-top:var(--sp);text-align:left}
+.fact{padding:var(--fact-pad);font-size:22px;line-height:33px}
+.card.in .fact{animation:fact-in .45s steps(8,end) both;animation-delay:calc(var(--i) * 300ms)}
+@keyframes fact-in{0%{opacity:0;clip-path:inset(0 100% 0 0)}25%{opacity:1;clip-path:inset(0 100% 0 0)}100%{opacity:1;clip-path:inset(0 0 0 0)}}
+.js .card:not(.in) .fact,.js .card:not(.in) .toast{opacity:0}
+
+.loc{display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:0 22px;font-size:88px;line-height:88px;margin-top:var(--sp)}
+.add{color:var(--green)}
+.del{color:var(--red)}
+.slash{color:var(--dim)}
+.net{font-size:44px;line-height:44px;margin-top:var(--sp)}
+.tag{display:inline-block;margin-top:var(--sp);padding:0 11px;background:var(--surface);color:var(--dim)}
+
+.toasts{position:relative;display:grid;grid-template-columns:repeat(3,1fr);gap:var(--toast-gap);margin-top:var(--sp);text-align:left}
+.toast{padding:var(--toast-pad);font-size:22px;line-height:33px}
+.toast b,.toast span{display:block}
+.toast span{color:var(--ac)}
+.card.in .toast{animation:toast-in .6s steps(1,end) both}
+@keyframes toast-in{0%{opacity:0}20%{opacity:1}45%{opacity:1}46%{opacity:0}60%{opacity:0}61%{opacity:1}100%{opacity:1}}
+.px{position:absolute;width:var(--s);height:var(--s);background:var(--c);pointer-events:none;animation:px-fly var(--t) steps(7,end) forwards}
+@keyframes px-fly{from{transform:translate(0,0);opacity:1}to{transform:translate(var(--dx),var(--dy));opacity:0}}
+
+.timeline{position:relative;margin-top:var(--sp);padding-left:33px;text-align:left}
+.timeline::before,.timeline::after{content:"";position:absolute;top:22px;bottom:22px;width:4px;background:repeating-linear-gradient(to bottom,var(--ac) 0 8px,transparent 8px 16px)}
+.timeline::before{left:11px}
+.timeline::after{content:none}
+.event{position:relative;margin-bottom:var(--sp)}
+.event:last-child{margin-bottom:0}
+.event::before{content:"";position:absolute;left:-24px;top:12px;width:8px;height:8px;background:var(--ac)}
+.event b{display:block;font-size:22px;line-height:33px;color:var(--ac)}
+.event p{font-size:22px;line-height:33px;margin-top:0}
+@media (min-width:1000px){
+/* wide screens: entries 1-4 in the left column, 5-8 in the right, DOM order unchanged */
+#timeline-card .card-inner{max-width:1320px}
+.timeline{display:grid;grid-auto-flow:column;grid-template-rows:repeat(4,auto);grid-template-columns:1fr 1fr;column-gap:33px;row-gap:var(--sp)}
+.timeline::after{content:"";left:calc(50% + 11px)}
+.event{margin-bottom:0}
+}
+
+.sky{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.final-line{font-size:44px;line-height:44px;color:var(--ac);margin-top:var(--sp)}
+.foot{margin-top:var(--sp-lg);color:var(--dim)}
+
+@media (max-width:480px){
+:root{--toast-pad:11px;--toast-gap:11px}
+#boot .heading{font-size:33px}
+#final .heading{font-size:44px;line-height:44px}
+.huge{font-size:88px;line-height:88px}
+.unit{line-height:33px}
+.loc{font-size:44px;line-height:44px}
+.stats{grid-template-columns:repeat(2,1fr)}
+.toasts{grid-template-columns:repeat(2,1fr)}
+.toast{font-size:11px;line-height:22px}
+#hours .labs span:nth-child(even){visibility:hidden}
+}
+/* height tiers: keep every card inside the viewport without inner scroll */
+@media (max-height:879px){
+:root{--chart-h:110px;--chart-title-gap:11px;--pad-bottom:33px}
+}
+@media (max-height:779px){
+:root{--sp:11px;--sp-lg:22px;--pad-top:11px;--pad-bottom:11px;--fact-pad:0 11px;--toast-pad:0 11px;--stat-pad:0 11px;--chart-h:88px;--chart-title-gap:0px;--lab-gap:0px}
+.stage{margin-bottom:0}
+.timeline{margin-top:0}
+.cell:not(.peak) .val{display:none}
+}
+@media (prefers-reduced-motion: reduce){
+*,*::before,*::after{animation:none!important;transition:none!important}
+.px{display:none}
+}
+</style>
+</head>
+<body>
+<header class="xp">
+<span class="xp-label" id="xp-label">XP 0/14</span>
+<span class="xp-track" aria-hidden="true"><i class="xp-fill" id="xp-fill"></i></span>
+</header>
+<div class="stars" aria-hidden="true"></div>
+
+<main class="story" id="story">
+
+<section class="card" id="boot">
+<div class="card-body"><div class="card-inner">
+<p class="stage">BOOT</p>
+<h1 class="heading">2026 WRAPPED</h1>
+<p class="sub">入職第一年</p>
+<p class="btn-row"><button class="frame btn start" id="start" type="button">PRESS START</button></p>
+<p class="hint">← → 或 PgUp／PgDn 換卡，手機直接滑</p>
+</div></div>
+</section>
+
+<section class="card" id="year">
+<div class="card-body"><div class="card-inner">
+<p class="stage">STAGE 0</p>
+<h2 class="heading">YEAR ONE</h2>
+<p class="huge"><span class="num" data-count="351">351</span><span class="unit">天</span></p>
+<p class="text">入職 01/02 到 12/18，共 <span class="nowrap"><span class="num" data-count="351">351</span> 天。</span></p>
+<p class="sub">DAY 1 → DAY 351</p>
+</div></div>
+</section>
+
+<section class="card" id="overview">
+<div class="card-body"><div class="card-inner">
+<p class="stage">STAGE 1</p>
+<h2 class="heading">全年總覽</h2>
+<p class="huge"><span class="num" id="total" data-count="2184">2,184</span><span class="unit">個 commit</span></p>
+<ul class="stats">
+<li class="frame stat"><b class="num" data-count="206">206</b><span>活躍天數</span></li>
+<li class="frame stat"><b class="num" data-count="4">4</b><span>個 repo</span></li>
+<li class="frame stat"><b class="num" data-count="214">214</b><span>個 PR</span></li>
+<li class="frame stat"><b class="num" data-count="31">31</b><span>個 tag</span></li>
+</ul>
+</div></div>
+</section>
+
+<section class="card" id="share-card">
+<div class="card-body"><div class="card-inner">
+<p class="stage">STAGE 2</p>
+<h2 class="heading">專案佔比</h2>
+<ul class="bars" id="share">
+<li style="--c:#7aa2f7"><div class="bar-row"><code>dashboard_frontend</code><span><b class="num" data-count="1732">1,732</b> <span class="dim">commits</span><b class="pct">79.3%</b></span></div><div class="track"><i class="bar" style="--v:79.3%"></i></div></li>
+<li style="--c:#bb9af7"><div class="bar-row"><code>super-controller</code><span><b class="num" data-count="253">253</b> <span class="dim">commits</span><b class="pct">11.6%</b></span></div><div class="track"><i class="bar" style="--v:11.6%"></i></div></li>
+<li style="--c:#9ece6a"><div class="bar-row"><code>main_frontend</code><span><b class="num" data-count="158">158</b> <span class="dim">commits</span><b class="pct">7.2%</b></span></div><div class="track"><i class="bar" style="--v:7.2%"></i></div></li>
+<li style="--c:#e0af68"><div class="bar-row"><code>wiki</code><span><b class="num" data-count="41">41</b> <span class="dim">commits</span><b class="pct">1.9%</b></span></div><div class="track"><i class="bar" style="--v:1.9%"></i></div></li>
+</ul>
+</div></div>
+</section>
+
+<section class="card" style="--c:#7aa2f7">
+<div class="card-body"><div class="card-inner">
+<p class="stage">STAGE 3-1</p>
+<h2 class="heading code">dashboard_frontend</h2>
+<p class="text">射出成型機台的戰情 dashboard。機台狀態、參數、歷史、notebook、除錯。</p>
+<ul class="stats">
+<li class="frame stat"><b class="num" data-count="1732">1,732</b><span>commits</span></li>
+<li class="frame stat"><b class="num" data-count="203">203</b><span>活躍天數</span></li>
+<li class="frame stat"><b class="num" data-count="166">166</b><span>個 PR</span></li>
+<li class="frame stat"><b>01/07</b><span>第一個 commit</span></li>
+</ul>
+</div></div>
+</section>
+
+<section class="card" style="--c:#7aa2f7">
+<div class="card-body"><div class="card-inner">
+<p class="stage">STAGE 3-2</p>
+<h2 class="heading"><code>dashboard_frontend</code> 最常改的區域</h2>
+<p class="sub">單位：觸及該區域的 commits</p>
+<ul class="bars" id="areas">
+<li><div class="bar-row"><code>notebook</code><b class="num" data-count="266">266</b></div><div class="track"><i class="bar" style="--v:100%"></i></div></li>
+<li><div class="bar-row"><code>stroubleshooting</code><b class="num" data-count="229">229</b></div><div class="track"><i class="bar" style="--v:86.1%"></i></div></li>
+<li><div class="bar-row"><code>history</code><b class="num" data-count="227">227</b></div><div class="track"><i class="bar" style="--v:85.3%"></i></div></li>
+<li><div class="bar-row"><code>machineStatus</code><b class="num" data-count="218">218</b></div><div class="track"><i class="bar" style="--v:82%"></i></div></li>
+</ul>
+</div></div>
+</section>
+
+<section class="card" style="--c:#bb9af7">
+<div class="card-body"><div class="card-inner">
+<p class="stage">STAGE 4</p>
+<h2 class="heading code">super-controller</h2>
+<p class="text">智慧射出成型控制器模擬。Tauri 桌面控制器加手機 app 的 monorepo。</p>
+<ul class="stats">
+<li class="frame stat"><b class="num" data-count="253">253</b><span>commits</span></li>
+<li class="frame stat"><b class="num" data-count="57">57</b><span>活躍天數</span></li>
+<li class="frame stat"><b class="num" data-count="31">31</b><span>個 tag（v0.1.0 → v0.3.10）</span></li>
+<li class="frame stat"><b>05/18</b><span>從零建立</span></li>
+</ul>
+</div></div>
+</section>
+
+<section class="card" style="--c:#9ece6a">
+<div class="card-body"><div class="card-inner">
+<p class="stage">STAGE 5</p>
+<h2 class="heading code">main_frontend</h2>
+<p class="text">公司官網前端。官網加會員與購買流程，繁中／簡中／EN 三語。</p>
+<ul class="stats">
+<li class="frame stat"><b class="num" data-count="158">158</b><span>commits</span></li>
+<li class="frame stat"><b class="num" data-count="48">48</b><span>活躍天數</span></li>
+<li class="frame stat"><b class="num" data-count="45">45</b><span>個 PR</span></li>
+<li class="frame stat"><b>02/26</b><span>第一個 commit</span></li>
+</ul>
+</div></div>
+</section>
+
+<section class="card" style="--c:#e0af68">
+<div class="card-body"><div class="card-inner">
+<p class="stage">STAGE 6</p>
+<h2 class="heading code">wiki</h2>
+<p class="text">VitePress 團隊知識庫。domain docs、spec 流程、Wiki 助理。</p>
+<ul class="stats">
+<li class="frame stat"><b class="num" data-count="41">41</b><span>commits</span></li>
+<li class="frame stat"><b class="num" data-count="17">17</b><span>活躍天數</span></li>
+<li class="frame stat"><b class="num" data-count="36">36</b><span>篇文件</span></li>
+<li class="frame stat"><b>03/04</b><span>從零建立</span></li>
+</ul>
+</div></div>
+</section>
+
+<section class="card" id="habits">
+<div class="card-body"><div class="card-inner">
+<p class="stage">STAGE 7</p>
+<h2 class="heading">時間習慣</h2>
+<div class="charts">
+<div class="chart" id="months">
+<h3 class="chart-title">月份</h3>
+<div class="cols" role="img" aria-label="每月 commit 數，最高是 7 月 393 個">
+<div class="cell" style="--v:17.8%"><i class="col" data-count="70"></i><b class="val">70</b></div>
+<div class="cell" style="--v:6.1%"><i class="col" data-count="24"></i><b class="val">24</b></div>
+<div class="cell" style="--v:44.3%"><i class="col" data-count="174"></i><b class="val">174</b></div>
+<div class="cell" style="--v:24.2%"><i class="col" data-count="95"></i><b class="val">95</b></div>
+<div class="cell" style="--v:31.6%"><i class="col" data-count="124"></i><b class="val">124</b></div>
+<div class="cell" style="--v:67.2%"><i class="col" data-count="264"></i><b class="val">264</b></div>
+<div class="cell peak" style="--v:100%"><i class="col" data-count="393"></i><b class="val">7 月 <span class="num" data-count="393">393</span></b></div>
+<div class="cell" style="--v:47.1%"><i class="col" data-count="185"></i><b class="val">185</b></div>
+<div class="cell" style="--v:41.5%"><i class="col" data-count="163"></i><b class="val">163</b></div>
+<div class="cell" style="--v:53.4%"><i class="col" data-count="210"></i><b class="val">210</b></div>
+<div class="cell" style="--v:68.2%"><i class="col" data-count="268"></i><b class="val">268</b></div>
+<div class="cell" style="--v:54.5%"><i class="col" data-count="214"></i><b class="val">214</b></div>
+</div>
+<div class="labs" aria-hidden="true"><span>1月</span><span>2月</span><span>3月</span><span>4月</span><span>5月</span><span>6月</span><span>7月</span><span>8月</span><span>9月</span><span>10月</span><span>11月</span><span>12月</span></div>
+</div>
+<div class="chart" id="weekdays">
+<h3 class="chart-title">星期</h3>
+<div class="cols" role="img" aria-label="各星期 commit 數，最高是週三 522 個，週日 0 個">
+<div class="cell" style="--v:77.2%"><i class="col" data-count="403"></i><b class="val">403</b></div>
+<div class="cell" style="--v:93.1%"><i class="col" data-count="486"></i><b class="val">486</b></div>
+<div class="cell peak" style="--v:100%"><i class="col" data-count="522"></i><b class="val">週三 <span class="num" data-count="522">522</span></b></div>
+<div class="cell" style="--v:81.2%"><i class="col" data-count="424"></i><b class="val">424</b></div>
+<div class="cell" style="--v:65.5%"><i class="col" data-count="342"></i><b class="val">342</b></div>
+<div class="cell" style="--v:1.3%"><i class="col" data-count="7"></i><b class="val">7</b></div>
+<div class="cell" style="--v:0%"><i class="col" data-count="0"></i><b class="val">0</b></div>
+</div>
+<div class="labs" aria-hidden="true"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span></div>
+</div>
+<div class="chart" id="hours">
+<h3 class="chart-title">時段</h3>
+<div class="cols" role="img" aria-label="各時段 commit 數，最高是 17 時 300 個">
+<div class="cell" style="--v:1%"><i class="col" data-count="3"></i></div>
+<div class="cell" style="--v:0%"><i class="col" data-count="0"></i></div>
+<div class="cell" style="--v:0%"><i class="col" data-count="0"></i></div>
+<div class="cell" style="--v:0%"><i class="col" data-count="0"></i></div>
+<div class="cell" style="--v:0%"><i class="col" data-count="0"></i></div>
+<div class="cell" style="--v:0%"><i class="col" data-count="0"></i></div>
+<div class="cell" style="--v:0%"><i class="col" data-count="0"></i></div>
+<div class="cell" style="--v:0%"><i class="col" data-count="0"></i></div>
+<div class="cell" style="--v:0%"><i class="col" data-count="0"></i></div>
+<div class="cell" style="--v:15.3%"><i class="col" data-count="46"></i></div>
+<div class="cell" style="--v:77.3%"><i class="col" data-count="232"></i></div>
+<div class="cell" style="--v:98.7%"><i class="col" data-count="296"></i></div>
+<div class="cell" style="--v:26%"><i class="col" data-count="78"></i></div>
+<div class="cell" style="--v:90.3%"><i class="col" data-count="271"></i></div>
+<div class="cell" style="--v:93.7%"><i class="col" data-count="281"></i></div>
+<div class="cell" style="--v:92.3%"><i class="col" data-count="277"></i></div>
+<div class="cell" style="--v:94.3%"><i class="col" data-count="283"></i></div>
+<div class="cell peak" style="--v:100%"><i class="col" data-count="300"></i><b class="val">17 時 <span class="num" data-count="300">300</span></b></div>
+<div class="cell" style="--v:30.3%"><i class="col" data-count="91"></i></div>
+<div class="cell" style="--v:5%"><i class="col" data-count="15"></i></div>
+<div class="cell" style="--v:1%"><i class="col" data-count="3"></i></div>
+<div class="cell" style="--v:2.3%"><i class="col" data-count="7"></i></div>
+<div class="cell" style="--v:0.3%"><i class="col" data-count="1"></i></div>
+<div class="cell" style="--v:0%"><i class="col" data-count="0"></i></div>
+</div>
+<div class="labs" aria-hidden="true"><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span><span>11</span><span>12</span><span>13</span><span>14</span><span>15</span><span>16</span><span>17</span><span>18</span><span>19</span><span>20</span><span>21</span><span>22</span><span>23</span></div>
+</div>
+</div>
+</div></div>
+</section>
+
+<section class="card" id="facts-card">
+<div class="card-body"><div class="card-inner">
+<p class="stage">STAGE 8</p>
+<h2 class="heading">趣味卡</h2>
+<ul class="facts">
+<li class="frame fact" style="--i:0">19:00 後只有 26 個 commit，23:00 是 0，週日也是 0。準時下班型。</li>
+<li class="frame fact" style="--i:1">週三最猛，522 個 commit。7 月是高峰，393 個。</li>
+<li class="frame fact" style="--i:2">最忙的一天是 07/15，39 個 commit。</li>
+<li class="frame fact" style="--i:3"><code>fix</code> 開頭的 commit 有 727 個，約佔 1/3。</li>
+</ul>
+</div></div>
+</section>
+
+<section class="card" id="loc-card">
+<div class="card-body"><div class="card-inner">
+<p class="stage">STAGE 9</p>
+<h2 class="heading">今年刪的行數比寫的多</h2>
+<p class="loc"><span class="add">+<span class="num" data-count="87.1">87.1</span> 萬</span><span class="slash">/</span><span class="del">−<span class="num" data-count="100.9">100.9</span> 萬</span></p>
+<p class="net">淨 −<span class="num" data-count="13.8">13.8</span> 萬行</p>
+<p><span class="tag">含格式化 commit</span></p>
+</div></div>
+</section>
+
+<section class="card" id="achievements">
+<div class="card-body"><div class="card-inner">
+<p class="stage">STAGE 10</p>
+<h2 class="heading">成就解鎖</h2>
+<ul class="toasts">
+<li class="frame toast"><b>第 1,000 個 commit</b><span>2026-07-20</span></li>
+<li class="frame toast"><b>第 2,000 個 commit</b><span>2026-12-01</span></li>
+<li class="frame toast"><b>最長連續 commit</b><span>5 天</span></li>
+<li class="frame toast"><b>週一到週五天天有 commit</b><span>27 週</span></li>
+<li class="frame toast"><b>單日最多</b><span>07/15，39 個</span></li>
+<li class="frame toast"><b>單月高峰</b><span>7 月，393 個</span></li>
+<li class="frame toast"><b>tag</b><span>31 個</span></li>
+<li class="frame toast"><b>PR</b><span>214 個</span></li>
+<li class="frame toast"><b>從零建立的 repo</b><span>2 個</span></li>
+</ul>
+</div></div>
+</section>
+
+<section class="card" id="timeline-card">
+<div class="card-body"><div class="card-inner">
+<p class="stage">STAGE 11</p>
+<h2 class="heading">年度大事記</h2>
+<ol class="timeline">
+<li class="event"><b>01 月・第一個 commit</b><p>01/07 在 <code>dashboard_frontend</code> 留下第一個 commit。同月導入 JavaScript Standard 與測試腳本。</p></li>
+<li class="event"><b>03 月・從零建立團隊 wiki</b><p>VitePress 知識庫 03/04 開張。全年 41 個 commit、36 篇文件。10 月補上 domain docs、spec 流程與 skills，12 月加入 Wiki 助理聊天機器人。</p></li>
+<li class="event"><b>05 月・從零打造 super-controller</b><p>Tauri 桌面控制器加手機 app 的 monorepo，WebSocket 配對、中/日/英 i18n。年底累積 253 個 commit、31 個 tag（v0.1.0 → v0.3.10）。</p></li>
+<li class="event"><b>06 月・大遷徙</b><p><code>dashboard_frontend</code> 從 Vue 2 升到 Vue 3、Webpack 5 換成 Vite、拔掉 jQuery。自適應成型功能整個重寫。</p></li>
+<li class="event"><b>07–10 月・架構大掃除</b><p>Vuex 換成 Pinia 並刪除 Vuex，Bootstrap 換成 UnoCSS（ADR 0013）。</p></li>
+<li class="event"><b>08–09 月・多射（multi-shot）全套</b><p>專案建立與編輯、歷史、notebook 逐射編輯、ParamTransfer 機台轉移。</p></li>
+<li class="event"><b>全年・部署與 PR</b><p><code>dashboard_frontend</code> 的 CHANGELOG 記了 6 次部署，其中 3 次上正式站，166 個 PR。四個 repo 合計 214 個 PR。</p></li>
+<li class="event"><b>官網 main_frontend</b><p>定價頁、robo waiting list、HubSpot 表單。上架 2026 年兩座獎項與多篇媒體報導，12 月把首頁拆成獨立元件。</p></li>
+</ol>
+</div></div>
+</section>
+
+<section class="card" id="final">
+<div class="sky" aria-hidden="true"></div>
+<div class="card-body"><div class="card-inner">
+<p class="stage">FINAL</p>
+<h2 class="heading">YEAR 1 CLEAR</h2>
+<p class="text"><span class="num" data-count="2184">2,184</span> 個 commit、<span class="num" data-count="4">4</span> 個專案、<span class="num" data-count="2">2</span> 個從零建立。</p>
+<p class="final-line">2027，繼續。</p>
+<p class="btn-row"><button class="frame btn" id="replay" type="button">再玩一次</button></p>
+<p class="foot">統計至 2026-12-18。資料來源：4 個 repo 的 git 歷史。</p>
+</div></div>
+</section>
+
+</main>
+<div class="crt" aria-hidden="true"></div>
+<div class="crt-on" id="crt-on" aria-hidden="true"></div>
+
+<script>
+(() => {
+'use strict';
+document.documentElement.classList.add('js');
+history.scrollRestoration = 'manual';
+
+const story = document.getElementById('story');
+const cards = [...story.querySelectorAll('.card')];
+const finalCard = document.getElementById('final');
+const sky = finalCard.querySelector('.sky');
+const startButton = document.getElementById('start');
+const replayButton = document.getElementById('replay');
+const xpLabel = document.getElementById('xp-label');
+const xpFill = document.getElementById('xp-fill');
+const crtOn = document.getElementById('crt-on');
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const PIXEL_COLORS = ['#7aa2f7', '#bb9af7', '#9ece6a', '#e0af68', '#f7768e'];
+const TOAST_STEP = 350;
+let fireTimer = 0;
+
+// Wrap every heading in a main layer plus two echo layers for the glitch.
+for (const heading of story.querySelectorAll('.heading')) {
+const mainLayer = document.createElement('span');
+mainLayer.className = 'main';
+mainLayer.innerHTML = heading.innerHTML;
+heading.textContent = '';
+heading.append(mainLayer);
+for (const className of ['echo echo-a', 'echo echo-b']) {
+const echoLayer = document.createElement('i');
+echoLayer.className = className;
+echoLayer.setAttribute('aria-hidden', 'true');
+heading.append(echoLayer);
+}
+heading.fullText = mainLayer.textContent;
+heading.fullHtml = mainLayer.innerHTML;
+}
+
+// Every card carries a scroll hint; CSS shows it while the card has the `overflow` class.
+for (const card of cards) {
+const scrollHint = document.createElement('div');
+scrollHint.className = 'more';
+scrollHint.textContent = '↓';
+scrollHint.setAttribute('aria-hidden', 'true');
+card.append(scrollHint);
+}
+
+const observer = new IntersectionObserver((entries) => {
+for (const { target: card, intersectionRatio } of entries) {
+if (intersectionRatio < 0.6) {
+if (card === finalCard) stopFireworks();
+continue;
+}
+setXp(cards.indexOf(card));
+if (card.classList.contains('in')) continue;
+card.classList.add('in');
+if (!reducedMotion.matches) playCard(card);
+}
+}, { threshold: 0.6 });
+cards.forEach((card) => observer.observe(card));
+
+function setXp(index) {
+const total = cards.length - 1;
+xpLabel.textContent = `XP ${index}/${total}`;
+xpFill.style.width = `${(index / total) * 100}%`;
+}
+
+function playCard(card) {
+typeHeading(card.querySelector('.heading'));
+card.querySelectorAll('.num[data-count]').forEach(countUp);
+if (card === finalCard) startFireworks();
+card.querySelectorAll('.toast').forEach((toast, index) => {
+toast.style.animationDelay = `${index * TOAST_STEP}ms`;
+setTimeout(() => {
+burst(toast.parentNode, toast.offsetLeft + toast.offsetWidth / 2, toast.offsetTop + toast.offsetHeight / 2, 24, 44);
+}, index * TOAST_STEP + 150);
+});
+}
+
+function typeHeading(heading) {
+if (!heading) return;
+clearInterval(heading.typeTimer);
+const [mainLayer] = heading.children;
+const { fullText, fullHtml } = heading;
+let shown = 0;
+const paint = () => {
+for (const layer of heading.children) layer.textContent = fullText.slice(0, shown);
+};
+paint();
+heading.typeTimer = setInterval(() => {
+shown += 1;
+paint();
+if (shown === fullText.length) {
+clearInterval(heading.typeTimer);
+mainLayer.innerHTML = fullHtml;
+}
+}, Math.max(24, 800 / fullText.length));
+}
+
+function countUp(readout) {
+cancelAnimationFrame(readout.countFrame);
+const target = Number(readout.dataset.count);
+const digits = (readout.dataset.count.split('.')[1] || '').length;
+const format = (value) => value.toLocaleString('en-US', { minimumFractionDigits: digits, maximumFractionDigits: digits });
+const startedAt = performance.now();
+readout.textContent = format(0);
+const frame = (now) => {
+const progress = Math.min((now - startedAt) / 800, 1);
+readout.textContent = format(target * progress);
+if (progress < 1) readout.countFrame = requestAnimationFrame(frame);
+};
+readout.countFrame = requestAnimationFrame(frame);
+}
+
+function burst(host, x, y, count, reach) {
+for (let index = 0; index < count; index += 1) {
+const pixel = document.createElement('i');
+const angle = Math.random() * Math.PI * 2;
+const distance = reach * (0.4 + Math.random() * 0.6);
+pixel.className = 'px';
+pixel.setAttribute('aria-hidden', 'true');
+pixel.style.cssText = `left:${x}px;top:${y}px;--dx:${Math.round(Math.cos(angle) * distance)}px;--dy:${Math.round(Math.sin(angle) * distance)}px;--s:${index % 3 ? 4 : 8}px;--c:${PIXEL_COLORS[index % PIXEL_COLORS.length]};--t:${(0.45 + Math.random() * 0.35).toFixed(2)}s`;
+pixel.addEventListener('animationend', () => pixel.remove(), { once: true });
+host.append(pixel);
+}
+}
+
+function startFireworks() {
+if (fireTimer) return;
+const launch = () => burst(sky, 44 + Math.random() * (sky.clientWidth - 88), 44 + Math.random() * sky.clientHeight * 0.6, 32, 110);
+launch();
+fireTimer = setInterval(launch, 700);
+}
+
+function stopFireworks() {
+clearInterval(fireTimer);
+fireTimer = 0;
+}
+
+function scrollBehavior() {
+return reducedMotion.matches ? 'auto' : 'smooth';
+}
+
+function currentIndex() {
+return Math.round(story.scrollTop / cards[0].offsetHeight);
+}
+
+function goToCard(index) {
+const target = cards[Math.max(0, Math.min(index, cards.length - 1))];
+target.querySelector('.card-body').scrollTop = 0;
+target.scrollIntoView({ block: 'start', behavior: scrollBehavior() });
+}
+
+function setLocked(locked) {
+story.classList.toggle('locked', locked);
+cards.forEach((card, index) => {
+card.inert = locked && index > 0;
+});
+}
+
+// A gap of up to SCROLL_SLACK pixels is rounding noise no reader can scroll, so it does not count.
+const SCROLL_SLACK = 4;
+const scrollable = (gap) => gap > SCROLL_SLACK;
+
+// Marks cards whose body really scrolls: shows the hint and makes the body keyboard-focusable.
+function updateOverflowHints() {
+for (const card of cards) {
+const body = card.querySelector('.card-body');
+const overflows = scrollable(body.scrollHeight - body.clientHeight);
+card.classList.toggle('overflow', overflows);
+if (overflows) body.setAttribute('tabindex', '0');
+else body.removeAttribute('tabindex');
+}
+}
+window.addEventListener('resize', updateOverflowHints);
+document.fonts.ready.then(updateOverflowHints);
+
+startButton.addEventListener('click', () => {
+setLocked(false);
+crtOn.classList.remove('on');
+void crtOn.offsetWidth;
+crtOn.classList.add('on');
+startButton.blur();
+goToCard(1);
+});
+
+replayButton.addEventListener('click', () => {
+stopFireworks();
+setLocked(true);
+cards.forEach((card) => card.classList.remove('in'));
+story.scrollTo(0, 0);
+startButton.focus();
+});
+
+story.addEventListener('scroll', () => {
+if (story.classList.contains('locked')) story.scrollTo(0, 0);
+});
+
+window.addEventListener('keydown', (event) => {
+if (event.altKey || event.ctrlKey || event.metaKey) return;
+const step = { ArrowRight: 1, PageDown: 1, ArrowLeft: -1, PageUp: -1 }[event.key];
+if (!step || story.classList.contains('locked')) return;
+event.preventDefault();
+const body = cards[currentIndex()].querySelector('.card-body');
+const pageUp = step < 0;
+const range = body.scrollHeight - body.clientHeight;
+// Pages inside only a body that really scrolls, and only while a scrollable gap is left.
+const hasPageLeft = scrollable(range) && scrollable(pageUp ? body.scrollTop : range - body.scrollTop);
+if (hasPageLeft) {
+body.scrollBy({ top: pageUp ? -body.clientHeight : body.clientHeight, behavior: scrollBehavior() });
+return;
+}
+goToCard(currentIndex() + step);
+});
+
+// Self-check: every breakdown must add up to the total, and every number must render as written.
+const total = Number(document.getElementById('total').dataset.count);
+const sum = (scope, selector) => [...scope.querySelectorAll(selector)].reduce((runningTotal, counted) => runningTotal + Number(counted.dataset.count), 0);
+console.assert(sum(document.getElementById('share'), '.num') === total, 'repo commits do not add up to the total');
+console.assert(sum(document.getElementById('months'), '.col') === total, 'months do not add up to the total');
+console.assert(sum(document.getElementById('weekdays'), '.col') === total, 'weekdays do not add up to the total');
+console.assert(sum(document.getElementById('hours'), '.col') === total, 'hours do not add up to the total');
+const renderedAsWritten = [...story.querySelectorAll('.num[data-count]')].every((readout) => readout.textContent === Number(readout.dataset.count).toLocaleString('en-US', { maximumFractionDigits: 1 }));
+console.assert(renderedAsWritten, 'a rendered number differs from its data-count');
+
+updateOverflowHints();
+setLocked(true);
+story.scrollTo(0, 0);
+})();
+</script>
+</body>
+</html>
