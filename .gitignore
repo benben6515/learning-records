@@ -135,6 +135,9 @@ __pycache__/
 
 _ignore/
 
+# 碩專班報名文件（local only）
+master/
+
 demo.md
 temp.md
 practice.md
