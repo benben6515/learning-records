@@ -121,6 +121,13 @@
 49. 同框 be 對調（12-16 a ✓ b 錯）：
     a. I wish the office ___ (be) closer to my home. → **were**｜現在狀態 → 過去式
     b. I wish I ___ (be) at the meeting yesterday.（12-16 寫 were，同框對調）→ **had been**｜yesterday = 已結束 → be 也走 had 路
+50. 同框 be（12-17 雙 ✓＝be 過去路首過）：
+    a. I wish this keyboard ___ (be) quieter — my roommate is sleeping. → **were**｜now 狀態 → 過去式
+    b. I wish this keyboard ___ (be) quieter last night. → **had been**｜last night = 已結束 → be 走 had 路
+51. I wish she ___ (realize) how much the repair costs.（12-17 realized ✓；理由只講 backshift、沒走狀態分流）
+    → **realized**｜realize = 腦內狀態（決定不保證發生）→ 過去式；would 只給行為
+52. I wish the landlord ___ (turn down) his music right now.（12-17 would turn down ✓）
+    → **would turn down**｜right now + 行為還沒發生 → 路三 would
 
 ## 02 動名詞 vs 不定詞
 
@@ -169,11 +176,16 @@
     → **had we stopped**｜Hardly = 先發生 → had；同日 Not until 格 ✓——did 被 Not until 拿走，Hardly 只認 had
 12. Hardly ___ (I / close) the door when the cat pushed it open.（12-10 二輪寫 did I close，四連 did；12-16 checked face **had we checked ✓ 首過**）
     → **had I closed**｜先排時間：closed 先、pushed 後 → 先發生 → had；轉換法：正常句 I had closed the door when... → Hardly had I closed
+13. Hardly ___ (she / open) the door when the phone rang.（12-17 隔日新句 **had she opened ✓**＝單點收掉）
+    → **had she opened**｜先排時間：open 先、rang 後 → 先發生 → had
 
 ## 04 倒裝
 
 轉換法（11-23 確立）：**先寫正常句，再把助動詞搬到主詞前**——助動詞 = 正常句本來那個，不要直接猜錨點。
 助動詞分佈：無錨至今經驗 → have/has｜具體那次過去 → did｜習慣現在 → do/does｜先發生（No sooner/Hardly/before + 過去點）→ had｜be 句 → was/were/is 直接提前（不找 do）
+「錨點」白話版（12-21 用戶反映術語沒教過）：句尾有沒有「平常都這樣，就那次不一樣」的對照——so last night...、but yesterday... 有 → 習慣 → do/does；沒有 → 至今經驗 → have/has。解釋原因的子句不算對照。
+12-21 重補：正常句已給時 4/4 全對＝知識在，缺「自己先寫正常句」那步；同日自生版（沒給正常句）判斷 4/4、have 首次正確出場＝判斷層修復。
+12-22 回歸驗收 2/2 ✓（新句面）＝判斷層三路全過，家族收掉；本節保留每日掃描。
 補課驗收（11-23）：錨點 4/4 全對 ✓；形狀層仍崩 → 歸 §08 管
 規則全文 → [主題檔 04](topics/04-inversion.md)
 
@@ -245,6 +257,18 @@
     → **has this team lost**｜Never 無錨 = 現在完成一家 → has + lost（lose-lost-lost）；轉換法：This team has never lost... → Never has this team lost
 33. Never ___ (my uncle / visit) us during the holidays.（12-16 寫 does my uncle visit，11 犯——have 從零出場）
     → **has my uncle visited**｜無錨無習慣訊號 → 一律 have/has + p.p.；轉換法：My uncle has never visited us... → Never has my uncle visited；只有句尾出現平常/例外對照（so last night...、but yesterday...）才換 do/does
+34. Never ___ (I / taste) such spicy noodles.（12-17 寫 had I tasted，12 犯——have 仍零出場）
+    → **have I tasted**｜無錨 → have/has + p.p.；taste-tasted-tasted（規則動詞）
+35. 同框對調（12-17 a b 雙錯、兩條路方向全反）：
+    a. Seldom ___ (my sister / eat) seafood — she is allergic.（12-17 寫 does，13 犯）→ **has my sister eaten**｜she is allergic 是解釋原因、不是平常/例外對照 → 無錨 → have/has
+    b. Seldom ___ (my sister / eat) seafood, but yesterday she had some at the party.（12-17 寫 had）→ **does my sister eat**｜but yesterday = 平常/例外對照 → do/does；有錨的格反而寫 had = 對調根源：靠時態語感（一般情況→現在簡單、yesterday→過去）而非搜錨點
+36. Never ___ (I / eat) insects on purpose.（12-21 自生版 **have I eaten ✓**＝have 首次正確出場，判斷層破關）
+    → **have I eaten**｜無錨 → have；eat-ate-**eaten**
+37. Rarely ___ (this printer / work) properly — it jams every time.（12-21 自生版寫 has this printer work：錨點 ✓、缺 p.p.）
+    → **has this printer worked**｜「it jams every time」是解釋、不是對照 → 無錨 → has；has 後要 p.p.：work-worked-worked
+38. 同框回歸（12-22 隔日新句面 **雙 ✓ ＝判斷層站住、家族收掉**）：
+    a. Seldom ___ (my neighbor / complain) about the noise — the walls are thick. → **has my neighbor complained**｜the walls are thick 是解釋、不是對照 → 無錨 → has + p.p.
+    b. Rarely ___ (our wifi / go) down, but last night it cut out three times. → **does our wifi go**｜but last night = 平常/例外對照 → does + 原形
 
 ## 05 片語動詞
 
@@ -278,6 +302,8 @@
     → **pulled in**｜火車進站；take off = 起飛；got on 是過去 → pulled
 15. 翻譯：演唱會被延期到十二月。（12-09 寫 was putted off to December，putted 三犯）
     → **The concert was put off until December.**｜被動 be + p.p. 框架 ✓；put-put-put 永不加 -ed（三犯）；延期「到」= until
+16. 翻譯：我們把發表會延期到下個月了。（12-22 寫 we put off our new product exhait to next month——**put off 首次產出 ✓**（12-17 postpone 閃過的目標達成）；exhait 拼字 + to→until 殘留）
+    → **We have put off the exhibition / launch until next month.**｜put off = 延期（12-08、12-09 putted 四犯後主動產出）；延期「到」= until（to 是 postpone 的）；exhibit 拼字；現在完成 have put off 或過去 put off 皆可（中文「了」）
 
 ## 06 雜項
 
@@ -322,6 +348,12 @@
     → **have risen**｜租金自己漲 → rise（raise 需受詞）；拼字 ris**en**，rasied = 自創形
 14. The price of eggs ___ sharply since last year.（12-09 中翻英寫 have rasie，第四自創形）
     → **has risen**｜主詞 = The price（of eggs 只是修飾）→ 單數 has；rise-rose-**risen**；since + 過去點 → 現在完成
+15. Since January, the price of homes in that neighborhood ___ a lot.（12-17 中翻英寫 rose a lot since Jun：since→過去簡單式同型三犯；另 一月 = January，寫成 Jun）
+    → **has risen**｜since + 過去點 → 現在完成（rose 搭 since 不成立）；rise-rose-risen；January ≠ Jun
+16. Since the new policy started, rent in this area ___ (go) up a lot.（12-21 重補寫 have went：rent 單數沒看到 + went 缺 p.p. 雙崩）
+    → **has gone**｜主詞 = rent（in this area 只是修飾，真主詞在最前面）→ 單數 has；go-went-**gone**；since + 過去點 → 現在完成
+17. The number of tourists here ___ (double) since the new train line opened.（12-22 寫 have doubled）
+    → **has doubled**｜真主詞 = The number（單數）；of tourists 只是修飾——修飾是複數名詞也不跟著變；since + 過去點 → 現在完成；double-doubled（規則 + d）
 
 ## 08 動詞形狀與三態
 
@@ -343,7 +375,7 @@
    | write | wrote | ★written（雙 t） | 11-04 自創 writen |
    | break | broke | broken | |
    | fall | fell | fallen | 11-23 did 後誤用 fell |
-   | go | went | gone | |
+   | go | went | gone | 12-21 have went（缺 p.p.） |
    | take | took | taken | |
    | steal | stole | stolen | |
    | choose | chose | ★chosen | 11-16 自創 choosen |
@@ -352,7 +384,7 @@
    | drink | drank | ★drunk | 11-13 drank 當 p.p. |
    | pay | paid | ★paid | 11-13 拼 paied；11-27 paid ✓ |
    | tell | told | told | 11-13、11-20 had 後誤用原形 tell |
-   | raise | raised | raised | 規則動詞；11-16 raisen、12-02 raisen、12-07 rasied、12-09 rasie（第四自創形） |
+   | raise | raised | raised | 規則動詞；11-16 raisen、12-02 raisen、12-07 rasied、12-09 rasie（第四自創形）、12-17 raisend（第五自創形） |
    | set | set | set | set-set-set；12-03 誤用 sit aside（set/sit 混） |
    | come | came | ★come | p.p. 與原形同形；11-16 had came |
    | wear | wore | ★worn | 11-18 自創 worned |
@@ -361,6 +393,8 @@
 
 5. 假設 were vs 事實 was（11-04 混淆）：The waiter **was** rude（真實過去事實）vs If I **were** you / I wish I **were**（假設 → were 萬用）
    判斷：真的發生過嗎？真的 → was/were；假的、許願 → were
+6. 規則動詞三態（12-22 掃描新臉）：work → **worked** → **worked**（12-22 寫 work, work 兩格全缺 -ed＝printer 格缺 worked 同型再現）；double → doubled → doubled
+   鐵律同不規則表：**did/do/does + 原式｜have/has/had + p.p.**——規則動詞的過去式和 p.p. 都是原式 + -ed，掃表時蓋住右欄默寫
 
 ## 09 寫作診斷新家族
 
@@ -380,7 +414,7 @@
    → **for**｜for + 期間；since + 起點
 7. 改錯：This new policy is consider of the diverting attention of public.
    → **is seen as an attempt to divert public attention**｜被動 = be + p.p.；divert attention from（C1 題，照天花板）
-8. 拼字清單：rainy、tomorrow、picnic、ambitious、perspective、colleague（≠ college；11-27 二犯，12-08 ✓ 過）、pandemic、economic（≠ economical）、compensation、receive、newspapers、every、convenience（三犯，12-09 ✓ 過）、community（三犯，12-09 ✓ 過）、shops（12-09 寫 shopes）、restaurant（resturant）、elevator（elevactor）、usually（usullay）、morning（moring）、developer（12-16 寫 devevloper）、opinion（opionion）
+8. 拼字清單：rainy、tomorrow、picnic、ambitious、perspective、colleague（≠ college；11-27 二犯，12-08 ✓ 過）、pandemic、economic（≠ economical）、compensation、receive、newspapers、every、convenience（三犯，12-09 ✓ 過）、community（三犯，12-09 ✓ 過）、shops（12-09 寫 shopes）、restaurant（resturant）、elevator（elevactor）、usually（usullay）、morning（moring）、developer（12-16 寫 devevloper）、opinion（opionion）、exhibit（12-22 寫 exhait）
 9. 改錯：It was very awesome for me. Because we usually grab lunch from convenention store.（11-27 日記）
    → **It was awesome, because we usually grab lunch from convenience stores.**｜Because 不單獨成句（fragment 併回前句）；awesome 本身極端、不加 very；常態習慣 → 複數
 10. 改錯：Afternoon, I bought some egg white.（11-27 日記）
@@ -404,3 +438,7 @@
 19. 改錯：They got ideas from other team. It is kind of nightmare.（12-16 日記雙犯）
     → **from other teams / another team**｜光溜單數必帶複數或限定詞（四犯+，自由寫作最頑固）
     → **kind of a nightmare**｜kind of + a + 單數可數；未來語境 is → will be
+20. 翻譯：我姊姊每天早上檢查所有的教室。（12-17 寫 My sister checkes all classrooms every morning）
+    → **My older sister checks all the classrooms every morning.**｜單數主詞 -s 已黏 ✓（隔日守住）；check 結尾是 ck → checks（不加 e）；「所有的教室」特定全部 → all **the** classrooms；every morning 兩字 ✓
+21. 翻譯：那個團隊的意見很有幫助。（12-17 寫 That opinion of the team was helpful）
+    → **The team's opinion is very helpful.**｜「團隊的」= team's 所有格（that opinion of the team 會讀成「關於那個團隊的意見」）；中文無過去訊號 → is（寫 was = 時態滑）；opinion 拼字 ✓ 二過
