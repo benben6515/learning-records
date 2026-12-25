@@ -1,0 +1,1833 @@
+<!DOCTYPE html>
+<!--
+PAPER SPEC — papercraft pop-up greeting card「雪夜精靈村」(2D path: inline SVG + CSS 3D, no libraries)
+BRIEF   Snow-night elf village pop-up Christmas card; quiet night, warm-vs-cold mood; must-haves: big tree
+        (lights off), 5 snow-roofed cottages, 3 elves, Santa crossing the sky in his sleigh ~25 s, drifting
+        aurora, gentle snow;
+        must-nots: sticker halos, gloss, grey/black shadows, saturated green, pure-white snow
+SUBJECT the inside of an opened greeting card: a village on a snow page under aurora; first read: the tree
+STOCK   printed cardstock; one quiet fibre tile (SVG noise, ~4%); 1.5-2.5 px dark cut edges + lit-side pale lip
+        (hinge bases are folds and stay unedged); every print = layered collage, navy shadow under each layer
+PALETTE ground snow #e6e1d2, drift steps #d8d6c9 #c9cfd4 #b9c2d2; sky bands #16293c #1d3a4d #24455c;
+        pine greens #2f5244 #3d6b58 #468067 #4e8a6c; accents #b3543f (red) #d9a441 (amber);
+        warm light #ffc978, window #ffd98e; ink #4a3226; core #fbf6ea; night shadow navy rgb(36,50,82);
+        aurora #7fd6b2 #5fb8a8 lip #d6f8e4; far ridge #44697f #6a90a4 with cream crests; moon #efe8d2;
+        greeting ink #1b3347; surround #0e1822
+LIGHT   night practicals: cool key from upper-left, warm fill from windows/lamp; shadows navy, contact darkening
+        under every base, cast shadows fall lower-right and widen with piece height
+LENS    macro look-down suggestion: stage perspective 1200 px; sharp band across the village (~40% of frame);
+        far row blur .8 px, near drifts 1.6 px, Santa unblurred; soft navy vignette; no full-frame blur
+FORMAT  portrait mobile-first, full viewport (100dvh with 100vh fallback); desktop >=900 px: card centred
+        430 px wide on plain dark ground
+GROUND  printed snow page: 3 flat sky bands, far ridge (two low hill cards with cream crests), nested
+        drift bands stepped in value, winding lane (leading line), lamplight pools; cream card margin
+LAYOUT  tree centre (hero, ~45% of page height); near row (y 74-93%): drifts, gifts, elves, lamppost, tree;
+        mid row (y 63-70%): cottages A x2 + elf; far row (y 54-56%): cottages B x2 + mid B; lane leads to tree
+MOTION  hinge rotation only: pieces rise rotateX 0 -> settle (-38 deg, roofs +40, drifts -26) with 7 deg
+        overshoot (~8%) and a 2-cycle quiver, .95 s, stagger 85 ms nearest-first; cottage parts +80/+150 ms;
+        cover rotateY 0 -> -172 deg, 1.15 s; fold-down .45 s in reversed stagger; nothing scales or fades in
+        (the greeting and the snow fade as overlays); once settled each cottage idles: skewX +-4-6 deg
+        about its bottom edge (base planted, upper part swings), 4.3-5.6 s per cycle, staggered phases
+LIFE    snow: 120 white cut-paper dots in three depth bands, each a random 3-5x of a 2.5 px dot (~5-16 px),
+        34-59 px/s with a breeze drift, only while the card is
+        open (transform/opacity only); aurora: two tissue curtains (bright hem, fold
+        strands, sparse rays) sliding 19-34 s under a static clip box, paper moon, 46 stars in three sizes,
+        chimney puffs 4.4 s,
+        window flicker 3.8 s, Santa's sleigh crosses every 25 s (~10.5 s crossing, bob 4 px, sleigh rock
+        2 deg, paddling legs), lamp halo breath 4.2 s
+TYPES   card (drifts, elves, gifts, cottages A+B as printed snow-roof gables, lamppost, tree = layered tier
+        card) + small leaning accents (chimney planes); printed page (ground, sky)
+SOUND   vendor/audio/silent-night-lofi.mp3, loops from the opening tap (gesture unlock); ~1.4 s fade at the
+        loop seam; button toggles 有聲/無聲; any audio failure hides the button — the card never breaks
+BANNED  sticker halos, glossy sheen, grey/black shadows, scale/fade entrances, plain rectangular houses,
+        #fff snow, saturated game green, full-frame blur, layout-thrashing animation, console-only errors
+QA      390x844: closed cover / mid-rise / settled; toggles (樹燈, 雪, 有聲), tree tap + sparks, replay refold;
+        desktop 1280x800: card centred ~430 px on dark ground, nothing drawn past the card edge; reduced
+        motion: cover wins every hit test while closed, settled scene once open; no console errors
+-->
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0e1822">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<title>聖誕賀卡</title>
+<style>
+/* ---------- tokens ---------- */
+:root{
+  --ink:#4a3226; --page:#e9e2cd; --page-lt:#efe6cf; --core:#fbf6ea;
+  --night-1:#16293c; --night-2:#1d3a4d; --night-3:#24455c;
+  --snow:#e6e1d2; --snow-shade:#c9cfd4;
+  --navy-r:36,50,82;
+  --aur-a:#7fd6b2; --aur-b:#5fb8a8;
+  --amber:#ffc978; --window:#ffd98e; --foil:#b9863c;
+  --pine-d:#2f5244; --pine:#3d6b58; --pine-l:#468067; --pine-xl:#4e8a6c;
+  --red:#b3543f; --wood:#7a5a44; --wood-d:#5f4534;
+  --surround:#0e1822;
+  --night-ink:#1b3347; --snow-lit:#f1ecdc; --snow-blue:#c6d2dc;
+  --fibre:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='256' height='256'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9 .6' numOctaves='2' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .29 0 0 0 0 .2 0 0 0 0 .14 .4 0 0 0 -.16'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E");
+}
+
+/* ---------- reset & page ---------- */
+*{ box-sizing:border-box; }
+html,body{ margin:0; height:100%; overflow:hidden; background:var(--surround); }
+body{
+  font-family:Georgia,'Noto Sans TC','PingFang TC','Microsoft JhengHei',serif;
+  color:var(--core);
+  -webkit-font-smoothing:antialiased;
+}
+
+/* ---------- stage / book / cover ---------- */
+.stage{
+  position:fixed; inset:0; overflow:hidden; z-index:10;
+  background:var(--surround);
+  perspective:1200px; -webkit-perspective:1200px;
+  perspective-origin:50% 45%;
+}
+.book{
+  position:absolute; inset:0;
+  transform-style:preserve-3d; -webkit-transform-style:preserve-3d;
+}
+.page-back{
+  position:absolute; inset:0;
+  background:var(--page) var(--fibre);
+  box-shadow: inset 0 0 0 2px rgba(74,50,38,.85), inset 3px 3px 0 rgba(251,246,234,.55);
+  transform-style:preserve-3d; -webkit-transform-style:preserve-3d;
+}
+.ground-print{ position:absolute; inset:12px; width:calc(100% - 24px); height:calc(100% - 24px); display:block; }
+
+.cover{
+  position:absolute; inset:0; z-index:5;
+  transform: translateZ(3px); -webkit-transform: translateZ(3px);
+  transform-origin: 0% 50%;
+  transform-style:preserve-3d; -webkit-transform-style:preserve-3d;
+  transition: transform 1.15s cubic-bezier(.55,.08,.22,1);
+  cursor:pointer;
+}
+.book.is-open .cover{
+  transform: translateZ(3px) rotateY(-172deg);
+  -webkit-transform: translateZ(3px) rotateY(-172deg);
+}
+.book:not(.is-open) .cover{
+  transition-duration:1.05s; transition-timing-function:cubic-bezier(.6,.02,.35,1);
+  /* pieces fold down first; the cover shuts over them afterwards */
+  transition-delay:.45s;
+}
+.cover-face,.cover-inner{
+  position:absolute; inset:0;
+  backface-visibility:hidden; -webkit-backface-visibility:hidden;
+}
+.cover-face{
+  background:var(--page) var(--fibre);
+  box-shadow: inset 0 0 0 2px rgba(74,50,38,.85), inset 3px 3px 0 rgba(251,246,234,.55);
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+}
+.cover-inner{
+  transform: rotateY(180deg);
+  background:var(--page-lt) var(--fibre);
+  box-shadow: inset 0 0 0 2px rgba(74,50,38,.7);
+}
+.wreath{ width:46%; max-width:190px; margin-bottom:6%; }
+.foil-title{
+  font-style:italic; font-weight:600; letter-spacing:.06em;
+  font-size:clamp(24px, 7vw, 31px); color:var(--foil);
+  text-shadow: 0 1px 0 rgba(255,244,214,.6), 0 -1px 0 rgba(90,58,40,.3);
+}
+.cover-hint{
+  position:absolute; bottom:calc(7% + env(safe-area-inset-bottom)); left:0; right:0;
+  text-align:center; font-size:14px; letter-spacing:.14em;
+  color:rgba(74,50,38,.72);
+}
+
+/* ---------- scene ---------- */
+.scene{
+  position:absolute; inset:12px;
+  transform-style:preserve-3d; -webkit-transform-style:preserve-3d;
+}
+.layer-sky{ position:absolute; inset:0; transform:translateZ(.3px); pointer-events:none; }
+
+/* aurora: tissue-paper curtains printed on the sky page. A curtain is a lit band with a fringe of
+   translucent rays above it; band and rays sit in their own svg and slide slowly against each other
+   (transform + opacity only, no blur, no glow: the light is flat ink stepped in value) */
+.aur-clip{
+  position:absolute; left:0; top:0; width:100%; height:32%; overflow:hidden; pointer-events:none;
+  transform: translateZ(.2px); -webkit-transform: translateZ(.2px);
+}
+/* each svg is 60 px wider than the clip box, so a +-22 px slide never exposes its own edge */
+.aur{
+  position:absolute; left:-30px; top:0; width:calc(100% + 60px); height:100%; display:block;
+  will-change: transform, opacity;
+}
+.aur-rays-a{ animation: aur-rays-a 19s ease-in-out infinite alternate; }
+.aur-band-a{ animation: aur-band-a 27s ease-in-out infinite alternate; }
+.aur-rays-b{ animation: aur-rays-b 23s ease-in-out infinite alternate; }
+.aur-band-b{ animation: aur-band-b 34s ease-in-out infinite alternate; }
+@keyframes aur-rays-a{ from{ transform:translateX(-14px); opacity:.78; } to{ transform:translateX(12px); opacity:1; } }
+@keyframes aur-band-a{ from{ transform:translateX(4px); } to{ transform:translateX(22px); } }
+@keyframes aur-rays-b{ from{ transform:translateX(12px); opacity:.82; } to{ transform:translateX(-12px); opacity:1; } }
+@keyframes aur-band-b{ from{ transform:translateX(18px); } to{ transform:translateX(-16px); } }
+
+/* paper moon: the cool key sits upper-left, so every lit lip in the scene faces it */
+.moon{ position:absolute; left:15%; top:7.5%; width:54px; height:54px; display:block; }
+
+/* stars: three printed sizes, each with its own twinkle band */
+.star-dot{
+  position:absolute; border-radius:50%; background:rgba(251,246,234,.92);
+  animation: star-twinkle ease-in-out infinite alternate;
+}
+.star-big{
+  border-radius:0; background:#fff8e2;
+  clip-path:polygon(50% 0, 58% 42%, 100% 50%, 58% 58%, 50% 100%, 42% 58%, 0 50%, 42% 42%);
+}
+@keyframes star-twinkle{ from{opacity:var(--star-dim,.3);} to{opacity:var(--star-lit,.95);} }
+
+/* Santa in his paper sleigh: crosses the night sky left to right every ~25 s. The art is never blurred
+   (it must read at a glance); its motion is a +-4 px bob, a +-2 deg rock of sleigh + Santa on the runner
+   and a quiet paddle of the reindeer's legs. Transform only. The wrap clips it to the scene. */
+.santa-wrap{ position:absolute; left:0; top:10.5%; width:100%; height:100px; pointer-events:none; overflow:hidden; }   /* clear of the button row */
+.santa-fly{ position:absolute; left:-230px; top:0; will-change:transform; }
+.santa-bob{ animation: santa-bob 3.4s ease-in-out infinite alternate; }
+.santa-art{ display:block; }
+.sleigh-rocker{ transform-box:view-box; transform-origin:60px 104px; animation: sleigh-rock 2.6s ease-in-out infinite alternate; }
+.reindeer-leg{ transform-box:fill-box; transform-origin:50% 4%; animation: leg-paddle 1.1s ease-in-out infinite alternate; }
+.leg-b{ animation-delay:-.55s; }
+.reindeer[data-reindeer="lead"] .reindeer-leg{ animation-duration:1.3s; }
+@keyframes santa-bob{ from{ transform:translateY(-4px);} to{ transform:translateY(4px);} }
+@keyframes sleigh-rock{ from{ transform:rotate(-2deg);} to{ transform:rotate(2deg);} }
+@keyframes leg-paddle{ from{ transform:rotate(-7deg);} to{ transform:rotate(7deg);} }
+
+/* ---------- flat ground layers: light pools & shadows ---------- */
+.pool,.ground-shadow{ position:absolute; pointer-events:none; }
+.pool{
+  transform: translate(-50%,-50%) translateZ(.4px);
+  background: radial-gradient(50% 50% at 50% 50%, rgba(255,199,116,.16), rgba(255,199,116,0) 72%);
+  transition: opacity .6s ease;
+}
+.pool.tree-pool{ opacity:0; }
+.scene.lights-on .pool.tree-pool{ opacity:1; }
+.ground-shadow{
+  transform: translate(-46%,-50%) translateZ(.45px);
+  background:
+    radial-gradient(42% 62% at 68% 50%, rgba(var(--navy-r),.28), rgba(var(--navy-r),0) 70%),
+    radial-gradient(52% 46% at 44% 50%, rgba(var(--navy-r),.46), rgba(var(--navy-r),0) 72%);
+}
+.ground-shadow.shadow-soft{
+  background:
+    radial-gradient(42% 62% at 66% 50%, rgba(var(--navy-r),.18), rgba(var(--navy-r),0) 70%),
+    radial-gradient(52% 46% at 44% 50%, rgba(var(--navy-r),.3), rgba(var(--navy-r),0) 72%);
+}
+
+/* ---------- pieces: hinged cardstock ---------- */
+.piece{
+  position:absolute;
+  transform: translate(-50%,-100%) translateZ(var(--pz,.6px)) scaleX(var(--mx,1));
+  -webkit-transform: translate(-50%,-100%) translateZ(var(--pz,.6px)) scaleX(var(--mx,1));
+  transform-style:preserve-3d; -webkit-transform-style:preserve-3d;
+  pointer-events:none;
+}
+.piece-tappable{ pointer-events:auto; cursor:pointer; }
+.riser,.sub{
+  position:absolute;
+  transform-origin:50% 100%;
+  /* closed state: every piece lies flat on the page, beneath the cover */
+  transform: rotateX(0deg);
+  -webkit-transform: rotateX(0deg);
+  transform-style:preserve-3d; -webkit-transform-style:preserve-3d;
+}
+.riser{ inset:0; will-change:transform; }
+.sub{ inset:auto; }
+
+/* hinge rise: overshoot ~8% + small quiver, settled ~1 s */
+.scene.open .riser, .scene.open .sub{
+  animation: rise-hinge .95s cubic-bezier(.34,.5,.36,1) both;
+  animation-delay: var(--rise-delay, 0ms);
+}
+.scene.open .sub{ animation-delay: calc(var(--rise-delay, 0ms) + var(--sub-extra, 0ms)); }
+/* fold-down: reversed stagger, no quiver */
+.scene.fold-down .riser, .scene.fold-down .sub{
+  animation: fold-flat .45s ease-in both;
+  animation-delay: calc(var(--fold-delay, 0ms) + var(--sub-extra, 0ms));
+}
+@keyframes rise-hinge{
+  0%   { transform: rotateX(0deg);   -webkit-transform: rotateX(0deg); }
+  55%  { transform: rotateX(calc(var(--settle,-38deg) - 7deg));   -webkit-transform: rotateX(calc(var(--settle,-38deg) - 7deg)); }
+  70%  { transform: rotateX(calc(var(--settle,-38deg) + 2.5deg)); -webkit-transform: rotateX(calc(var(--settle,-38deg) + 2.5deg)); }
+  82%  { transform: rotateX(calc(var(--settle,-38deg) - 1.5deg)); -webkit-transform: rotateX(calc(var(--settle,-38deg) - 1.5deg)); }
+  92%  { transform: rotateX(calc(var(--settle,-38deg) + .5deg));  -webkit-transform: rotateX(calc(var(--settle,-38deg) + .5deg)); }
+  100% { transform: rotateX(var(--settle,-38deg)); -webkit-transform: rotateX(var(--settle,-38deg)); }
+}
+@keyframes fold-flat{
+  from{ transform: rotateX(var(--settle,-38deg)); -webkit-transform: rotateX(var(--settle,-38deg)); }
+  to  { transform: rotateX(0deg); -webkit-transform: rotateX(0deg); }
+}
+
+.art{ position:absolute; inset:0; width:100%; height:100%; display:block; pointer-events:none; }
+.blur-near .art{ filter: blur(1.6px); }
+.blur-far  .art{ filter: blur(.8px); }
+
+/* tree: layered tier card */
+.tree-plane{ position:absolute; inset:0; }
+
+/* cottage A: gable card with printed snow-roof band + leaning chimney accent */
+.cottage .riser{ inset:auto 0 0 0; height:160px; }
+.cottage-chimney{
+  left:60%; bottom:88px; width:22px; height:30px;
+  --settle:-55deg; --sub-extra:80ms;
+}
+/* the door-left cottage is a real second print (not a CSS mirror), so its chimney + smoke move by rule */
+.cottage-chimney.chimney-left{ left:40%; }
+.smoke{ position:absolute; left:58%; bottom:150px; width:0; height:0; pointer-events:none; }
+.riser[data-variant="door-left"] .smoke{ left:38%; }
+.puff{
+  position:absolute; left:-5px; top:0; width:10px; height:8px; border-radius:50%;
+  background: rgba(216,224,219,.5);
+  animation: puff-rise 4.4s ease-out infinite;
+}
+.puff-2{ animation-delay: 2.2s; }
+@keyframes puff-rise{
+  0%  { opacity:0; transform: translate(0,6px) scale(.55); }
+  18% { opacity:.5; }
+  100%{ opacity:0; transform: translate(7px,-48px) scale(1.6); }
+}
+.win-flicker{ animation: glow-flicker 3.8s ease-in-out infinite; }
+@keyframes glow-flicker{ 0%,100%{opacity:.72;} 38%{opacity:.95;} 55%{opacity:.8;} 72%{opacity:.9;} }
+.lamp-halo{ animation: lamp-breath 4.2s ease-in-out infinite; }
+@keyframes lamp-breath{ 0%,100%{opacity:.72;} 50%{opacity:1;} }
+
+/* ---------- cottage idle sway ----------
+   A wrapper inside the piece, between the cottage and its riser + chimney, so the riser's hinge rise
+   (rotateX) and the fold-down are composed with, never replaced. While the scene is open the wrapper
+   SHEARS about the bottom edge of the card (skewX, origin 50% 100%): the whole base edge stays planted,
+   only the upper part swings left and right. (A rotateZ about the bottom-centre point would lift one
+   wall corner and dig in the other at this amplitude.) 4.3-5.6 s per cycle, a different period and start
+   for each cottage so they never move in lockstep. Its delay holds it back until the pieces have settled
+   (2.6 s ~ SETTLE_WAIT_MS); each cycle begins and ends at 0 deg (no snap), and it goes away with the fold.
+   Off under prefers-reduced-motion. */
+.sway{
+  position:absolute; inset:0;
+  transform-origin:50% 100%;
+  transform-style:preserve-3d; -webkit-transform-style:preserve-3d;
+}
+.scene.open .sway{
+  animation-name: idle-sway;
+  animation-duration: var(--sway-s, 5s);
+  animation-timing-function: ease-in-out;
+  animation-delay: calc(2.6s + var(--sway-delay, 0s));   /* settled pieces first, then its own turn */
+  animation-iteration-count: infinite;
+  will-change: transform;
+}
+@keyframes idle-sway{
+  0%   { transform: skewX(0deg); }
+  25%  { transform: skewX(var(--sway-deg, 5.5deg)); }
+  75%  { transform: skewX(calc(var(--sway-deg, 5.5deg) * -1)); }
+  100% { transform: skewX(0deg); }
+}
+
+/* tree lights (off by default: dim amber paper beads that read as part of the print) */
+.bulb{ fill:#8a7350; stroke:#4a3226; stroke-width:.9; transition: fill .35s ease; }
+.bulb-halo{ fill:rgba(255,217,142,.34); opacity:0; transition: opacity .45s ease; }
+.star-face{ fill:#c99a4a; transition: fill .4s ease; }
+/* lit star: two flat vellum discs stepped in value + a cut-paper ray burst (matte, no blur) */
+.star-halo{ fill:rgba(255,217,142,.2); opacity:0; transition: opacity .5s ease; }
+.star-halo-2{ fill:rgba(255,226,160,.34); opacity:0; transition: opacity .5s ease; }
+.star-rays{ fill:#ffe6a8; opacity:0; transition: opacity .55s ease; }
+.scene.lights-on .bulb{ fill:var(--window); }
+.scene.lights-on .bulb-halo{ opacity:1; }
+.scene.lights-on .star-face{ fill:#f4d077; }
+.scene.lights-on .star-halo, .scene.lights-on .star-halo-2, .scene.lights-on .star-rays{ opacity:1; }
+
+/* ---------- screen-space layers ---------- */
+.sky-soften{
+  position:fixed; inset:0; z-index:20; pointer-events:none;
+  opacity:0; transition: opacity .5s ease;
+  background:
+    linear-gradient(to bottom, rgba(10,18,30,.34), rgba(10,18,30,.1) 22%, rgba(10,18,30,0) 40%),
+    radial-gradient(120% 92% at 50% 58%, rgba(8,14,26,0) 55%, rgba(8,14,26,.42) 100%);
+}
+body.card-open .sky-soften{ opacity:1; }
+.snow-clip{ position:fixed; inset:0; z-index:30; overflow:hidden; pointer-events:none; }
+/* snow belongs to the open scene: none on the closed cream cover. It fades in while the pieces rise
+   and fades out with the 雪 toggle, which keeps working at any time */
+.snowfall{ opacity:0; visibility:hidden; transition: opacity .8s ease, visibility 0s linear .8s; }
+body.card-open .snowfall{
+  opacity:1; visibility:visible;
+  transition: opacity 2.4s ease .35s, visibility 0s;
+}
+body.snow-off .snowfall{
+  opacity:0; visibility:hidden;
+  transition: opacity .6s ease, visibility 0s linear .6s;
+}
+body.snow-off .flake, body.snow-off .flake-body,
+body:not(.card-open) .flake, body:not(.card-open) .flake-body{ animation-play-state:paused; }
+.flake{ position:absolute; top:-30px; animation: flake-fall linear infinite; }   /* spawns above the frame even at max size */
+/* a flake is a cut-paper dot: a white lit face over a soft cool underside with a faint navy edge, so it
+   reads on the pale snow page as well as against the night sky (never a grey outline).
+   display:block is required: <i> is inline, and width/height are ignored on an inline box */
+.flake-body{
+  display:block;
+  width:100%; height:100%; border-radius:50%; background:#fdfdff;
+  box-shadow:0 2px 2px rgba(36,50,82,.45), 0 0 0 1.5px rgba(36,50,82,.26);
+  animation: flake-sway ease-in-out infinite alternate;
+}
+.flake-far  .flake-body{ box-shadow:0 1px 1px rgba(36,50,82,.5), 0 0 0 1px rgba(36,50,82,.34); }
+.flake-near .flake-body{ box-shadow:0 3px 4px rgba(36,50,82,.32), 0 0 0 2px rgba(36,50,82,.18); }
+@keyframes flake-fall{ to{ transform: translate3d(var(--drift-x,20px), 108vh, 0); } }
+@keyframes flake-sway{ from{ transform:translateX(calc(var(--sway,9px) * -1));} to{ transform:translateX(var(--sway,9px));} }
+
+.spark-layer{ position:fixed; inset:0; z-index:32; pointer-events:none; }
+.spark{
+  position:fixed; width:6px; height:6px; border-radius:2px;
+  background:#ffc45a; box-shadow: 0 0 6px rgba(255,196,90,.45);
+}
+
+/* greeting: night-ink type printed on the snow page. A soft cream paper halo keeps it clear of the
+   lane and the drift shadows; the text itself only fades in (opacity), never scales */
+.greeting{
+  position:fixed; left:50%; bottom:12%; transform:translateX(-50%);
+  z-index:35; width:min(86%, 380px); padding:14px 10px 16px;
+  text-align:center; font-size:16px; line-height:1.75; letter-spacing:.04em;
+  color:var(--night-ink);
+  background:radial-gradient(closest-side, rgba(251,246,234,.95) 0%, rgba(251,246,234,.82) 52%, rgba(251,246,234,0) 100%);
+  text-shadow:0 0 2px rgba(251,246,234,.9), 0 0 1px rgba(251,246,234,.9);
+  opacity:0; visibility:hidden;
+  transition: opacity 1.1s ease .05s, visibility 0s linear 1.15s;
+  pointer-events:none; text-wrap:balance;
+}
+.greeting .greet-line{ margin:0; }
+.greeting .greet-name, .greeting .greet-sign{ font-size:14px; color:rgba(27,51,71,.84); }
+.greeting.show{ opacity:1; visibility:visible; transition: opacity 1.1s ease .05s; }
+
+/* ---------- controls (site convention: dark translucent buttons) ---------- */
+.ui{
+  position:fixed; top:calc(14px + env(safe-area-inset-top)); right:calc(14px + env(safe-area-inset-right));
+  display:flex; gap:8px; z-index:40;
+}
+.ui button, .replay{
+  background: rgba(16,26,38,.85); color:#f3e5cf;
+  border:1px solid rgba(243,229,207,.3); border-radius:8px;
+  padding:8px 13px; font-size:13px; letter-spacing:.06em; cursor:pointer;
+  font-family:Georgia,'Noto Sans TC','PingFang TC','Microsoft JhengHei',serif;
+  transition: opacity .7s ease, visibility 0s linear .7s, border-color .2s ease, color .2s ease;
+}
+.ui button:hover, .replay:hover{ border-color:#ffd9a0; color:#ffd9a0; }
+.ui button[aria-pressed="true"]{ border-color:rgba(255,217,142,.75); color:#ffd98e; }
+.ui button:disabled{ opacity:.45; cursor:default; }
+.replay{ position:fixed; left:calc(14px + env(safe-area-inset-left)); bottom:calc(14px + env(safe-area-inset-bottom)); z-index:40; }
+.ui, .replay{ opacity:0; visibility:hidden; }
+body.ui-ready .ui, body.ui-ready .replay{ opacity:1; visibility:visible; transition: opacity .7s ease, border-color .2s ease, color .2s ease; }
+
+.fatal-fallback{
+  position:fixed; inset:0; z-index:60; display:none;
+  align-items:center; justify-content:center; text-align:center;
+  background:var(--surround); color:rgba(255,240,214,.9);
+  font-size:15px; letter-spacing:.08em; padding:24px;
+}
+.fatal-fallback.show{ display:flex; }
+
+/* ---------- desktop ---------- */
+@media (min-width:900px){
+  .stage{ display:flex; align-items:center; justify-content:center; }
+  .book{
+    inset:auto; position:relative;
+    width:430px; height:86vh; height:min(86dvh, 820px);
+    border-radius:6px; overflow:visible;
+    box-shadow: 0 26px 70px rgba(6,12,22,.6), 0 4px 18px rgba(6,12,22,.5);
+  }
+  .snow-clip{
+    inset:auto; left:50%; top:50%; width:430px; height:86vh; height:min(86dvh, 820px);
+    transform:translate(-50%,-50%);
+  }
+  /* rotateX projection shifts the near mounds ~24px left: keep the left one inside the card */
+  .piece.blur-near[data-rise-order="1"]{ left:19.5% !important; }
+  /* same projection pushes edge pieces a few px past the page on the 406 px scene: tuck them in */
+  .piece[data-rise-order="0"]{ left:79.5% !important; }
+  .piece[data-rise-order="11"]{ left:12% !important; }
+  .piece[data-rise-order="12"]{ left:88% !important; }
+  /* the greeting is viewport-fixed: anchor it to the centred card (height min(86dvh, 820px)) so it
+     stays on the snow page at any window height, 12% of the card above its bottom edge */
+  .greeting{ bottom:calc(50% - min(43dvh, 410px) + min(10.32dvh, 98px)); }
+}
+
+/* ---------- reduced motion: settled scene immediately ---------- */
+@media (prefers-reduced-motion: reduce){
+  .riser,.sub,.sway{
+    animation:none !important; transition:none !important;
+  }
+  /* flat under the closed cover; the settled pose only once the card is open (no poke-through) */
+  .scene.open .riser, .scene.open .sub{
+    transform: rotateX(var(--settle,-38deg)) !important;
+    -webkit-transform: rotateX(var(--settle,-38deg)) !important;
+  }
+  .cover{ transition:none !important; }
+  .aur,.santa-bob,.sleigh-rocker,.reindeer-leg,.puff,.win-flicker,.lamp-halo,.star-dot,.flake,.flake-body{ animation:none !important; }
+  body.reduced-motion .santa-wrap{ display:none; }
+  .greeting{ transition:opacity .4s ease; }
+}
+</style>
+</head>
+<body>
+
+<div class="stage" id="stage">
+  <div class="book" id="book">
+    <div class="page-back">
+
+      <!-- printed ground: sky bands, far snowy ridge, nested drifts, lane (leading line) -->
+      <svg class="ground-print" viewBox="0 0 406 820" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <defs>
+          <!-- warm window light spilled on the clapboards (shared by the cottage prints) -->
+          <radialGradient id="warm-spill" cx="50%" cy="50%" r="50%">
+            <stop offset="0" stop-color="#ffc978" stop-opacity=".2"/>
+            <stop offset=".55" stop-color="#ffc978" stop-opacity=".09"/>
+            <stop offset="1" stop-color="#ffc978" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <rect x="0" y="0" width="406" height="420" fill="#16293c"/>
+        <path d="M0,268 Q100,252 203,264 Q310,276 406,258 L406,420 L0,420 Z" fill="#1d3a4d"/>
+        <path d="M0,324 Q90,310 203,322 Q320,334 406,318 L406,420 L0,420 Z" fill="#24455c"/>
+        <!-- far ridge: two long, low hill cards, each a clear value step lighter than the sky behind it,
+             with a continuous cream snow line along the whole crest. Each nearer card drops its shadow
+             on the card behind it (navy on the sky, deep blue on the far ridge) -->
+        <path d="M0,352 Q52,330 104,344 Q158,358 204,332 Q240,312 282,338 Q326,364 366,340 Q388,327 406,334" fill="none" stroke="#16293c" stroke-width="5" opacity=".6" transform="translate(0,-2)"/>
+        <path d="M0,352 Q52,330 104,344 Q158,358 204,332 Q240,312 282,338 Q326,364 366,340 Q388,327 406,334 L406,420 L0,420 Z" fill="#44697f"/>
+        <path d="M0,352 Q52,330 104,344 Q158,358 204,332 Q240,312 282,338 Q326,364 366,340 Q388,327 406,334" fill="none" stroke="#c9d9df" stroke-width="2.6" stroke-linecap="round"/>
+        <path d="M0,384 Q60,364 118,376 Q176,388 232,364 Q280,344 330,372 Q370,392 406,376" fill="none" stroke="#35566c" stroke-width="5" opacity=".8" transform="translate(0,-2)"/>
+        <path d="M0,384 Q60,364 118,376 Q176,388 232,364 Q280,344 330,372 Q370,392 406,376 L406,420 L0,420 Z" fill="#6a90a4"/>
+        <path d="M0,384 Q60,364 118,376 Q176,388 232,364 Q280,344 330,372 Q370,392 406,376" fill="none" stroke="#e4ebec" stroke-width="2.6" stroke-linecap="round"/>
+        <!-- snowfield card: its shadow on the near ridge, then the card, then a quiet lit crest -->
+        <path d="M0,388 Q80,376 160,386 Q260,398 406,384" fill="none" stroke="#4f758a" stroke-width="6" opacity=".7" transform="translate(0,-2)"/>
+        <path d="M0,388 Q80,376 160,386 Q260,398 406,384 L406,474 L0,474 Z" fill="#d7dacd"/>
+        <path d="M4,386.4 Q70,376.6 150,385" fill="none" stroke="#e4e7de" stroke-width="1.3" opacity=".8"/>
+        <!-- main snow card: lilac shadow on the snowfield behind it, then the card, then its lit crest -->
+        <path d="M0,462 Q110,448 220,460 Q330,472 406,458" fill="none" stroke="#a9b8c6" stroke-width="7" opacity=".6" transform="translate(0,-2.5)"/>
+        <path d="M0,462 Q110,448 220,460 Q330,472 406,458 L406,820 L0,820 Z" fill="#e6e1d2"/>
+        <path d="M4,460.4 Q100,449.6 200,458.4" fill="none" stroke="#eeeadc" stroke-width="1.3" opacity=".8"/>
+        <path d="M0,540 Q70,516 150,534 Q240,552 320,538 Q370,528 406,538 L406,604 Q300,620 200,608 Q90,596 0,610 Z" fill="#d8d6c9" opacity=".75"/>
+        <path d="M186,606 Q266,582 344,600 Q382,610 406,604 L406,706 Q318,720 238,706 Q160,694 186,606 Z" fill="#c9cfd4" opacity=".6"/>
+        <g fill="#b9c2d2" opacity=".5">
+          <path d="M30,690 Q90,678 150,688 L150,692 Q90,684 30,694 Z"/>
+          <path d="M240,760 Q310,748 380,758 L380,762 Q310,754 240,764 Z"/>
+        </g>
+        <path d="M188,820 L232,820 Q222,716 212,644 L198,646 Q194,716 188,820 Z" fill="#efe8d6"/>
+        <path d="M188,820 Q194,716 198,646 M232,820 Q222,716 212,644" fill="none" stroke="#c2c9d6" stroke-width="1.6" opacity=".8"/>
+        <g fill="#c2c9d6" opacity=".8">
+          <ellipse cx="204" cy="788" rx="3.4" ry="2"/><ellipse cx="213" cy="774" rx="3.4" ry="2"/>
+          <ellipse cx="205" cy="758" rx="3.4" ry="2"/><ellipse cx="214" cy="744" rx="3.4" ry="2"/>
+          <ellipse cx="207" cy="728" rx="3.4" ry="2"/><ellipse cx="215" cy="712" rx="3.4" ry="2"/>
+          <ellipse cx="208" cy="696" rx="3.4" ry="2"/><ellipse cx="216" cy="680" rx="3.4" ry="2"/>
+          <ellipse cx="210" cy="664" rx="3.4" ry="2"/>
+        </g>
+        <g fill="#33566a" opacity=".85">
+          <path d="M30,416 L37,396 L44,416 Z"/><path d="M52,412 L58,395 L64,412 Z"/>
+          <path d="M368,414 L375,394 L382,414 Z"/><path d="M390,410 L396,394 L402,410 Z"/>
+        </g>
+      </svg>
+
+      <div class="scene" id="scene">
+        <!-- aurora curtains: a static clip box holds four wider svgs (hem + folds, and the ray fringe,
+             per curtain) so each can slide without its own box edge ever showing (filled by buildAurora) -->
+        <div class="aur-clip" aria-hidden="true">
+          <svg class="aur aur-rays-a" viewBox="-32 0 470 263" preserveAspectRatio="none" aria-hidden="true"></svg>
+          <svg class="aur aur-band-a" viewBox="-32 0 470 263" preserveAspectRatio="none" aria-hidden="true"></svg>
+          <svg class="aur aur-rays-b" viewBox="-32 0 470 263" preserveAspectRatio="none" aria-hidden="true"></svg>
+          <svg class="aur aur-band-b" viewBox="-32 0 470 263" preserveAspectRatio="none" aria-hidden="true"></svg>
+        </div>
+        <div class="layer-sky">
+          <!-- paper moon: cream sheet, dark cut edge, lit lip upper-left, crater dots in two values -->
+          <svg class="moon" viewBox="0 0 64 64" aria-hidden="true">
+            <circle cx="32" cy="32" r="26" fill="#efe8d2" stroke="#4a3226" stroke-width="1.6"/>
+            <path d="M32,58 A26 26 0 0 0 58,32 L51,33.4 A19 19 0 0 1 33.4,51 Z" fill="#e4dcc5"/>
+            <circle cx="32" cy="32" r="24.6" fill="none" stroke="#fbf6ea" stroke-width="2.2" stroke-dasharray="38.6 116" stroke-dashoffset="-90.2"/>
+            <g fill="#d8d0b7">
+              <circle cx="22" cy="38" r="5.2"/><circle cx="38.5" cy="24.5" r="3.8"/><circle cx="44" cy="41" r="3"/><circle cx="27" cy="21" r="2.4"/>
+            </g>
+            <g fill="#e4dcc5">
+              <circle cx="21.2" cy="37.1" r="5.2"/><circle cx="37.9" cy="23.8" r="3.8"/><circle cx="43.4" cy="40.3" r="3"/><circle cx="26.5" cy="20.4" r="2.4"/>
+            </g>
+          </svg>
+          <div id="stars"></div>
+          <!-- Santa in his paper sleigh, reindeer ahead: crosses the night sky left to right every ~25 s
+               (sleigh + Santa rock +-2 deg on the runner, reindeer legs paddle, whole group bobs +-4 px) -->
+          <div class="santa-wrap">
+            <div class="santa-fly" id="santaFly">
+              <div class="santa-bob">
+                <svg class="santa-art" width="200" height="90" viewBox="0 0 250 112" aria-hidden="true">
+                  <!-- reindeer: the far one first, the lead (red nose, gold bell) in front; built by reindeerArt() -->
+                  <g class="reindeer" data-reindeer="far" transform="translate(130,72) scale(.8)"></g>
+                  <g class="reindeer" data-reindeer="lead" transform="translate(184,78) scale(.86)"></g>
+                  <!-- reins from Santa's mitten to each collar -->
+                  <path d="M100,60 Q132,64 163,71 M100,61 Q160,56 220,76" fill="none" stroke="#4a3226" stroke-width="1.3" stroke-linecap="round"/>
+                  <!-- sleigh, gift sack and Santa rock together on the runner -->
+                  <g class="sleigh-rocker">
+                    <!-- gifts poking out of the sack -->
+                    <path d="M22,36 L32,34 L33,44 L23,46 Z" fill="#b3543f" stroke="#4a3226" stroke-width="1.2" stroke-linejoin="round"/>
+                    <path d="M27.4,35 L28.4,45" stroke="#efe6cf" stroke-width="1.6"/>
+                    <path d="M31,30 L40,29 L41,39 L32,40 Z" fill="#4e7a84" stroke="#4a3226" stroke-width="1.2" stroke-linejoin="round"/>
+                    <path d="M35.6,29.4 L36.6,39.4" stroke="#e6e1d2" stroke-width="1.5"/>
+                    <!-- gift sack: warm amber paper, shade on the right, lit lip on the moon side -->
+                    <path d="M16,74 Q8,54 22,44 Q32,36 40,46 Q46,56 42,74 Z" fill="#d9a441" stroke="#4a3226" stroke-width="1.6" stroke-linejoin="round"/>
+                    <path d="M34,46 Q42,50 42,62 L41,74 L34,74 Z" fill="#b9863c" opacity=".8"/>
+                    <path d="M17,66 Q13,50 24,44" fill="none" stroke="#f0cf85" stroke-width="1.8" opacity=".9" stroke-linecap="round"/>
+                    <path d="M22,46 Q29,50 37,45" fill="none" stroke="#5f4534" stroke-width="2.2" stroke-linecap="round"/>
+                    <!-- runner: gold, curled at the front, on two struts -->
+                    <path d="M18,106 L94,106 Q106,106 108,95 Q109,89 103,87" fill="none" stroke="#4a3226" stroke-width="5.6" stroke-linecap="round"/>
+                    <path d="M18,106 L94,106 Q106,106 108,95 Q109,89 103,87" fill="none" stroke="#d9a441" stroke-width="3.4" stroke-linecap="round"/>
+                    <path d="M20,104.6 L94,104.6 Q104,104.6 106.4,95.4" fill="none" stroke="#f0cf85" stroke-width="1" opacity=".9" stroke-linecap="round"/>
+                    <path d="M34,98 L34,106 M84,98 L84,106" fill="none" stroke="#4a3226" stroke-width="4" stroke-linecap="round"/>
+                    <path d="M34,98 L34,106 M84,98 L84,106" fill="none" stroke="#d9a441" stroke-width="2.2" stroke-linecap="round"/>
+                    <!-- sleigh body: deep red, darker toward the lower right, gold trim and a scroll -->
+                    <path d="M24,100 L24,66 Q24,54 36,54 L44,54 L44,64 L78,64 Q96,64 98,76 L98,94 Q98,100 92,100 Z" fill="#a84a38" stroke="#4a3226" stroke-width="2" stroke-linejoin="round"/>
+                    <path d="M60,78 Q84,78 97,88 L97,94 Q97,99 92,99 L60,99 Z" fill="#87311f" opacity=".7"/>
+                    <path d="M46,68 L78,68 Q92,68 95,77" fill="none" stroke="#87311f" stroke-width="2.4" opacity=".6"/>
+                    <path d="M46,66.6 L78,66.6 Q92,66.6 95,75.6" fill="none" stroke="#d9a441" stroke-width="2" stroke-linecap="round"/>
+                    <path d="M34,86 Q40,78 46,86 Q52,92 58,86" fill="none" stroke="#d9a441" stroke-width="1.8" stroke-linecap="round"/>
+                    <path d="M25,64 Q25,56 35,55" fill="none" stroke="#d47a62" stroke-width="1.8" opacity=".9" stroke-linecap="round"/>
+                    <!-- Santa: red coat with cream fur, belt, arm out to the reins, green mitten -->
+                    <path d="M44,70 L46,52 Q48,42 60,42 L70,42 Q80,42 82,52 L84,70 Z" fill="#c9684f" stroke="#4a3226" stroke-width="1.8" stroke-linejoin="round"/>
+                    <path d="M74,44 Q81,46 81,54 L83,70 L74,70 Z" fill="#a84a38"/>
+                    <path d="M60,43 L66,43 L65,64 L59,64 Z" fill="#f3ecd9"/>
+                    <path d="M44,64 L84,64 L84,70 L44,70 Z" fill="#f3ecd9" stroke="#4a3226" stroke-width="1.2" stroke-linejoin="round"/>
+                    <path d="M45,56 L83,56 L83,60 L45,60 Z" fill="#3a2a20"/>
+                    <rect x="60" y="55.6" width="7" height="4.8" rx=".8" fill="#d9a441" stroke="#4a3226" stroke-width=".8"/>
+                    <path d="M47,44.6 Q50,43.6 58,43.6" fill="none" stroke="#e29a84" stroke-width="1.4" opacity=".9" stroke-linecap="round"/>
+                    <path d="M78,49 Q90,52 98,58" fill="none" stroke="#4a3226" stroke-width="6.6" stroke-linecap="round"/>
+                    <path d="M78,49 Q90,52 98,58" fill="none" stroke="#c9684f" stroke-width="4.2" stroke-linecap="round"/>
+                    <circle cx="97" cy="57.2" r="2.8" fill="#f3ecd9" stroke="#4a3226" stroke-width="1"/>
+                    <circle cx="101" cy="59.4" r="3.4" fill="#468067" stroke="#4a3226" stroke-width="1.2"/>
+                    <!-- head, beard, moustache, nose, eye -->
+                    <circle cx="64" cy="30" r="8.5" fill="#f2e7cf" stroke="#4a3226" stroke-width="1.6"/>
+                    <path d="M55.5,30 Q54,44 64,46 Q74,44 72.5,30 Q68,35 64,34 Q60,35 55.5,30 Z" fill="#f3ecd9" stroke="#4a3226" stroke-width="1.3" stroke-linejoin="round"/>
+                    <path d="M57.6,33 Q58.4,40 62,43.4" fill="none" stroke="#fffaf0" stroke-width="1.2" stroke-linecap="round"/>
+                    <path d="M57.5,31.5 Q61,28.5 64,31.5 Q67,28.5 70.5,31.5 Q67,34.5 64,32.5 Q61,34.5 57.5,31.5 Z" fill="#fbf6ea" stroke="#4a3226" stroke-width=".8" stroke-linejoin="round"/>
+                    <circle cx="65.4" cy="30" r="2.1" fill="#e39a86" stroke="#4a3226" stroke-width=".7"/>
+                    <circle cx="60.2" cy="27" r="1.25" fill="#4a3226"/>
+                    <!-- hat: red cone blown back, fur brim, pompom -->
+                    <path d="M56,21 Q56,10 46,6 Q60,2 70,14 L72,21 Z" fill="#c9684f" stroke="#4a3226" stroke-width="1.6" stroke-linejoin="round"/>
+                    <path d="M66,10 L72,21 L66,21 Z" fill="#a84a38"/>
+                    <path d="M57,19 Q57,11 48,7" fill="none" stroke="#e29a84" stroke-width="1.3" opacity=".9" stroke-linecap="round"/>
+                    <rect x="54" y="20.5" width="19" height="6" rx="3" fill="#f3ecd9" stroke="#4a3226" stroke-width="1.3"/>
+                    <circle cx="45" cy="6" r="3.8" fill="#f3ecd9" stroke="#4a3226" stroke-width="1.3"/>
+                    <circle cx="43.6" cy="4.8" r="1.1" fill="#fffaf0"/>
+                  </g>
+                </svg>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- light pools (flat on the page) -->
+        <div class="pool tree-pool" style="left:50%; top:76.5%; width:260px; height:90px;"></div>
+        <div class="pool" style="left:68.5%; top:77.5%; width:100px; height:54px;"></div>
+        <div class="pool" style="left:76%; top:68.5%; width:120px; height:48px;"></div>
+        <div class="pool" style="left:22%; top:69.5%; width:120px; height:48px;"></div>
+        <div class="pool" style="left:33.5%; top:64%; width:80px; height:36px;"></div>
+
+        <!-- contact + cast shadows (navy, widen with height) -->
+        <div class="ground-shadow" style="left:50%; top:76%; width:270px; height:78px;"></div>
+        <div class="ground-shadow shadow-soft" style="left:58%; top:78.5%; width:92px; height:26px;"></div>
+        <div class="ground-shadow shadow-soft" style="left:42.5%; top:78%; width:52px; height:15px;"></div>
+        <div class="ground-shadow shadow-soft" style="left:56.5%; top:74.5%; width:52px; height:15px;"></div>
+        <div class="ground-shadow shadow-soft" style="left:27%; top:70.5%; width:52px; height:15px;"></div>
+        <div class="ground-shadow shadow-soft" style="left:68.5%; top:77%; width:46px; height:16px;"></div>
+        <div class="ground-shadow" style="left:79%; top:68%; width:180px; height:50px;"></div>
+        <div class="ground-shadow" style="left:19%; top:69%; width:180px; height:50px;"></div>
+        <div class="ground-shadow shadow-soft" style="left:33.5%; top:63.5%; width:112px; height:32px;"></div>
+        <div class="ground-shadow shadow-soft" style="left:8.5%; top:55%; width:104px; height:28px;"></div>
+        <div class="ground-shadow shadow-soft" style="left:91%; top:54%; width:104px; height:28px;"></div>
+        <div class="ground-shadow shadow-soft" style="left:82%; top:93%; width:200px; height:26px;"></div>
+        <div class="ground-shadow shadow-soft" style="left:15%; top:91.5%; width:190px; height:24px;"></div>
+
+        <!-- ══ pieces, nearest (highest data-rise-order priority) first ══ -->
+
+        <!-- near drifts: three nested snow sheets stepped in value; each sheet drops a lilac shadow on
+             the one behind, the lit lip sits on the crest only, the hinge base gets no cut edge -->
+        <div class="piece blur-near" data-rise-order="0"
+             style="left:82%; top:93%; width:180px; height:54px; --pz:.9px; --settle:-26deg;">
+          <div class="riser">
+            <svg class="art" viewBox="0 0 180 54" aria-hidden="true">
+              <path d="M4,52 Q30,16 78,22 Q128,10 176,52 Z" fill="#c3ccd4"/>
+              <path d="M10,52 Q38,25 80,30 Q130,20 170,52" fill="none" stroke="rgba(36,50,82,.22)" stroke-width="2.6" transform="translate(0,1.8)"/>
+              <path d="M10,52 Q38,25 80,30 Q130,20 170,52 Z" fill="#d9dfda"/>
+              <path d="M20,52 Q50,34 84,38 Q128,30 160,52" fill="none" stroke="rgba(36,50,82,.2)" stroke-width="2.4" transform="translate(0,1.6)"/>
+              <path d="M20,52 Q50,34 84,38 Q128,30 160,52 Z" fill="#e9e8da"/>
+              <path d="M52,42 Q64,37 76,41 M110,38 Q122,33 134,38" fill="none" stroke="#aab8c8" stroke-width="2" opacity=".7" stroke-linecap="round"/>
+              <g fill="#fbf6ea"><circle cx="62" cy="31" r="1.3"/><circle cx="104" cy="28" r="1.1"/><circle cx="132" cy="35" r="1.2"/></g>
+              <path d="M8,51 Q90,46.5 172,51" fill="none" stroke="rgba(36,50,82,.42)" stroke-width="3"/>
+              <path d="M4,52 Q30,16 78,22 Q128,10 176,52" fill="none" stroke="#4a3226" stroke-width="2" stroke-linecap="round"/>
+              <path d="M6,49.6 Q32,17.8 78,23.6" fill="none" stroke="#fbf6ea" stroke-width="2" opacity=".8" stroke-linecap="round"/>
+            </svg>
+          </div>
+        </div>
+
+        <div class="piece blur-near" data-rise-order="1"
+             style="left:15%; top:91.5%; width:170px; height:50px; --pz:.9px; --settle:-26deg;">
+          <div class="riser">
+            <svg class="art" viewBox="0 0 170 50" aria-hidden="true">
+              <path d="M4,48 Q34,20 80,26 Q126,16 166,48 Z" fill="#c3ccd4"/>
+              <path d="M10,48 Q42,29 84,33 Q128,25 160,48" fill="none" stroke="rgba(36,50,82,.22)" stroke-width="2.6" transform="translate(0,1.8)"/>
+              <path d="M10,48 Q42,29 84,33 Q128,25 160,48 Z" fill="#d9dfda"/>
+              <path d="M20,48 Q54,37 88,40 Q126,34 150,48" fill="none" stroke="rgba(36,50,82,.2)" stroke-width="2.4" transform="translate(0,1.6)"/>
+              <path d="M20,48 Q54,37 88,40 Q126,34 150,48 Z" fill="#e9e8da"/>
+              <path d="M44,38 Q56,33 68,37 M100,34 Q112,30 124,34" fill="none" stroke="#aab8c8" stroke-width="2" opacity=".7" stroke-linecap="round"/>
+              <g fill="#fbf6ea"><circle cx="58" cy="29" r="1.3"/><circle cx="96" cy="27" r="1.1"/><circle cx="124" cy="33" r="1.2"/></g>
+              <path d="M8,47 Q85,43 162,47" fill="none" stroke="rgba(36,50,82,.42)" stroke-width="3"/>
+              <path d="M4,48 Q34,20 80,26 Q126,16 166,48" fill="none" stroke="#4a3226" stroke-width="2" stroke-linecap="round"/>
+              <path d="M6,45.8 Q36,21.8 80,27.6" fill="none" stroke="#fbf6ea" stroke-width="2" opacity=".8" stroke-linecap="round"/>
+            </svg>
+          </div>
+        </div>
+
+        <!-- gifts: box + lid as two layers (lid shadows the box), lit lip on the moon side, ribbon bows -->
+        <div class="piece" data-rise-order="2"
+             style="left:58%; top:78.5%; width:78px; height:42px; --pz:.7px;">
+          <div class="riser">
+            <svg class="art" viewBox="0 0 78 42" aria-hidden="true">
+              <ellipse cx="19" cy="39.4" rx="15" ry="3" fill="rgba(36,50,82,.32)"/>
+              <ellipse cx="49" cy="40.4" rx="12.5" ry="2.6" fill="rgba(36,50,82,.32)"/>
+              <ellipse cx="69" cy="40.4" rx="8.4" ry="2.2" fill="rgba(36,50,82,.32)"/>
+              <rect x="6" y="20" width="26" height="19" fill="#b3543f" stroke="#4a3226" stroke-width="2"/>
+              <rect x="25" y="21" width="6.2" height="17.2" fill="#8f3f2e"/>
+              <path d="M7.2,37.6 V21.2" stroke="#d47a62" stroke-width="1.5" opacity=".85"/>
+              <path d="M7.2,22.6 H30.8" stroke="rgba(36,50,82,.35)" stroke-width="2.2"/>
+              <path d="M19,22 V38" stroke="#efe6cf" stroke-width="3.4"/>
+              <path d="M20.3,22.6 V37.6" stroke="#cfc4a8" stroke-width="1"/>
+              <rect x="4" y="15" width="30" height="7" rx="1" fill="#c9684f" stroke="#4a3226" stroke-width="1.6"/>
+              <path d="M5.6,16.6 H32.4" stroke="#e29a84" stroke-width="1.4" opacity=".85"/>
+              <path d="M19,15 V21.6" stroke="#efe6cf" stroke-width="3.4"/>
+              <path d="M19,14 Q13,8.5 10.6,11.8 Q12.6,15 19,14 Z M19,14 Q25,8.5 27.4,11.8 Q25.4,15 19,14 Z" fill="#efe6cf" stroke="#4a3226" stroke-width="1" stroke-linejoin="round"/>
+              <circle cx="19" cy="14" r="2.4" fill="#e0d5ba" stroke="#4a3226" stroke-width="1"/>
+              <rect x="38" y="26" width="22" height="14" fill="#4e7a84" stroke="#4a3226" stroke-width="1.8"/>
+              <rect x="54" y="27" width="5" height="12.2" fill="#3b5f68"/>
+              <path d="M39.2,38.4 V27.2" stroke="#74a2aa" stroke-width="1.3" opacity=".85"/>
+              <path d="M39.2,28.2 H58.8" stroke="rgba(36,50,82,.35)" stroke-width="1.8"/>
+              <path d="M49,27.6 V39" stroke="#e6e1d2" stroke-width="2.6"/>
+              <rect x="36.6" y="22.6" width="24.8" height="5.4" rx="1" fill="#63939c" stroke="#4a3226" stroke-width="1.5"/>
+              <path d="M38,24 H60" stroke="#8db7bd" stroke-width="1.2" opacity=".85"/>
+              <path d="M49,22.6 V27.4" stroke="#e6e1d2" stroke-width="2.6"/>
+              <circle cx="49" cy="21.8" r="2.3" fill="#e6e1d2" stroke="#4a3226" stroke-width="1"/>
+              <rect x="62" y="30" width="14" height="10" fill="#a98a5e" stroke="#4a3226" stroke-width="1.5"/>
+              <rect x="72" y="31" width="3" height="8" fill="#8a704b"/>
+              <path d="M63.2,38.6 V31.2" stroke="#c9ad80" stroke-width="1.2" opacity=".85"/>
+              <path d="M63.2,31.8 H74.8" stroke="rgba(36,50,82,.35)" stroke-width="1.4"/>
+              <path d="M69,31 V39" stroke="#b3543f" stroke-width="2.2"/>
+              <rect x="61" y="27.4" width="16" height="4" rx=".8" fill="#bda071" stroke="#4a3226" stroke-width="1.3"/>
+              <path d="M62.2,28.6 H75.8" stroke="#d8bd90" stroke-width="1.1" opacity=".85"/>
+              <path d="M69,27.4 V30.8" stroke="#b3543f" stroke-width="2.2"/>
+            </svg>
+          </div>
+        </div>
+
+        <!-- elves: printed by elfArt() (lit side faces the moon; variants: gift / reach / wave) -->
+        <div class="piece" data-rise-order="3"
+             style="left:42.5%; top:78%; width:56px; height:66px; --pz:.8px;">
+          <div class="riser" data-art="elf" data-variant="gift"></div>
+        </div>
+
+        <!-- lamppost: inked card silhouette, lit lip on the moon side, stone base in two values -->
+        <div class="piece" data-rise-order="4"
+             style="left:68.5%; top:77%; width:36px; height:96px; --pz:1px;">
+          <div class="riser">
+            <svg class="art" viewBox="0 0 36 96" aria-hidden="true">
+              <circle class="lamp-halo" cx="18" cy="23" r="18" fill="rgba(255,201,120,.3)"/>
+              <path d="M8,94 L10,86 L26,86 L28,94 Z" fill="#55657a" stroke="#4a3226" stroke-width="1.5" stroke-linejoin="round"/>
+              <path d="M9.6,92.8 L11.2,87.3 L18,87.3 L18,92.8 Z" fill="#73869c"/>
+              <rect x="15.6" y="33" width="4.8" height="54" fill="#3a4a5e" stroke="#4a3226" stroke-width="1.2"/>
+              <path d="M16.9,34.6 V85.4" stroke="#7d93ad" stroke-width="1.1" opacity=".85"/>
+              <circle cx="18" cy="3.6" r="2" fill="#4a3226"/>
+              <path d="M8,12.4 L18,4.4 L28,12.4 Z" fill="#4a3226" stroke="#4a3226" stroke-width="1" stroke-linejoin="round"/>
+              <path d="M9,11.4 L18,4.8" stroke="#8a7350" stroke-width="1.4" stroke-linecap="round"/>
+              <path d="M11.4,11 Q18,7.4 24.6,11 L23.4,12.2 L12.6,12.2 Z" fill="#f1ecdc"/>
+              <rect x="9" y="12" width="18" height="22" rx="3" fill="#4a3226" stroke="#4a3226" stroke-width="1"/>
+              <rect x="11.6" y="14.6" width="12.8" height="16.8" rx="1.5" fill="#ffc978"/>
+              <rect x="13.2" y="16.2" width="9.6" height="13.6" rx="1" fill="#ffe9ad" opacity=".7"/>
+              <path d="M17.4,14.8 V31.2" stroke="#4a3226" stroke-width="1"/>
+            </svg>
+          </div>
+        </div>
+
+        <!-- hero: big tree, slotted cross (two planes at 72 deg) -->
+        <div class="piece piece-tappable" id="treePiece" data-rise-order="5" role="button" tabindex="0"
+             aria-label="聖誕樹：點一下開燈或關燈"
+             style="left:50%; top:76%; width:230px; height:380px; --pz:1.1px;">
+          <div class="riser">
+            <div class="tree-plane" data-tree-plane></div>
+          </div>
+        </div>
+
+        <div class="piece" data-rise-order="6"
+             style="left:56.5%; top:74.5%; width:56px; height:66px; --pz:1.2px;">
+          <div class="riser" data-art="elf" data-variant="reach"></div>
+        </div>
+
+        <!-- cottage A (folded volume): clapboard gable front + receding side + leaning roof + chimney.
+             Printed by cottageAArt(); variants: door-right / door-left.
+             .sway wraps riser + chimney so the idle sway (once the pieces settle) moves the whole cottage
+             while the riser's hinge rise stays untouched; --sway-* gives each cottage its own turn -->
+        <div class="piece" data-rise-order="7"
+             style="left:79%; top:68%; width:150px; height:210px; --pz:1.3px;">
+          <div class="cottage" style="position:absolute; inset:0; transform-style:preserve-3d; -webkit-transform-style:preserve-3d;">
+            <div class="sway" style="--sway-deg:5.5deg; --sway-s:4.8s; --sway-delay:.3s">
+              <div class="riser" data-rise-root data-art="cottage-a" data-variant="door-right">
+                <div class="smoke"><i class="puff"></i><i class="puff puff-2"></i></div>
+              </div>
+              <div class="sub cottage-chimney">
+                <svg class="art" viewBox="0 0 22 30" aria-hidden="true">
+                <path d="M0,3.4 Q5,.4 11,2.4 Q17,4.6 22,2.6 L22,4 L0,4 Z" fill="#e6e1d2"/>
+                <rect x="4" y="6" width="14" height="24" fill="#5f4534" stroke="#4a3226" stroke-width="2"/>
+                <path d="M5.4,8 V28.6" stroke="#7b5b45" stroke-width="1.4"/>
+                <path d="M12,7 V29" stroke="#43301f" stroke-width="1" opacity=".55"/>
+                <rect x="0" y="3" width="22" height="7" fill="#4a3226"/>
+                <path d="M1,4.2 H21" stroke="#7d6748" stroke-width="1.2"/>
+                <path d="M.8,3.2 Q5,.6 11,2.6" fill="none" stroke="#fbf6ea" stroke-width="1.2" stroke-linecap="round"/>
+              </svg>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="piece" data-rise-order="8"
+             style="left:27%; top:70.5%; width:56px; height:66px; --pz:1.4px;">
+          <div class="riser" data-art="elf" data-variant="wave"></div>
+        </div>
+
+        <div class="piece" data-rise-order="9"
+             style="left:19%; top:69%; width:150px; height:210px; --pz:1.5px;">
+          <div class="cottage" style="position:absolute; inset:0; transform-style:preserve-3d; -webkit-transform-style:preserve-3d;">
+            <div class="sway" style="--sway-deg:-6deg; --sway-s:5.6s; --sway-delay:1.4s">
+              <div class="riser" data-rise-root data-art="cottage-a" data-variant="door-left">
+                <div class="smoke"><i class="puff"></i><i class="puff puff-2"></i></div>
+              </div>
+              <div class="sub cottage-chimney chimney-left">
+                <svg class="art" viewBox="0 0 22 30" aria-hidden="true">
+                <path d="M0,3.4 Q5,.4 11,2.4 Q17,4.6 22,2.6 L22,4 L0,4 Z" fill="#e6e1d2"/>
+                <rect x="4" y="6" width="14" height="24" fill="#5f4534" stroke="#4a3226" stroke-width="2"/>
+                <path d="M5.4,8 V28.6" stroke="#7b5b45" stroke-width="1.4"/>
+                <path d="M12,7 V29" stroke="#43301f" stroke-width="1" opacity=".55"/>
+                <rect x="0" y="3" width="22" height="7" fill="#4a3226"/>
+                <path d="M1,4.2 H21" stroke="#7d6748" stroke-width="1.2"/>
+                <path d="M.8,3.2 Q5,.6 11,2.6" fill="none" stroke="#fbf6ea" stroke-width="1.2" stroke-linecap="round"/>
+              </svg>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- far cottages B (backdrop standees). Printed by cottageBArt();
+             variants: pair (two windows) / single / round (no stamped repeats) -->
+        <div class="piece" data-rise-order="10"
+             style="left:33.5%; top:63.5%; width:120px; height:124px; --pz:1.6px;">
+          <div class="sway" style="--sway-deg:5deg; --sway-s:4.3s; --sway-delay:.9s">
+            <div class="riser" data-art="cottage-b" data-variant="pair"></div>
+          </div>
+        </div>
+
+        <div class="piece blur-far" data-rise-order="11"
+             style="left:8.5%; top:55%; width:104px; height:106px; --pz:1.7px; --settle:-34deg;">
+          <div class="sway" style="--sway-deg:-4deg; --sway-s:5.1s; --sway-delay:1.9s">
+            <div class="riser" data-art="cottage-b" data-variant="single"></div>
+          </div>
+        </div>
+
+        <div class="piece blur-far" data-rise-order="12"
+             style="left:91%; top:54%; width:104px; height:106px; --pz:1.8px; --settle:-34deg;">
+          <div class="sway" style="--sway-deg:4.5deg; --sway-s:4.5s; --sway-delay:.1s">
+            <div class="riser" data-art="cottage-b" data-variant="round"></div>
+          </div>
+        </div>
+
+      </div><!-- /scene -->
+    </div><!-- /page-back -->
+
+    <div class="cover" id="cover" role="button" tabindex="0" aria-label="打開賀卡">
+      <div class="cover-face">
+        <svg class="wreath" id="wreathSvg" viewBox="0 0 150 150" aria-hidden="true"></svg>
+        <div class="foil-title">Merry Christmas</div>
+        <div class="cover-hint">點一下打開 ✨</div>
+      </div>
+      <div class="cover-inner"></div>
+    </div>
+
+  </div><!-- /book -->
+</div><!-- /stage -->
+
+<div class="sky-soften"></div>
+<div class="snow-clip"><div class="snowfall" id="snowfall"></div></div>
+<div class="spark-layer" id="sparkLayer"></div>
+<div class="greeting" id="greeting"></div>
+
+<div class="ui" id="ui">
+  <button id="btn-lights" aria-pressed="false">樹燈：熄</button>
+  <button id="btn-snow" aria-pressed="true">雪：落</button>
+  <button id="btn-sound" aria-pressed="true">有聲</button>
+</div>
+<button class="replay" id="btn-replay">重播 ▶</button>
+
+<div class="fatal-fallback" id="fatalFallback">
+  <div>這張賀卡需要較新的瀏覽器才能開啟。<br>請重新整理，或改用 Chrome / Safari。</div>
+</div>
+
+<noscript>
+  <div style="position:fixed; inset:0; z-index:70; display:flex; align-items:center; justify-content:center; background:#0e1822; color:#f3e5cf;">
+    需要開啟 JavaScript 才能看到這張賀卡 ✨
+  </div>
+</noscript>
+
+<!-- Music: "Silent Night (Lo-Fi)" by HoliznaCC0 — CC0 1.0 Universal (public domain dedication).
+     Source: https://freemusicarchive.org/music/holiznacc0/a-lo-fi-christmas-special/silent-night-lo-fi/
+     First 16 s trimmed (spoken intro), re-encoded to 128 kbps. -->
+<audio id="card-music" src="vendor/audio/silent-night-lofi.mp3" loop preload="auto"></audio>
+
+<script>
+/* ══════════════ TEXT CONSTANTS（改這裡就能換收件人與祝語）══════════════ */
+const RECIPIENT_NAME = "";
+const GREETING = "Merry Christmas & Happy New Year ✨ 願這個冬天為你帶來溫暖與魔法";
+const SIGNATURE = "";
+/* ═════════════════════════════════════════════════════════════════════ */
+
+/* performance timing (ms) */
+const PERFORMANCE_BASE_MS = 160;   // pieces start while the cover is still sweeping
+const RISE_STAGGER_MS = 85;        // nearest-first stagger
+const FOLD_STAGGER_MS = 55;        // reversed stagger on fold-down
+const SETTLE_WAIT_MS = 2450;       // pieces settled -> greeting
+const UI_READY_WAIT_MS = 3600;     // greeting visible -> controls & replay
+const REFOLD_WAIT_MS = 1750;       // folded flat + cover shut -> reopen
+const MUSIC_BASE_VOLUME = 0.9;
+const MUSIC_SEAM_FADE_S = 1.4;
+/* three depth bands, far to near. Fall speed = 108 vh / fall seconds, about 34-59 px/s on a phone;
+   far dots are small, slow and crisp, near dots larger, softer and quicker, all drifting on a breeze.
+   A dot's size is a random 3-5x of FLAKE_BASE_PX, nudged by its band's sizeFactor: ~5-16 px on a phone */
+const FLAKE_BANDS = [
+  { name: 'far',  share: .36, sizeFactor: .7,  minFallS: 22,   maxFallS: 27,   swayPx: 5,  minSwayS: 3.4, maxSwayS: 5,   opacityMin: .6,  opacityMax: .8 },
+  { name: 'mid',  share: .4,  sizeFactor: 1,   minFallS: 17.5, maxFallS: 21.5, swayPx: 9,  minSwayS: 2.8, maxSwayS: 4.2, opacityMin: .72, opacityMax: .92 },
+  { name: 'near', share: .24, sizeFactor: 1.25, minFallS: 15.5, maxFallS: 17.5, swayPx: 14, minSwayS: 2.4, maxSwayS: 3.6, opacityMin: .86, opacityMax: 1 },
+];
+const FLAKE_BASE_PX = 2.5;
+const FLAKE_SIZE_SCALE_MIN = 3;    // each dot's random size multiplier
+const FLAKE_SIZE_SCALE_MAX = 5;
+const FLAKE_COUNT = 120;
+const AUDIO_ERROR_CODE = 'christmas-card/audio';
+
+const bookEl = document.getElementById('book');
+const sceneEl = document.getElementById('scene');
+const coverEl = document.getElementById('cover');
+const greetingEl = document.getElementById('greeting');
+const treePieceEl = document.getElementById('treePiece');
+const snowfallEl = document.getElementById('snowfall');
+const sparkLayerEl = document.getElementById('sparkLayer');
+const btnLights = document.getElementById('btn-lights');
+const btnSnow = document.getElementById('btn-snow');
+const btnSound = document.getElementById('btn-sound');
+const btnReplay = document.getElementById('btn-replay');
+const audioElement = document.getElementById('card-music');
+const fatalFallbackEl = document.getElementById('fatalFallback');
+
+const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+let cardPhase = 'closed';          // closed | opening | open | refolding
+let treeLit = false;
+let soundEnabled = true;
+let audioUnavailable = false;
+let audioTickId = 0;
+let lastAudioTime = 0;
+let soundButtonHidden = false;
+let santaAnimation = null;
+let santaFlyEl = null;
+
+/* deterministic layout rng (stable star field) */
+function makeSeededRng(seedValue){
+  let state = seedValue >>> 0;
+  return function nextRandom(){
+    state += 0x6D2B79F5;
+    let mixed = Math.imul(state ^ (state >>> 15), 1 | state);
+    mixed ^= mixed + Math.imul(mixed ^ (mixed >>> 7), 61 | mixed);
+    return ((mixed ^ (mixed >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/* ---------- greeting from constants ---------- */
+function renderGreeting(){
+  while (greetingEl.firstChild) greetingEl.removeChild(greetingEl.firstChild);
+  const lines = [];
+  if (RECIPIENT_NAME.trim()) lines.push(['greet-name', '親愛的 ' + RECIPIENT_NAME.trim()]);
+  if (GREETING.trim()) lines.push(['greet-line', GREETING.trim()]);
+  if (SIGNATURE.trim()) lines.push(['greet-sign', SIGNATURE.trim()]);
+  for (const [className, text] of lines){
+    const lineEl = document.createElement('p');
+    lineEl.className = className;
+    lineEl.textContent = text;
+    greetingEl.appendChild(lineEl);
+  }
+}
+
+/* ---------- ambience builders ---------- */
+function buildStars(){
+  const starsHost = document.getElementById('stars');
+  if (!starsHost) return;
+  const starRng = makeSeededRng(11);
+  /* three printed sizes: pin-prick dots, small dots and a few four-point paper stars; each twinkles
+     in its own band. Positions are rejection-sampled off the moon disc */
+  for (let starIndex = 0; starIndex < 46; starIndex++){
+    let starLeft, starTop;
+    do {
+      starLeft = 1.5 + starRng() * 97;
+      starTop = 1 + starRng() * 41;
+    } while (Math.pow((starLeft - 20.5) / 10, 2) + Math.pow((starTop - 11) / 5.4, 2) < 1);
+    const starKind = starRng();
+    const starSize = starKind > .9 ? 7.5 + starRng() * 2.5 : starKind > .55 ? 2 + starRng() * .8 : 1.2 + starRng() * .6;
+    const dot = document.createElement('i');
+    dot.className = starKind > .9 ? 'star-dot star-big' : 'star-dot';
+    dot.style.width = starSize.toFixed(1) + 'px';
+    dot.style.height = starSize.toFixed(1) + 'px';
+    dot.style.left = starLeft.toFixed(1) + '%';
+    dot.style.top = starTop.toFixed(1) + '%';
+    dot.style.animationDuration = (2.4 + starRng() * 4.6).toFixed(1) + 's';
+    dot.style.animationDelay = (-starRng() * 6).toFixed(1) + 's';
+    dot.style.setProperty('--star-dim', starKind > .9 ? '.55' : (.14 + starRng() * .3).toFixed(2));
+    dot.style.setProperty('--star-lit', (.7 + starRng() * .3).toFixed(2));
+    starsHost.appendChild(dot);
+  }
+}
+
+/* ---------- aurora: two tissue curtains on the sky page ----------
+   A curtain is a bright hem line with a translucent body above it, two fainter strands higher up (the
+   folds of the curtain) and sparse rays that thin out as they rise. Flat inks, no blur: the light is
+   value steps (pale mint lip / green body / deep teal underside), so it stays matte paper.
+   Hem + strands live in one svg and the rays in another, so CSS can slide them against each other. */
+const AURORA_CURTAINS = [
+  /* hem: baseY / lift / crestX / spread / ripple / phase / tilt; then thickness, ray reach, wash, inks */
+  { key: 'a', baseY: 238, lift: 52, crestX: 255, spread: 150, ripple: 7, phase: .4, tilt: -.02,
+    thickness: 9, rayMin: 26, rayMax: 108, wash: 62, ink: '127,214,178', bandAlpha: .32, lipAlpha: .72, rayAlpha: .42 },
+  { key: 'b', baseY: 146, lift: 26, crestX: 70, spread: 170, ripple: 5, phase: 2.1, tilt: -.03,
+    thickness: 6, rayMin: 18, rayMax: 66, wash: 40, ink: '95,184,168', bandAlpha: .2, lipAlpha: .5, rayAlpha: .3 },
+];
+
+/* the curtain's hem: a broad swell across the sky with a slow ripple, never a straight line */
+function auroraHemY(curtain, x){
+  const crestOffset = (x - curtain.crestX) / curtain.spread;
+  return curtain.baseY + curtain.tilt * x - curtain.lift * Math.exp(-crestOffset * crestOffset) +
+    curtain.ripple * Math.sin(x / 70 + curtain.phase);
+}
+
+/* a line parallel to the hem, `rise` above it, with its own slower ripple */
+function auroraStrand(curtain, rise, rippleScale, phaseShift){
+  let strand = '';
+  for (let x = -28; x <= 436; x += 8){
+    strand += (strand ? 'L' : 'M') + x + ',' +
+      tenths(auroraHemY(curtain, x) - rise + curtain.ripple * rippleScale * Math.sin(x / 95 + curtain.phase + phaseShift));
+  }
+  return strand;
+}
+
+function auroraGradientDefs(){
+  let defs = '<defs>';
+  for (const curtain of AURORA_CURTAINS){
+    defs += '<linearGradient id="aur-fade-' + curtain.key + '" x1="0" y1="1" x2="0" y2="0">' +
+      '<stop offset="0" stop-color="rgb(' + curtain.ink + ')" stop-opacity="1"/>' +
+      '<stop offset=".45" stop-color="rgb(' + curtain.ink + ')" stop-opacity=".45"/>' +
+      '<stop offset="1" stop-color="rgb(' + curtain.ink + ')" stop-opacity="0"/>' +
+      '</linearGradient>';
+  }
+  return defs + '</defs>';
+}
+
+function buildAuroraRays(curtain, rayRng, otherKey){
+  /* a faint wash gives the curtain its body above the hem */
+  let washTop = '', washBottom = '';
+  for (let x = -28; x <= 436; x += 8){
+    const bodyTop = auroraHemY(curtain, x) - curtain.thickness;
+    const washHeight = curtain.wash * (.55 + .45 * (.5 + .5 * Math.sin(x / 120 + curtain.phase)));
+    washTop += (washTop ? 'L' : 'M') + x + ',' + tenths(bodyTop - washHeight);
+    washBottom = 'L' + x + ',' + tenths(bodyTop) + washBottom;
+  }
+  /* sparse, unevenly spaced rays that gather in clusters: each narrows and fades as it rises */
+  let rays = '';
+  for (let x = -24; x < 432; x += 11 + rayRng() * 20){
+    const cluster = (.5 + .5 * Math.sin(x / 57 + 1.1)) * (.5 + .5 * Math.sin(x / 23 + .7));
+    const footY = auroraHemY(curtain, x) - curtain.thickness * .7;
+    const rayHeight = curtain.rayMin + (curtain.rayMax - curtain.rayMin) * cluster * (.55 + .45 * rayRng());
+    const rayWidth = 3.4 + 5 * rayRng();
+    const lean = (rayRng() - .5) * .34 * rayHeight;
+    const rayTop = footY - rayHeight;
+    const rayOpacity = curtain.rayAlpha * (.25 + .75 * cluster) * (.7 + .3 * rayRng());
+    const rayInk = rayRng() < .72 ? curtain.key : otherKey;
+    rays += '<path d="M' + tenths(x) + ',' + tenths(footY) +
+      'L' + tenths(x + lean) + ',' + tenths(rayTop) +
+      'L' + tenths(x + lean + rayWidth * .55) + ',' + tenths(rayTop) +
+      'L' + tenths(x + rayWidth) + ',' + tenths(footY) + 'Z" fill="url(#aur-fade-' + rayInk + ')" opacity="' + rayOpacity.toFixed(2) + '"/>';
+  }
+  return '<path d="' + washTop + washBottom + 'Z" fill="rgba(' + curtain.ink + ',.07)"/>' + rays;
+}
+
+function buildAuroraBand(curtain){
+  let bodyTop = '', bodyMid = '', hemLine = '', hemBack = '';
+  for (let x = -28; x <= 436; x += 8){
+    const hemY = tenths(auroraHemY(curtain, x));
+    bodyTop += (bodyTop ? 'L' : 'M') + x + ',' + tenths(auroraHemY(curtain, x) - curtain.thickness);
+    bodyMid += (bodyMid ? 'L' : 'M') + x + ',' + tenths(auroraHemY(curtain, x) - curtain.thickness * .5);
+    hemLine += (hemLine ? 'L' : 'M') + x + ',' + hemY;
+    hemBack = 'L' + x + ',' + hemY + hemBack;
+  }
+  const ink = curtain.ink;
+  /* back to front: the two fold strands, the body (brighter near the hem), the teal underside the hem
+     casts on the sky, and the pale hem lip itself */
+  return '<path d="' + auroraStrand(curtain, curtain.thickness + 19, .9, 1.9) + '" fill="none" stroke="rgba(' + ink + ',' + tenths(curtain.bandAlpha * .45) + ')" stroke-width="3.6" stroke-linecap="round"/>' +
+    '<path d="' + auroraStrand(curtain, curtain.thickness + 7, .6, .8) + '" fill="none" stroke="rgba(' + ink + ',' + tenths(curtain.bandAlpha * .8) + ')" stroke-width="5" stroke-linecap="round"/>' +
+    '<path d="' + bodyTop + hemBack + 'Z" fill="rgba(' + ink + ',' + curtain.bandAlpha + ')"/>' +
+    '<path d="' + bodyMid + hemBack + 'Z" fill="rgba(196,242,216,' + tenths(curtain.bandAlpha * .55) + ')"/>' +
+    '<path d="' + hemLine + '" fill="none" stroke="rgba(30,96,92,.36)" stroke-width="3.2" stroke-linecap="round" transform="translate(0,2.4)"/>' +
+    '<path d="' + hemLine + '" fill="none" stroke="rgba(214,248,228,' + curtain.lipAlpha + ')" stroke-width="2.4" stroke-linecap="round"/>';
+}
+
+function buildAurora(){
+  let defsAdded = false;
+  for (const curtain of AURORA_CURTAINS){
+    const otherKey = curtain.key === 'a' ? 'b' : 'a';
+    const raysSvg = document.querySelector('.aur-rays-' + curtain.key);
+    const bandSvg = document.querySelector('.aur-band-' + curtain.key);
+    if (!raysSvg || !bandSvg) return;
+    const rayRng = makeSeededRng(curtain.key === 'a' ? 5 : 9);
+    raysSvg.innerHTML = (defsAdded ? '' : auroraGradientDefs()) + buildAuroraRays(curtain, rayRng, otherKey);
+    bandSvg.innerHTML = buildAuroraBand(curtain);
+    defsAdded = true;
+  }
+}
+
+function buildSnowfall(){
+  if (reducedMotionQuery.matches) return;      // reduced motion: still scene
+  for (let flakeIndex = 0; flakeIndex < FLAKE_COUNT; flakeIndex++){
+    /* band by position in the pool, so far dots are built (and painted) first and near dots last */
+    const poolPosition = (flakeIndex + .5) / FLAKE_COUNT;
+    let band = FLAKE_BANDS[FLAKE_BANDS.length - 1], shareSum = 0;
+    for (let bandIndex = 0; bandIndex < FLAKE_BANDS.length; bandIndex++){
+      shareSum += FLAKE_BANDS[bandIndex].share;
+      if (poolPosition < shareSum){ band = FLAKE_BANDS[bandIndex]; break; }
+    }
+    const flake = document.createElement('i');
+    flake.className = 'flake flake-' + band.name;
+    const flakeSize = FLAKE_BASE_PX * band.sizeFactor *
+      (FLAKE_SIZE_SCALE_MIN + Math.random() * (FLAKE_SIZE_SCALE_MAX - FLAKE_SIZE_SCALE_MIN));
+    flake.style.left = (Math.random() * 104 - 8).toFixed(1) + '%';     // spawns past the left edge: the breeze carries it right
+    flake.style.width = flakeSize.toFixed(1) + 'px';
+    flake.style.height = flakeSize.toFixed(1) + 'px';
+    flake.style.opacity = (band.opacityMin + Math.random() * (band.opacityMax - band.opacityMin)).toFixed(2);
+    /* a gentle breeze: every dot drifts sideways as it falls, mostly to the right */
+    flake.style.setProperty('--drift-x', (Math.random() * 100 - 30).toFixed(0) + 'px');
+    const fallSeconds = band.minFallS + Math.random() * (band.maxFallS - band.minFallS);
+    flake.style.animationDuration = fallSeconds.toFixed(1) + 's';
+    flake.style.animationDelay = (-Math.random() * fallSeconds).toFixed(1) + 's';   // field starts mid-fall
+    const flakeBody = document.createElement('i');
+    flakeBody.className = 'flake-body';
+    flakeBody.style.setProperty('--sway', band.swayPx + 'px');
+    flakeBody.style.animationDuration = (band.minSwayS + Math.random() * (band.maxSwayS - band.minSwayS)).toFixed(1) + 's';
+    flakeBody.style.animationDelay = (-Math.random() * 4).toFixed(1) + 's';
+    flake.appendChild(flakeBody);
+    snowfallEl.appendChild(flake);
+  }
+}
+
+function buildWreath(){
+  const wreathSvg = document.getElementById('wreathSvg');
+  if (!wreathSvg) return;
+  const svgNs = 'http://www.w3.org/2000/svg';
+  const artGroup = document.createElementNS(svgNs, 'g');
+  artGroup.setAttribute('id', 'wreathArt');
+  const leafRng = makeSeededRng(21);
+  const leafTones = ['#2f5244', '#3d6b58', '#468067'];
+  for (let leafIndex = 0; leafIndex < 16; leafIndex++){
+    const angleDeg = leafIndex * 22.5;
+    const leaf = document.createElementNS(svgNs, 'ellipse');
+    leaf.setAttribute('cx', (75 + 52 * Math.cos(angleDeg * Math.PI / 180)).toFixed(1));
+    leaf.setAttribute('cy', (78 + 52 * Math.sin(angleDeg * Math.PI / 180)).toFixed(1));
+    leaf.setAttribute('rx', '11');
+    leaf.setAttribute('ry', '4.2');
+    leaf.setAttribute('transform', 'rotate(' + (angleDeg + 90) + ' ' +
+      (75 + 52 * Math.cos(angleDeg * Math.PI / 180)).toFixed(1) + ' ' +
+      (78 + 52 * Math.sin(angleDeg * Math.PI / 180)).toFixed(1) + ')');
+    leaf.setAttribute('fill', leafTones[leafIndex % 3]);
+    artGroup.appendChild(leaf);
+  }
+  for (let berryIndex = 0; berryIndex < 7; berryIndex++){
+    const angleDeg = berryIndex * 51 + 11;
+    const berry = document.createElementNS(svgNs, 'circle');
+    berry.setAttribute('cx', (75 + 52 * Math.cos(angleDeg * Math.PI / 180)).toFixed(1));
+    berry.setAttribute('cy', (78 + 52 * Math.sin(angleDeg * Math.PI / 180)).toFixed(1));
+    berry.setAttribute('r', (2.4 + leafRng()).toFixed(1));
+    berry.setAttribute('fill', '#b3543f');
+    artGroup.appendChild(berry);
+  }
+  /* bow at the bottom of the ring */
+  const bow = document.createElementNS(svgNs, 'path');
+  bow.setAttribute('d', 'M75,132 L62,140 L64,128 Z M75,132 L88,140 L86,128 Z');
+  bow.setAttribute('fill', '#a84a38');
+  artGroup.appendChild(bow);
+  const knot = document.createElementNS(svgNs, 'circle');
+  knot.setAttribute('cx', '75'); knot.setAttribute('cy', '132'); knot.setAttribute('r', '4');
+  knot.setAttribute('fill', '#b3543f');
+  artGroup.appendChild(knot);
+
+  const defs = document.createElementNS(svgNs, 'defs');
+  defs.appendChild(artGroup);
+  wreathSvg.appendChild(defs);
+  /* emboss: dark press-shadow below, pale catch above */
+  const embossDark = document.createElementNS(svgNs, 'use');
+  embossDark.setAttribute('href', '#wreathArt');
+  embossDark.setAttribute('transform', 'translate(1.6,1.8)');
+  embossDark.setAttribute('opacity', '.3');
+  const embossLight = document.createElementNS(svgNs, 'use');
+  embossLight.setAttribute('href', '#wreathArt');
+  embossLight.setAttribute('transform', 'translate(-0.8,-0.8)');
+  embossLight.setAttribute('opacity', '.4');
+  wreathSvg.appendChild(embossDark);
+  wreathSvg.appendChild(embossLight);
+}
+
+/* ---------- print helpers (plain SVG markup, no libraries) ---------- */
+/* a number with at most one decimal: keeps generated path data short */
+function tenths(value){
+  return String(Math.round(value * 10) / 10);
+}
+
+/* radius of an arc that bows `bulge` deep across a `chord` */
+function bowRadius(chord, bulge){
+  return (chord * chord / 4 + bulge * bulge) / (2 * bulge);
+}
+
+/* five-point star as a points list (first tip straight up) */
+function starPoints(centerX, centerY, outerRadius, innerRadius){
+  let points = '';
+  for (let tipIndex = 0; tipIndex < 10; tipIndex++){
+    const radius = tipIndex % 2 === 0 ? outerRadius : innerRadius;
+    const angle = -Math.PI / 2 + tipIndex * Math.PI / 5;
+    points += (tipIndex ? ' ' : '') + tenths(centerX + radius * Math.cos(angle)) + ',' + tenths(centerY + radius * Math.sin(angle));
+  }
+  return points;
+}
+
+/* a paper bauble: accent disc with an inked cut edge, a cap, an inner shade and a glint */
+function baubleMark(centerX, centerY, ink, shadeInk){
+  return '<g stroke="#4a3226" stroke-width="1">' +
+    '<rect x="' + tenths(centerX - 1.4) + '" y="' + tenths(centerY - 7.4) + '" width="2.8" height="2.6" rx=".6" fill="#d9a441"/>' +
+    '<circle cx="' + tenths(centerX) + '" cy="' + tenths(centerY) + '" r="5.2" fill="' + ink + '"/>' +
+    '</g>' +
+    '<path d="M' + tenths(centerX - 3.2) + ',' + tenths(centerY + 1.8) + 'a3.7 3.7 0 0 0 6.4 0" fill="none" stroke="' + shadeInk + '" stroke-width="1.3" opacity=".55"/>' +
+    '<circle cx="' + tenths(centerX - 1.6) + '" cy="' + tenths(centerY - 1.7) + '" r="1.5" fill="#fff6df"/>';
+}
+
+/* ---------- hero: the big tree, a layered tier card ----------
+   Built bottom to top, so every tier lies in front of the one below and drops its shadow on it.
+   A tier is a card with a scalloped hem: base sheet -> shade on the right slope -> two lighter bough
+   fringes (shadow + lip each) -> snow lying on the hem -> ornaments hanging from the hem tips.
+   The key (paper moon) sits upper-left: lips face it, shade falls lower-right. */
+const TREE_TIERS = [
+  /* apexY, baseY, halfWidth; inks: hem sheet / bough fringe / bough lip (lighter toward the top) */
+  { apexY: 58,  baseY: 128, halfWidth: 43, hemInk: '#4e8a6c', boughInk: '#679e82', lipInk: '#a9d2bd' },
+  { apexY: 106, baseY: 188, halfWidth: 57, hemInk: '#468067', boughInk: '#5f947d', lipInk: '#9fc9b5' },
+  { apexY: 160, baseY: 250, halfWidth: 73, hemInk: '#3d6b58', boughInk: '#567f6e', lipInk: '#93bdaa' },
+  { apexY: 216, baseY: 314, halfWidth: 92, hemInk: '#35594a', boughInk: '#4e7260', lipInk: '#86ae9a' },
+];
+/* bauble accents with their inner-shade ink: red, amber, cream, teal */
+const BAUBLE_INKS = [['#b3543f', '#7f3426'], ['#d9a441', '#a8782c'], ['#e6e1d2', '#b3ad99'], ['#4e7a84', '#35565e']];
+
+/* a lighter bough fringe across the tier: scalloped lower edge, wavy top, shadow under, lips on the
+   left half of every lobe (the side that faces the moon) */
+function treeBoughFringe(tier, heightFraction){
+  const fringeY = tier.baseY - heightFraction * (tier.baseY - tier.apexY);
+  const fringeHalf = tier.halfWidth * (1 - heightFraction) - 5;
+  const lobeCount = Math.max(2, Math.round(fringeHalf * 2 / 27));
+  const lobeWidth = fringeHalf * 2 / lobeCount;
+  const lobeDepth = lobeWidth * .38;
+  const lobeRadius = bowRadius(lobeWidth, lobeDepth);
+  const leftX = 115 - fringeHalf, rightX = 115 + fringeHalf;
+  let fringeLine = 'M' + tenths(leftX) + ',' + tenths(fringeY);
+  let fringeLip = '';
+  for (let lobeIndex = 0; lobeIndex < lobeCount; lobeIndex++){
+    fringeLine += 'a' + tenths(lobeRadius) + ',' + tenths(lobeRadius) + ' 0 0 0 ' + tenths(lobeWidth) + ',0';
+    fringeLip += 'M' + tenths(leftX + lobeIndex * lobeWidth) + ',' + tenths(fringeY) +
+      'a' + tenths(lobeRadius) + ',' + tenths(lobeRadius) + ' 0 0 0 ' + tenths(lobeWidth / 2) + ',' + tenths(lobeDepth);
+  }
+  /* a shallow wave for the top edge: no straight cut shows across the tier */
+  const waveSpan = fringeHalf * 2 / 3;
+  let topEdge = 'L' + tenths(rightX) + ',' + tenths(fringeY - 9);
+  for (let waveIndex = 0; waveIndex < 3; waveIndex++){
+    const fromX = rightX - waveIndex * waveSpan;
+    topEdge += 'Q' + tenths(fromX - waveSpan / 2) + ',' + tenths(fringeY - 12) + ' ' + tenths(fromX - waveSpan) + ',' + tenths(fringeY - 9);
+  }
+  return '<path d="' + fringeLine + '" fill="none" stroke="rgba(30,42,60,.26)" stroke-width="2.6" stroke-linecap="round" transform="translate(0,2.2)"/>' +
+    '<path d="' + fringeLine + topEdge + 'Z" fill="' + tier.boughInk + '"/>' +
+    '<path d="' + fringeLip + '" fill="none" stroke="' + tier.lipInk + '" stroke-width="1.3" stroke-linecap="round" opacity=".75"/>';
+}
+
+function buildTreePlaneArt(){
+  const treePlane = document.querySelector('[data-tree-plane]');
+  if (!treePlane) return;
+  let tierArt = '';
+  for (let tierIndex = TREE_TIERS.length - 1; tierIndex >= 0; tierIndex--){
+    tierArt += treeTierArt(TREE_TIERS[tierIndex], tierIndex);
+  }
+  treePlane.innerHTML = '<svg class="art" viewBox="0 0 230 380" aria-hidden="true">' +
+    treeTrunkArt() + tierArt + treeStarArt() + '</svg>';
+}
+
+function treeTierArt(tier, tierIndex){
+  const lobeCount = 4 + tierIndex;                      /* 4..7 hem lobes: the bottom tier is widest */
+  const leftX = 115 - tier.halfWidth, rightX = 115 + tier.halfWidth;
+  const lobeWidth = tier.halfWidth * 2 / lobeCount;
+  const hemDepth = lobeWidth / 2;                       /* semicircular hem lobes */
+  const snowDepth = hemDepth - 4.5;                     /* the snow stops short of the green tips */
+  const snowRadius = bowRadius(lobeWidth, snowDepth);
+  let hemBack = '', hemLip = '', snowLip = '', ornaments = '';
+  let snowFront = 'M' + tenths(leftX) + ',' + tier.baseY;
+  for (let lobeIndex = 0; lobeIndex < lobeCount; lobeIndex++){
+    const lobeX = leftX + lobeIndex * lobeWidth;
+    hemBack += 'a' + tenths(hemDepth) + ',' + tenths(hemDepth) + ' 0 0 1 ' + tenths(-lobeWidth) + ',0';
+    hemLip += 'M' + tenths(lobeX) + ',' + tier.baseY +
+      'a' + tenths(hemDepth) + ',' + tenths(hemDepth) + ' 0 0 0 ' + tenths(lobeWidth / 2) + ',' + tenths(hemDepth);
+    snowFront += 'a' + tenths(snowRadius) + ',' + tenths(snowRadius) + ' 0 0 0 ' + tenths(lobeWidth) + ',0';
+    snowLip += 'M' + tenths(lobeX) + ',' + tier.baseY +
+      'a' + tenths(snowRadius) + ',' + tenths(snowRadius) + ' 0 0 0 ' + tenths(lobeWidth / 2) + ',' + tenths(snowDepth);
+    /* ornaments hang from the hem tips: a bauble and a light bead alternate along each hem */
+    const tipX = lobeX + lobeWidth / 2, tipY = tier.baseY + hemDepth;
+    if (lobeIndex === lobeCount - 1 && tierIndex !== 2) continue;   /* leave one tip bare */
+    if ((lobeIndex + tierIndex + 1) % 2 === 0){
+      const baubleInks = BAUBLE_INKS[(lobeIndex + tierIndex) % BAUBLE_INKS.length];
+      ornaments += baubleMark(tipX, tipY + 3.4, baubleInks[0], baubleInks[1]);
+    } else {
+      ornaments += '<circle class="bulb-halo" cx="' + tenths(tipX) + '" cy="' + tenths(tipY + 3.8) + '" r="9" opacity="0"/>' +
+        '<circle class="bulb" cx="' + tenths(tipX) + '" cy="' + tenths(tipY + 3.8) + '" r="3.2"/>';
+    }
+  }
+  const silhouette = 'M115,' + tier.apexY + 'L' + tenths(rightX) + ',' + tier.baseY + hemBack + 'Z';
+  /* snow on the hem: a wavy top edge; the lit strip and the lip follow the same wave */
+  const snowTopY = tier.baseY - 12, snowWaveSpan = (rightX - leftX) / 3;
+  let snowTop = '', snowTopBack = '';
+  for (let waveIndex = 0; waveIndex < 3; waveIndex++){
+    const fromRight = rightX - waveIndex * snowWaveSpan, fromLeft = leftX + waveIndex * snowWaveSpan;
+    snowTop += 'Q' + tenths(fromRight - snowWaveSpan / 2) + ',' + tenths(snowTopY - 2.5) + ' ' + tenths(fromRight - snowWaveSpan) + ',' + tenths(snowTopY + 1.5);
+    snowTopBack += 'Q' + tenths(fromLeft + snowWaveSpan / 2) + ',' + tenths(snowTopY + 1.5) + ' ' + tenths(fromLeft + snowWaveSpan) + ',' + tenths(snowTopY + 5.5);
+  }
+  const snowWaveStart = 'M' + tenths(rightX) + ',' + tenths(snowTopY + 1.5);
+  return '<path d="' + silhouette + '" fill="rgba(30,42,60,.3)" transform="translate(3,5)"/>' +
+    '<path d="' + silhouette + '" fill="' + tier.hemInk + '"/>' +
+    '<path d="M115,' + tier.apexY + 'L' + tenths(rightX) + ',' + tier.baseY + 'L' + tenths(rightX - tier.halfWidth * .34) + ',' + tier.baseY + 'Z" fill="rgba(30,42,60,.2)"/>' +
+    treeBoughFringe(tier, .34) +
+    treeBoughFringe(tier, .6) +
+    '<path d="' + hemLip + '" fill="none" stroke="' + tier.boughInk + '" stroke-width="1.3" stroke-linecap="round" opacity=".7"/>' +
+    '<path d="' + snowFront + '" fill="none" stroke="rgba(36,50,82,.3)" stroke-width="2.4" stroke-linecap="round" transform="translate(0,2.4)"/>' +
+    '<path d="' + snowFront + 'L' + tenths(rightX) + ',' + tenths(snowTopY + 1.5) + snowTop + 'Z" fill="#e6e1d2"/>' +
+    '<path d="' + snowWaveStart + snowTop + snowTopBack + 'Z" fill="#f1ecdc"/>' +
+    '<path d="' + snowWaveStart + snowTop + '" fill="none" stroke="#fbf6ea" stroke-width="1.4" stroke-linecap="round" opacity=".9"/>' +
+    '<path d="' + snowLip + '" fill="none" stroke="#fbf6ea" stroke-width="1.2" stroke-linecap="round" opacity=".55"/>' +
+    '<path d="' + silhouette + '" fill="none" stroke="#4a3226" stroke-width="2.5" stroke-linejoin="round"/>' +
+    '<path d="M115,' + tier.apexY + 'L' + tenths(leftX) + ',' + tier.baseY + '" fill="none" stroke="#fbf6ea" stroke-width="2" opacity=".5"/>' +
+    ornaments;
+}
+
+/* trunk card: bark strips, lit strip on the moon side, shade on the right, a snow ring at the root */
+function treeTrunkArt(){
+  const outline = 'M139,377 L128,360 L126,296 L104,296 L102,360 L91,377';
+  return '<path d="' + outline + 'Z" fill="#5f4534"/>' +
+    '<path d="M126,298 L128,360 Q132,371 139,377 L124,377 L123,298 Z" fill="#43301f" opacity=".5"/>' +
+    '<path d="M106.4,300 L106.4,373" stroke="#8a6a4e" stroke-width="2.2" opacity=".8"/>' +
+    '<path d="M112,312 l1.6,9 M118.5,336 l-1.2,8 M110,352 l1.2,7 M121,310 l-1,7" stroke="#3f2d1e" stroke-width="1.3" stroke-linecap="round" opacity=".6"/>' +
+    '<path d="M91,377 Q115,363 139,377 Z" fill="#e6e1d2"/>' +
+    '<path d="M95,375 Q108,366.4 121,367.4" fill="none" stroke="#fbf6ea" stroke-width="1.4"/>' +
+    '<path d="' + outline + '" fill="none" stroke="#4a3226" stroke-width="2" stroke-linejoin="round"/>';
+}
+
+/* topper: gold paper star over a paler inner star; the rays and both vellum discs show only when lit */
+function treeStarArt(){
+  let rayPaths = '';
+  for (let rayIndex = 0; rayIndex < 8; rayIndex++){
+    const rayAngle = rayIndex * Math.PI / 4;
+    const rayLength = rayIndex % 2 === 0 ? 31 : 26;
+    const baseX = 115 + 24.5 * Math.cos(rayAngle), baseY = 37 + 24.5 * Math.sin(rayAngle);
+    const acrossX = -Math.sin(rayAngle) * 2.4, acrossY = Math.cos(rayAngle) * 2.4;
+    rayPaths += 'M' + tenths(baseX + acrossX) + ',' + tenths(baseY + acrossY) +
+      'L' + tenths(115 + rayLength * Math.cos(rayAngle)) + ',' + tenths(37 + rayLength * Math.sin(rayAngle)) +
+      'L' + tenths(baseX - acrossX) + ',' + tenths(baseY - acrossY) + 'Z';
+  }
+  return '<g class="star-rays">' + rayPaths + '</g>' +
+    '<circle class="star-halo" cx="115" cy="37" r="29" opacity="0"/>' +
+    '<circle class="star-halo-2" cx="115" cy="37" r="20" opacity="0"/>' +
+    '<polygon class="star-face" points="' + starPoints(115, 37, 22.5, 9.4) + '" stroke="#4a3226" stroke-width="1.5" stroke-linejoin="round"/>' +
+    '<polygon points="' + starPoints(115, 37, 13.4, 5.7) + '" fill="#e5cb86"/>' +
+    '<polygon points="' + starPoints(115, 36.3, 13.4, 5.7) + '" fill="#f6e4ae"/>' +
+    '<circle cx="115" cy="37" r="2" fill="#fff7df"/>';
+}
+
+/* ---------- village prints: cottages and elves (repeated kinds get variants, not stamps) ----------
+   Every print is a small collage back to front: base sheet, structure (clapboards, trim), motifs that
+   contrast with the base (warm panes, wreath, snow), each layer with a short navy shadow under it and
+   a pale lip on its moon-facing (upper-left) edge. The silhouette's cut edge is inked last; the hinge
+   base is a fold, so it gets no edge. */
+function cottageWindow(x, y, w, h){
+  const midX = x + w / 2, midY = y + h / 2;
+  const paneX = x + 3, paneY = y + 3, paneW = w - 6, paneH = h - 6;
+  return '<ellipse cx="' + midX + '" cy="' + (y + h * .55) + '" rx="' + tenths(w * .78) + '" ry="' + tenths(h * .95) + '" fill="url(#warm-spill)"/>' +
+    /* sill, the shadow it casts on the clapboards, snow lying on it */
+    '<rect x="' + (x - 3) + '" y="' + (y + h) + '" width="' + (w + 6) + '" height="4" rx="1" fill="#c9b89a" stroke="#4a3226" stroke-width="1.2"/>' +
+    '<path d="M' + (x - 3) + ',' + (y + h + 4.6) + 'Q' + midX + ',' + (y + h + 7.4) + ' ' + (x + w + 3) + ',' + (y + h + 4.6) +
+      'L' + (x + w + 3) + ',' + (y + h + 6.4) + 'Q' + midX + ',' + (y + h + 9.2) + ' ' + (x - 3) + ',' + (y + h + 6.4) + 'Z" fill="rgba(36,50,82,.3)"/>' +
+    '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" fill="#e9e2cd" stroke="#4a3226" stroke-width="2"/>' +
+    '<rect x="' + paneX + '" y="' + paneY + '" width="' + paneW + '" height="' + paneH + '" fill="#ffd98e"/>' +
+    '<rect class="win-flicker" x="' + paneX + '" y="' + paneY + '" width="' + paneW + '" height="' + paneH + '" fill="#ffe9ad"/>' +
+    '<path d="M' + midX + ',' + paneY + 'V' + (y + h - 3) + 'M' + paneX + ',' + midY + 'H' + (x + w - 3) + '" stroke="#e9e2cd" stroke-width="3"/>' +
+    '<path d="M' + (x + 2) + ',' + (y + 1.2) + 'H' + (x + w - 2) + '" stroke="#fbf6ea" stroke-width="1.4"/>' +
+    '<path d="M' + (x - 4) + ',' + (y + h + .4) + 'Q' + (x + w * .3) + ',' + (y + h - 4) + ' ' + midX + ',' + (y + h - 1.6) +
+      'Q' + (x + w * .74) + ',' + (y + h - 5) + ' ' + (x + w + 4) + ',' + (y + h + .4) + 'Z" fill="#f1ecdc" stroke="#4a3226" stroke-width="1.1" stroke-linejoin="round"/>';
+}
+
+function cottageDoor(x0, x1, topY){
+  const doorWidth = x1 - x0, archRadius = doorWidth / 2, springY = topY + archRadius, midX = (x0 + x1) / 2;
+  const wreathY = topY + 17;
+  return '<path d="M' + x0 + ',158 L' + x0 + ',' + springY + 'A' + archRadius + ',' + archRadius + ' 0 0 1 ' + x1 + ',' + springY + 'L' + x1 + ',158 Z" fill="#4a3226" stroke="#38251b" stroke-width="1.5"/>' +
+    /* planks, the lit jamb, the knob, and lamplight escaping under the door */
+    '<path d="M' + (x0 + doorWidth * .25) + ',' + (springY + 1.5) + 'V157 M' + midX + ',' + (topY + 2.5) + 'V157 M' + (x0 + doorWidth * .75) + ',' + (springY + 1.5) + 'V157" stroke="#5c4030" stroke-width="1.1" opacity=".75"/>' +
+    '<path d="M' + (x0 + 1.6) + ',156.6 V' + (springY + 1) + '" stroke="#6b4a36" stroke-width="1.6"/>' +
+    '<circle cx="' + (x1 - 6) + '" cy="' + (topY + 25) + '" r="2" fill="#d9a441"/><circle cx="' + (x1 - 6.6) + '" cy="' + (topY + 24.4) + '" r=".7" fill="#ffe9ad"/>' +
+    '<path d="M' + (x0 + 2) + ',157 H' + (x1 - 2) + '" stroke="#ffc978" stroke-width="1.8" opacity=".85" stroke-linecap="round"/>' +
+    /* a little wreath: two greens and three countable berries */
+    '<circle cx="' + midX + '" cy="' + wreathY + '" r="6" fill="none" stroke="#3d6b58" stroke-width="3.6"/>' +
+    '<circle cx="' + midX + '" cy="' + wreathY + '" r="6" fill="none" stroke="#6fa28a" stroke-width="1.2" stroke-dasharray="12 25.7" stroke-dashoffset="-18.9"/>' +
+    '<g fill="#b3543f" stroke="#38251b" stroke-width=".6"><circle cx="' + (midX - 5) + '" cy="' + (wreathY - 3) + '" r="1.5"/>' +
+    '<circle cx="' + (midX + 5.2) + '" cy="' + (wreathY + 1.6) + '" r="1.5"/><circle cx="' + (midX - 1.4) + '" cy="' + (wreathY + 6) + '" r="1.5"/></g>';
+}
+
+/* cottage A, the folded gable card (150 x 160). Variants: door-right / door-left */
+function cottageAArt(variant){
+  const doorLeft = variant === 'door-left';
+  const doorX0 = doorLeft ? 30 : 86, doorX1 = doorLeft ? 56 : 116;
+  const windowX = doorLeft ? 92 : 28, windowW = doorLeft ? 34 : 38, windowH = doorLeft ? 28 : 32, windowY = doorLeft ? 98 : 96;
+  return '<svg class="art" viewBox="0 0 150 160" aria-hidden="true">' +
+    /* wall sheet + clapboards: each board shows a navy shadow line and a lit lip */
+    '<path d="M14,158 L14,86 L75,32 L136,86 L136,158 Z" fill="#7a5a44"/>' +
+    '<path d="M16,105 H134 M16,117 H134 M16,129 H134 M16,141 H134 M16,153 H134" stroke="rgba(36,50,82,.3)" stroke-width="1.2"/>' +
+    '<path d="M16,106.6 H134 M16,118.6 H134 M16,130.6 H134 M16,142.6 H134" stroke="#9a7a5e" stroke-width="1.1" opacity=".6"/>' +
+    '<path d="M126,90 L136,86 L136,157 L126,157 Z" fill="rgba(40,26,16,.3)"/>' +
+    /* raking trim under the roof snow, lip on the moon side */
+    '<path d="M17,97 L75,43 L133,97" fill="none" stroke="#5f4534" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>' +
+    '<path d="M17,95.6 L75,41.6" stroke="#8a6a4e" stroke-width="1" opacity=".8"/>' +
+    /* round gable window: dim amber paper behind a dark ring */
+    '<circle cx="75" cy="66" r="9.4" fill="#4a3226"/><circle cx="75" cy="66" r="6.6" fill="#e2b56f"/>' +
+    '<path d="M69,66 H81 M75,60 V72" stroke="#4a3226" stroke-width="1.2"/>' +
+    '<circle cx="75" cy="66" r="9.4" fill="none" stroke="#a08264" stroke-width="1.2" stroke-dasharray="36 23" stroke-dashoffset="-29.5"/>' +
+    cottageWindow(windowX, windowY, windowW, windowH) +
+    cottageDoor(doorX0, doorX1, 112) +
+    /* roof snow: lit top sheet over a blue underside; pale lip along the left rake */
+    '<path d="M10,90 L75,28 L140,90 L133,97 L75,42 L17,97 Z" fill="#e6e1d2" stroke="#4a3226" stroke-width="1.5" stroke-linejoin="round"/>' +
+    '<path d="M10,90 L75,28 L140,90 L137.6,92 L75,32.4 L12.4,92 Z" fill="#f1ecdc"/>' +
+    '<path d="M10,90 L75,28" stroke="#fbf6ea" stroke-width="1.6" opacity=".85" stroke-linecap="round"/>' +
+    '<path d="M17,97 L75,42 L133,97" fill="none" stroke="#c6d2dc" stroke-width="2.2" opacity=".85"/>' +
+    /* snow banked against the base: body, blue underside, lit crest */
+    '<path d="M12,158 L138,158 L133,149 Q110,144 75,147 Q42,144 17,149 Z" fill="#e6e1d2" stroke="#4a3226" stroke-width="1.4" stroke-linejoin="round"/>' +
+    '<path d="M17,149 Q42,144 75,147 Q110,144 133,149 L131.4,151.4 Q110,147 75,150 Q42,147 18.6,151.4 Z" fill="#c9d3dc"/>' +
+    '<path d="M19,148.6 Q44,143.8 73,146.4" fill="none" stroke="#fbf6ea" stroke-width="1.4"/>' +
+    /* cut edge (the hinge base is a fold: no edge) + lit lip on the moon side of the wall */
+    '<path d="M14,158 L14,86 L75,32 L136,86 L136,158" fill="none" stroke="#4a3226" stroke-width="2" stroke-linejoin="round"/>' +
+    '<path d="M15.7,156.6 L15.7,86.8" stroke="#a8896a" stroke-width="1.5" opacity=".85"/>' +
+    '</svg>';
+}
+
+/* cottage B, the far standee (120 x 118). Variants: pair / single / round */
+function cottageBWindow(x, y, w, h){
+  const midX = x + w / 2, midY = y + h / 2;
+  return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" fill="#e9e2cd" stroke="#4a3226" stroke-width="1.4"/>' +
+    '<rect x="' + (x + 2.5) + '" y="' + (y + 2.5) + '" width="' + (w - 5) + '" height="' + (h - 5) + '" fill="#ffd98e"/>' +
+    '<path d="M' + midX + ',' + (y + 2.5) + 'V' + (y + h - 2.5) + 'M' + (x + 2.5) + ',' + midY + 'H' + (x + w - 2.5) + '" stroke="#e9e2cd" stroke-width="1.6"/>' +
+    '<path d="M' + (x + 1.4) + ',' + (y + .9) + 'H' + (x + w - 1.4) + '" stroke="#fbf6ea" stroke-width="1.1"/>' +
+    '<path d="M' + (x - 2) + ',' + (y + h + 3.6) + 'Q' + midX + ',' + (y + h + 5.4) + ' ' + (x + w + 2) + ',' + (y + h + 3.6) +
+      'L' + (x + w + 2) + ',' + (y + h + 4.8) + 'Q' + midX + ',' + (y + h + 6.6) + ' ' + (x - 2) + ',' + (y + h + 4.8) + 'Z" fill="rgba(36,50,82,.3)"/>';
+}
+
+function cottageBArt(variant){
+  const hasChimney = variant !== 'round';
+  return '<svg class="art" viewBox="0 0 120 118" aria-hidden="true">' +
+    '<path d="M12,116 L12,64 L60,22 L108,64 L108,116 Z" fill="#6b4f3a"/>' +
+    '<path d="M13,76 H107 M13,86 H107 M13,96 H107 M13,106 H107" stroke="rgba(36,50,82,.28)" stroke-width="1.1"/>' +
+    '<path d="M13,77.4 H107 M13,87.4 H107 M13,97.4 H107 M13,107.4 H107" stroke="#8f7052" stroke-width=".9" opacity=".6"/>' +
+    '<path d="M97,64 L108,64 L108,115 L97,115 Z" fill="rgba(40,26,16,.3)"/>' +
+    '<path d="M12,74 L60,32 L108,74" fill="none" stroke="#5f4534" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>' +
+    '<path d="M12,72.8 L60,30.8" stroke="#8a6a4e" stroke-width=".9" opacity=".8"/>' +
+    (hasChimney
+      ? '<rect x="82" y="34" width="10" height="18" fill="#4e3928" stroke="#4a3226" stroke-width="1.4"/>' +
+        '<path d="M83.4,36 V50.4" stroke="#6f5641" stroke-width="1.1"/>' +
+        '<rect x="80" y="31" width="14" height="5" fill="#4a3226"/>' +
+        '<path d="M80.6,32 H93.4" stroke="#7d6748" stroke-width="1"/>' +
+        '<path d="M80,30.6 Q84,28.6 87,30 Q90,31.2 94,29.8 L94,31 L80,31 Z" fill="#e6e1d2"/>'
+      : '<circle cx="60" cy="50" r="5.6" fill="#4a3226"/><circle cx="60" cy="50" r="3.6" fill="#e2b56f"/>' +
+        '<path d="M56.6,50 H63.4 M60,46.6 V53.4" stroke="#4a3226" stroke-width=".9"/>') +
+    cottageBWindow(24, 76, 17, 15) +
+    (variant === 'single' ? '' : cottageBWindow(78, 78, 14, 12)) +
+    /* door: planks, lit jamb, knob, light under the door */
+    '<path d="M51,116 L51,90 Q51,84 56,84 L64,84 Q69,84 69,90 L69,116 Z" fill="#3a2a20"/>' +
+    '<path d="M52.4,114.6 V90 Q52.4,85.6 56,85.6" fill="none" stroke="#5c4434" stroke-width="1.2"/>' +
+    '<circle cx="65.6" cy="99" r="1.3" fill="#d9a441"/>' +
+    '<path d="M52.4,115 H67.6" stroke="#ffc978" stroke-width="1.4" opacity=".8"/>' +
+    /* roof snow and the snow banked against the base */
+    '<path d="M6,68 L60,22 L114,68 L108,74 L60,32 L12,74 Z" fill="#e6e1d2" stroke="#4a3226" stroke-width="1.5" stroke-linejoin="round"/>' +
+    '<path d="M6,68 L60,22 L114,68 L112.4,69.6 L60,25.4 L7.6,69.6 Z" fill="#f1ecdc"/>' +
+    '<path d="M6,68 L60,22" stroke="#fbf6ea" stroke-width="1.5" opacity=".85" stroke-linecap="round"/>' +
+    '<path d="M12,74 L60,32 L108,74" fill="none" stroke="#c6d2dc" stroke-width="2" opacity=".85"/>' +
+    '<path d="M10,116 L110,116 L106,110 Q60,105 14,110 Z" fill="#e6e1d2" stroke="#4a3226" stroke-width="1.4" stroke-linejoin="round"/>' +
+    '<path d="M14,110 Q60,105 106,110 L104.6,112 Q60,107.4 15.4,112 Z" fill="#c9d3dc"/>' +
+    '<path d="M16,109.6 Q40,106.4 62,107.6" fill="none" stroke="#fbf6ea" stroke-width="1.3"/>' +
+    /* cut edge + lit lip on the moon side */
+    '<path d="M12,116 L12,64 L60,22 L108,64 L108,116" fill="none" stroke="#4a3226" stroke-width="2" stroke-linejoin="round"/>' +
+    '<path d="M13.6,114.6 L13.6,64.8" stroke="#a08264" stroke-width="1.4" opacity=".85"/>' +
+    '</svg>';
+}
+
+/* elf card (56 x 66). Variants: gift (mittens down, carrying a gift) / reach (hanging a bauble) /
+   wave (mitten up). Shade on the right, lips on the left: the same light as everything else. */
+function elfArt(variant){
+  const armUp = variant !== 'gift';
+  const leftArm = 'M16,41 Q9,44 10,50';
+  const rightArm = armUp ? 'M38,40 Q46,32 48,19' : 'M38,42 Q45,46 46,51';
+  let art = '<svg class="art" viewBox="0 0 56 66" aria-hidden="true">';
+  /* sleeves: an inked card edge behind each, then the green */
+  const sleeves = [leftArm, rightArm];
+  for (let sleeveIndex = 0; sleeveIndex < sleeves.length; sleeveIndex++){
+    art += '<path d="' + sleeves[sleeveIndex] + '" fill="none" stroke="#4a3226" stroke-width="7.6" stroke-linecap="round"/>';
+  }
+  for (let sleeveIndex = 0; sleeveIndex < sleeves.length; sleeveIndex++){
+    art += '<path d="' + sleeves[sleeveIndex] + '" fill="none" stroke="#468067" stroke-width="4.8" stroke-linecap="round"/>';
+  }
+  /* mittens */
+  art += '<circle cx="10" cy="50.5" r="3" fill="#f2e7cf" stroke="#4a3226" stroke-width="1.1"/><circle cx="9.2" cy="49.6" r=".9" fill="#fff8e6"/>';
+  if (armUp){
+    art += '<circle cx="48.2" cy="18.6" r="3" fill="#f2e7cf" stroke="#4a3226" stroke-width="1.1"/>';
+    if (variant === 'reach'){
+      art += '<path d="M48,20.6 V26.4" stroke="#4a3226" stroke-width="1"/>' + baubleMark(48, 31.4, '#b3543f', '#7f3426');
+    }
+  } else {
+    art += '<circle cx="46" cy="51.5" r="3" fill="#f2e7cf" stroke="#4a3226" stroke-width="1.1"/>';
+  }
+  /* the gift he is carrying: lid over box, red with a cream ribbon */
+  if (variant === 'gift'){
+    art += '<rect x="38" y="53" width="15" height="12" fill="#b3543f" stroke="#4a3226" stroke-width="1.5"/>' +
+      '<path d="M39.2,63.6 V54.2" stroke="#d47a62" stroke-width="1.2" opacity=".85"/>' +
+      '<path d="M45.5,54 V64.5" stroke="#e6e1d2" stroke-width="2.4"/>' +
+      '<rect x="36.6" y="50" width="17.8" height="4.4" rx=".8" fill="#c9684f" stroke="#4a3226" stroke-width="1.3"/>' +
+      '<path d="M45.5,50 V53.6" stroke="#e6e1d2" stroke-width="2.4"/>' +
+      '<circle cx="45.5" cy="49.4" r="2" fill="#e6e1d2" stroke="#4a3226" stroke-width=".9"/>';
+  }
+  /* coat: base sheet, shade on the right, fur hem with its shadow, belt and buckle */
+  art += '<path d="M15,64 L15,40 Q15,28 27,28 Q39,28 39,40 L39,64 Z" fill="#468067" stroke="#4a3226" stroke-width="2" stroke-linejoin="round"/>' +
+    '<path d="M33,29.6 Q38.4,31.4 38.4,40 L38.4,63 L33,63 Z" fill="#2f5244"/>' +
+    '<path d="M16.6,63 L16.6,40 Q16.6,30.6 24,29.6" fill="none" stroke="#8cc0a0" stroke-width="1.5" opacity=".85"/>' +
+    '<path d="M16,56.4 H38" stroke="rgba(36,50,82,.35)" stroke-width="1.4"/>' +
+    '<rect x="15" y="57" width="24" height="7" fill="#efe6cf"/>' +
+    '<path d="M16.4,58.2 H37.6" stroke="#fbf6ea" stroke-width="1.2"/>' +
+    '<rect x="15" y="46" width="24" height="6" fill="#3a2a20"/>' +
+    '<path d="M16,46.8 H38" stroke="#5a4334" stroke-width="1"/>' +
+    '<rect x="25" y="47" width="6" height="4.4" rx=".8" fill="#d9a441" stroke="#4a3226" stroke-width=".8"/>' +
+    /* pointed ears, head with its lit lip, cheeks and face */
+    '<path d="M18.6,18.4 L14.8,16.2 L18.8,21.6 Z M35.4,18.4 L39.2,16.2 L35.2,21.6 Z" fill="#f2e7cf" stroke="#4a3226" stroke-width="1" stroke-linejoin="round"/>' +
+    '<circle cx="27" cy="19" r="9" fill="#f2e7cf" stroke="#4a3226" stroke-width="1.5"/>' +
+    '<path d="M19.4,15.4 A9 9 0 0 1 24.6,10.6" fill="none" stroke="#fff8e6" stroke-width="1.4" stroke-linecap="round"/>' +
+    '<circle cx="23.5" cy="16.5" r="1.3" fill="#4a3226"/><circle cx="30.5" cy="16.5" r="1.3" fill="#4a3226"/>' +
+    '<circle cx="21" cy="21" r="1.8" fill="#e39a86" opacity=".8"/><circle cx="33" cy="21" r="1.8" fill="#e39a86" opacity=".8"/>' +
+    '<path d="M24,22 Q27,24.5 30,22" fill="none" stroke="#4a3226" stroke-width="1.2" stroke-linecap="round"/>' +
+    /* hat: red cone with a shade fold and a lit edge, fur brim, pompom */
+    '<path d="M27,1.6 L35,13 L19,13 Z" fill="#b3543f" stroke="#4a3226" stroke-width="1.5" stroke-linejoin="round"/>' +
+    '<path d="M27,3 L33.4,12 L27,12 Z" fill="#96432f"/>' +
+    '<path d="M27,2.4 L19.4,12" stroke="#d9806c" stroke-width="1.2" opacity=".8"/>' +
+    '<path d="M19,16.6 H35" stroke="rgba(36,50,82,.3)" stroke-width="1.2"/>' +
+    '<rect x="18" y="12" width="18" height="5" rx="2" fill="#e6e1d2" stroke="#4a3226" stroke-width="1"/>' +
+    '<path d="M19.6,13.2 H34.4" stroke="#fbf6ea" stroke-width="1"/>' +
+    '<circle cx="27" cy="3.8" r="3.4" fill="#f3ecd9" stroke="#4a3226" stroke-width="1"/>' +
+    '<circle cx="25.9" cy="2.8" r="1" fill="#fffaf0"/>' +
+    '</svg>';
+  return art;
+}
+
+/* fill every [data-art] riser with its print */
+function buildPrintedPieces(){
+  const printBuilders = {
+    'cottage-a': cottageAArt,
+    'cottage-b': cottageBArt,
+    'elf': elfArt,
+  };
+  sceneEl.querySelectorAll('[data-art]').forEach(function(artHost){
+    const printBuilder = printBuilders[artHost.dataset.art];
+    if (!printBuilder) return;
+    /* before the smoke so the puffs stay above the chimney */
+    artHost.insertAdjacentHTML('afterbegin', printBuilder(artHost.dataset.variant));
+  });
+}
+
+/* ---------- Santa's reindeer ----------
+   A small brown card: lit back, cream belly, antlers in two inks, a red collar; the lead reindeer adds a
+   red nose and a gold bell. Each leg is its own group (pivoting at the top) so the legs can paddle. */
+function reindeerLeg(x0, y0, x1, y1, legInk, legClass){
+  const legPath = 'M' + x0 + ',' + y0 + ' L' + x1 + ',' + y1;
+  return '<g class="reindeer-leg ' + legClass + '">' +
+    '<path d="' + legPath + '" fill="none" stroke="#4a3226" stroke-width="5" stroke-linecap="round"/>' +
+    '<path d="' + legPath + '" fill="none" stroke="' + legInk + '" stroke-width="3" stroke-linecap="round"/>' +
+    '<path d="M' + tenths(x0 + (x1 - x0) * .76) + ',' + tenths(y0 + (y1 - y0) * .76) + ' L' + x1 + ',' + y1 + '" fill="none" stroke="#4a3226" stroke-width="3.2" stroke-linecap="round"/>' +
+    '</g>';
+}
+
+function reindeerArt(isLead){
+  const antlers = 'M48,-18 L44,-27 L38,-30 M44,-27 L47,-33 M54,-18 L55,-28 L60,-33 M55,-28 L51,-33';
+  /* far legs behind the body, then tail + body + belly + lit back with its lip */
+  let art = reindeerLeg(9, 14, 5, 29, '#6f5238', 'leg-b') + reindeerLeg(36, 14, 41, 29, '#6f5238', '');
+  art += '<path d="M1,5 L-5,0 L-2,9 Z" fill="#8a6a4e" stroke="#4a3226" stroke-width="1.2" stroke-linejoin="round"/>' +
+    '<path d="M0,9 Q0,0 10,0 L36,0 Q46,0 46,9 Q46,18 36,18 L10,18 Q0,18 0,9 Z" fill="#8a6a4e" stroke="#4a3226" stroke-width="1.6"/>' +
+    '<path d="M6,15 Q24,19 44,13 L44,15 Q30,19 8,17 Z" fill="#e6dcc4"/>' +
+    '<path d="M1.6,8 Q1.6,1.6 10,1.6 L30,1.6 Q14,3 4,10 Z" fill="#a68a68"/>' +
+    '<path d="M1.6,8 Q1.6,1.6 10,1.6" fill="none" stroke="#dccba9" stroke-width="1.1" opacity=".9"/>' +
+    /* neck and head */
+    '<path d="M36,3 L44,-12 Q47,-18 54,-16 L60,-12 L56,-6 L50,-7 L44,4 Z" fill="#8a6a4e" stroke="#4a3226" stroke-width="1.6" stroke-linejoin="round"/>' +
+    '<path d="M44,-14 Q50,-20 58,-17 L64,-12 Q66,-8 61,-7 L52,-7 Q45,-8 44,-14 Z" fill="#94755a" stroke="#4a3226" stroke-width="1.6" stroke-linejoin="round"/>' +
+    '<path d="M58,-15 L64,-12 Q66,-8 61,-7 L56,-7 Z" fill="#6f5238"/>' +
+    '<path d="M45,-14 Q50,-18.4 57,-16.6" fill="none" stroke="#c9b89a" stroke-width="1.1" opacity=".9"/>' +
+    /* antlers: ink edge under a tan line */
+    '<path d="' + antlers + '" fill="none" stroke="#4a3226" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"/>' +
+    '<path d="' + antlers + '" fill="none" stroke="#c9a56a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>' +
+    /* ear, eye, nose (red on the lead) */
+    '<path d="M46,-16 L41,-22 L50,-18 Z" fill="#8a6a4e" stroke="#4a3226" stroke-width="1.1" stroke-linejoin="round"/>' +
+    '<circle cx="53" cy="-13" r="1.25" fill="#4a3226"/>' +
+    '<circle cx="64" cy="-10" r="2.6" fill="' + (isLead ? '#b3543f' : '#4a3226') + '" stroke="#4a3226" stroke-width=".7"/>' +
+    (isLead ? '<circle cx="63.2" cy="-10.9" r=".8" fill="#ffe9ad"/>' : '') +
+    /* red collar, with a gold bell on the lead */
+    '<path d="M39,1 L45,-4" fill="none" stroke="#4a3226" stroke-width="4.6" stroke-linecap="round"/>' +
+    '<path d="M39,1 L45,-4" fill="none" stroke="#b3543f" stroke-width="2.8" stroke-linecap="round"/>' +
+    (isLead ? '<circle cx="43.4" cy="1.6" r="2.2" fill="#d9a441" stroke="#4a3226" stroke-width=".8"/>' : '');
+  /* near legs in front of the body */
+  return art + reindeerLeg(12, 15, 10, 32, '#8a6a4e', 'leg-b') + reindeerLeg(33, 15, 37, 32, '#8a6a4e', '');
+}
+
+function buildSantaSleigh(){
+  sceneEl.querySelectorAll('[data-reindeer]').forEach(function(reindeerGroup){
+    reindeerGroup.innerHTML = reindeerArt(reindeerGroup.dataset.reindeer === 'lead');
+  });
+}
+
+/* ---------- rise timing: nearest first, reversed for the fold ---------- */
+function assignRiseTiming(){
+  const pieceEls = Array.from(sceneEl.querySelectorAll('.piece'));
+  pieceEls.sort(function(pieceA, pieceB){
+    return (parseInt(pieceA.dataset.riseOrder, 10) || 99) - (parseInt(pieceB.dataset.riseOrder, 10) || 99);
+  });
+  pieceEls.forEach(function(pieceEl, slotIndex){
+    pieceEl.style.setProperty('--rise-delay', (PERFORMANCE_BASE_MS + slotIndex * RISE_STAGGER_MS) + 'ms');
+    pieceEl.style.setProperty('--fold-delay', ((pieceEls.length - 1 - slotIndex) * FOLD_STAGGER_MS) + 'ms');
+  });
+}
+
+/* ---------- audio: gesture unlock + seam fade ---------- */
+function hideSoundControl(reasonCode, causeError){
+  if (soundButtonHidden) return;
+  soundButtonHidden = true;
+  audioUnavailable = true;
+  btnSound.hidden = true;
+  console.warn(AUDIO_ERROR_CODE + ':' + reasonCode, causeError && causeError.message ? causeError.message : 'audio unavailable');
+}
+
+function stopSeamFadeTick(){
+  if (audioTickId){ clearInterval(audioTickId); audioTickId = 0; }
+}
+
+function seamFadeStep(){
+  if (!audioElement || audioElement.paused) return;
+  const playedSeconds = audioElement.currentTime;
+  const totalSeconds = audioElement.duration;
+  if (!Number.isFinite(totalSeconds) || totalSeconds <= 0) return;
+  try {
+    if (playedSeconds < lastAudioTime - 0.5){
+      audioElement.volume = MUSIC_BASE_VOLUME;                  // loop wrapped
+    } else {
+      const remainingSeconds = totalSeconds - playedSeconds;
+      const fadeFactor = remainingSeconds < MUSIC_SEAM_FADE_S
+        ? Math.max(0.05, remainingSeconds / MUSIC_SEAM_FADE_S)
+        : 1;
+      audioElement.volume = MUSIC_BASE_VOLUME * fadeFactor;
+    }
+  } catch (volumeError) { stopSeamFadeTick(); }
+  lastAudioTime = playedSeconds;
+}
+
+function startSeamFadeTick(){
+  if (audioTickId || !audioElement) return;
+  lastAudioTime = audioElement.currentTime;
+  audioTickId = setInterval(seamFadeStep, 120);
+}
+
+function startMusicWithinGesture(){
+  /* must run synchronously inside the user gesture */
+  if (!soundEnabled || !audioElement || audioUnavailable) return;
+  const playAttempt = audioElement.play();
+  if (playAttempt && typeof playAttempt.catch === 'function'){
+    playAttempt.catch(function(playError){ hideSoundControl('PLAY_REJECTED', playError); });
+  }
+}
+
+function watchAudioAvailability(){
+  if (!audioElement){ hideSoundControl('ELEMENT_MISSING'); return; }
+  audioElement.addEventListener('error', function(){ hideSoundControl('LOAD_FAILED'); });
+  audioElement.addEventListener('playing', function(){ if (soundEnabled) startSeamFadeTick(); });
+}
+
+/* ---------- performance: open / refold / replay ---------- */
+function openCard(){
+  if (cardPhase !== 'closed') return;
+  if (reducedMotionQuery.matches){ document.body.classList.add('reduced-motion'); }
+  cardPhase = 'opening';
+  startMusicWithinGesture();                     // inside the tap gesture
+  document.body.classList.add('card-open');
+  sceneEl.classList.remove('fold-down');
+  bookEl.classList.add('is-open');
+  sceneEl.classList.add('open');
+  const settleWait = reducedMotionQuery.matches ? 150 : SETTLE_WAIT_MS;
+  const uiWait = reducedMotionQuery.matches ? 400 : UI_READY_WAIT_MS;
+  setTimeout(function(){ greetingEl.classList.add('show'); }, settleWait);
+  setTimeout(function(){
+    document.body.classList.add('ui-ready');
+    cardPhase = 'open';
+  }, uiWait);
+}
+
+function replayOpening(){
+  if (cardPhase !== 'open') return;
+  cardPhase = 'refolding';
+  greetingEl.classList.remove('show');
+  document.body.classList.remove('ui-ready');
+  document.body.classList.remove('card-open');
+  sceneEl.classList.remove('open');
+  sceneEl.classList.add('fold-down');
+  bookEl.classList.remove('is-open');
+  const refoldWait = reducedMotionQuery.matches ? 250 : REFOLD_WAIT_MS;
+  setTimeout(function(){
+    sceneEl.classList.remove('fold-down');
+    void sceneEl.offsetWidth;                    // flush so the rise animation restarts
+    cardPhase = 'closed';
+    openCard();
+  }, refoldWait);
+}
+
+/* ---------- interactions ---------- */
+function setTreeLights(lightsOn){
+  treeLit = lightsOn;
+  sceneEl.classList.toggle('lights-on', lightsOn);
+  btnLights.textContent = lightsOn ? '樹燈：亮' : '樹燈：熄';
+  btnLights.setAttribute('aria-pressed', String(lightsOn));
+}
+
+function spawnSparkBurst(){
+  if (reducedMotionQuery.matches) return;
+  const treeRect = treePieceEl.getBoundingClientRect();
+  const originX = treeRect.left + treeRect.width / 2;
+  const originY = treeRect.top + treeRect.height * 0.12;
+  for (let sparkIndex = 0; sparkIndex < 9; sparkIndex++){
+    const spark = document.createElement('i');
+    spark.className = 'spark';
+    spark.style.left = originX + 'px';
+    spark.style.top = originY + 'px';
+    const driftX = (Math.random() - 0.5) * 46;
+    const riseY = 46 + Math.random() * 56;
+    spark.animate([
+      { transform: 'translate(0,0) scale(1)', opacity: .95 },
+      { transform: 'translate(' + driftX.toFixed(0) + 'px,' + (-riseY).toFixed(0) + 'px) rotate(' +
+        ((Math.random() - .5) * 160).toFixed(0) + 'deg) scale(' + (0.5 + Math.random() * 0.5).toFixed(2) + ')', opacity: 0 }
+    ], { duration: 720 + Math.random() * 420, easing: 'cubic-bezier(.2,.6,.3,1)' })
+      .addEventListener('finish', function(){ spark.remove(); });
+    sparkLayerEl.appendChild(spark);
+  }
+}
+
+function toggleTreeLights(){
+  if (cardPhase !== 'open' && cardPhase !== 'opening') return;
+  setTreeLights(!treeLit);
+  spawnSparkBurst();
+}
+
+function setSnowFalling(snowFalling){
+  document.body.classList.toggle('snow-off', !snowFalling);
+  btnSnow.textContent = snowFalling ? '雪：落' : '雪：停';
+  btnSnow.setAttribute('aria-pressed', String(snowFalling));
+}
+
+function setSoundEnabled(enabled){
+  soundEnabled = enabled;
+  btnSound.textContent = enabled ? '有聲' : '無聲';
+  btnSound.setAttribute('aria-pressed', String(enabled));
+  if (!audioElement || audioUnavailable) return;
+  if (enabled){
+    startMusicWithinGesture();
+  } else {
+    audioElement.pause();
+    stopSeamFadeTick();
+  }
+}
+
+/* ---------- Santa flyby (WAAPI, transform only): a ~10.5 s crossing every 25 s ---------- */
+function launchSantaFlyby(){
+  if (reducedMotionQuery.matches) return;
+  santaFlyEl = document.getElementById('santaFly');
+  if (!santaFlyEl) return;
+  const flyDistance = santaFlyEl.parentElement.clientWidth + 460;   // 200 px art + 30 px clear of each edge
+  const keyframes = [
+    { transform: 'translateX(0)', offset: 0 },
+    { transform: 'translateX(0)', offset: .05 },
+    { transform: 'translateX(' + flyDistance + 'px)', offset: .47 },
+    { transform: 'translateX(' + flyDistance + 'px)', offset: 1 }
+  ];
+  santaAnimation = santaFlyEl.animate(keyframes, { duration: 25000, iterations: Infinity });
+}
+
+let santaResizeTimer = 0;
+function rebuildSantaOnResize(){
+  if (!santaAnimation) return;
+  clearTimeout(santaResizeTimer);
+  santaResizeTimer = setTimeout(function(){
+    santaAnimation.cancel();
+    launchSantaFlyby();
+  }, 300);
+}
+
+/* ---------- wiring ---------- */
+function wireInteractions(){
+  coverEl.addEventListener('click', openCard);
+  coverEl.addEventListener('keydown', function(keyEvent){
+    if (keyEvent.key === 'Enter' || keyEvent.key === ' '){ keyEvent.preventDefault(); openCard(); }
+  });
+  treePieceEl.addEventListener('click', toggleTreeLights);
+  treePieceEl.addEventListener('keydown', function(keyEvent){
+    if (keyEvent.key === 'Enter' || keyEvent.key === ' '){ keyEvent.preventDefault(); toggleTreeLights(); }
+  });
+  btnLights.addEventListener('click', function(){ if (cardPhase === 'open') setTreeLights(!treeLit); });
+  btnSnow.addEventListener('click', function(){ setSnowFalling(document.body.classList.contains('snow-off')); });
+  btnSound.addEventListener('click', function(){ setSoundEnabled(!soundEnabled); });
+  btnReplay.addEventListener('click', replayOpening);
+  window.addEventListener('resize', rebuildSantaOnResize);
+}
+
+function initChristmasCard(){
+  renderGreeting();
+  buildAurora();
+  buildStars();
+  buildSnowfall();
+  buildWreath();
+  buildTreePlaneArt();
+  buildPrintedPieces();
+  assignRiseTiming();
+  watchAudioAvailability();
+  buildSantaSleigh();
+  launchSantaFlyby();
+  wireInteractions();
+  if (reducedMotionQuery.matches){
+    document.body.classList.add('reduced-motion');
+    setSnowFalling(false);
+    btnSnow.disabled = true;
+  }
+}
+
+try {
+  initChristmasCard();
+} catch (initError){
+  fatalFallbackEl.classList.add('show');
+  console.error(AUDIO_ERROR_CODE + ':INIT_FAILED', initError);
+}
+</script>
+</body>
+</html>
