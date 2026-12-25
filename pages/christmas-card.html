@@ -26,8 +26,9 @@ LAYOUT  tree centre (hero, ~45% of page height); near row (y 74-93%): drifts, gi
 MOTION  hinge rotation only: pieces rise rotateX 0 -> settle (-38 deg, roofs +40, drifts -26) with 7 deg
         overshoot (~8%) and a 2-cycle quiver, .95 s, stagger 85 ms nearest-first; cottage parts +80/+150 ms;
         cover rotateY 0 -> -172 deg, 1.15 s; fold-down .45 s in reversed stagger; nothing scales or fades in
-        (the greeting and the snow fade as overlays); once settled each cottage idles: skewX +-4-6 deg
-        about its bottom edge (base planted, upper part swings), 4.3-5.6 s per cycle, staggered phases
+        (the greeting and the snow fade as overlays); once settled each cottage idles: rotateZ +-4-6 deg
+        about its base centre, cancelled on the flat print by an equal skewY (base planted, roof swings),
+        4.3-5.6 s per cycle, staggered phases
 LIFE    snow: 120 white cut-paper dots in three depth bands, each a random 3-5x of a 2.5 px dot (~5-16 px),
         34-59 px/s with a breeze drift, only while the card is
         open (transform/opacity only); aurora: two tissue curtains (bright hem, fold
@@ -297,12 +298,15 @@ body{
 /* ---------- cottage idle sway ----------
    A wrapper inside the piece, between the cottage and its riser + chimney, so the riser's hinge rise
    (rotateX) and the fold-down are composed with, never replaced. While the scene is open the wrapper
-   SHEARS about the bottom edge of the card (skewX, origin 50% 100%): the whole base edge stays planted,
-   only the upper part swings left and right. (A rotateZ about the bottom-centre point would lift one
-   wall corner and dig in the other at this amplitude.) 4.3-5.6 s per cycle, a different period and start
-   for each cottage so they never move in lockstep. Its delay holds it back until the pieces have settled
-   (2.6 s ~ SETTLE_WAIT_MS); each cycle begins and ends at 0 deg (no snap), and it goes away with the fold.
-   Off under prefers-reduced-motion. */
+   turns about the bottom-centre of the card: rotateZ only, never a shear (on iOS the compositor cannot
+   decompose a skew on a preserve-3d layer and draws the layer's edge as a stray coloured line).
+   rotateZ alone would lift one wall corner and dig in the other at this amplitude, so the flat print
+   inside gets the equal and opposite skewY about the same bottom-centre: rotateZ(t) + skewY(-t) keeps
+   the base edge planted while the roof swings. skewY is a plain 2D transform on a flat SVG leaf, which
+   every engine rasterises safely. 4.3-5.6 s per cycle, a different period and start for each cottage so
+   they never move in lockstep; the two animations share duration, delay and easing, so they stay in step.
+   The delay holds them back until the pieces have settled (2.6 s ~ SETTLE_WAIT_MS); each cycle begins
+   and ends at 0 deg (no snap), and it goes away with the fold. Off under prefers-reduced-motion. */
 .sway{
   position:absolute; inset:0;
   transform-origin:50% 100%;
@@ -317,10 +321,24 @@ body{
   will-change: transform;
 }
 @keyframes idle-sway{
-  0%   { transform: skewX(0deg); }
-  25%  { transform: skewX(var(--sway-deg, 5.5deg)); }
-  75%  { transform: skewX(calc(var(--sway-deg, 5.5deg) * -1)); }
-  100% { transform: skewX(0deg); }
+  0%   { transform: rotateZ(0deg); }
+  25%  { transform: rotateZ(var(--sway-deg, 5.5deg)); }
+  75%  { transform: rotateZ(calc(var(--sway-deg, 5.5deg) * -1)); }
+  100% { transform: rotateZ(0deg); }
+}
+.scene.open .sway .art{
+  transform-origin:50% 100%;
+  animation-name: idle-sway-print;
+  animation-duration: var(--sway-s, 5s);
+  animation-timing-function: ease-in-out;
+  animation-delay: calc(2.6s + var(--sway-delay, 0s));
+  animation-iteration-count: infinite;
+}
+@keyframes idle-sway-print{
+  0%   { transform: skewY(0deg); }
+  25%  { transform: skewY(calc(var(--sway-deg, 5.5deg) * -1)); }
+  75%  { transform: skewY(var(--sway-deg, 5.5deg)); }
+  100% { transform: skewY(0deg); }
 }
 
 /* tree lights (off by default: dim amber paper beads that read as part of the print) */
@@ -450,7 +468,7 @@ body.ui-ready .ui, body.ui-ready .replay{ opacity:1; visibility:visible; transit
 
 /* ---------- reduced motion: settled scene immediately ---------- */
 @media (prefers-reduced-motion: reduce){
-  .riser,.sub,.sway{
+  .riser,.sub,.sway,.sway .art{
     animation:none !important; transition:none !important;
   }
   /* flat under the closed cover; the settled pose only once the card is open (no poke-through) */
