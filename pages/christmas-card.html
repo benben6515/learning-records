@@ -26,10 +26,9 @@ LAYOUT  tree centre (hero, ~45% of page height); near row (y 74-93%): drifts, gi
 MOTION  hinge rotation only: pieces rise rotateX 0 -> settle (-38 deg, roofs +40, drifts -26) with 7 deg
         overshoot (~8%) and a 2-cycle quiver, .95 s, stagger 85 ms nearest-first; cottage parts +80/+150 ms;
         cover rotateY 0 -> -172 deg, 1.15 s; fold-down .45 s in reversed stagger; nothing scales or fades in
-        (the greeting and the snow fade as overlays); once settled each cottage idles: rotateZ +-4-6 deg
-        about its base centre, cancelled on the flat print by an equal skewY (base planted, roof swings),
-        4.3-5.6 s per cycle, staggered phases
-LIFE    snow: 120 white cut-paper dots in three depth bands, each a random 3-5x of a 2.5 px dot (~5-16 px),
+        (the greeting and the snow fade as overlays); once settled each cottage idles: skewX +-4-6 deg
+        about its bottom edge (base planted, roof swings), 4.3-5.6 s per cycle, staggered phases
+LIFE    snow: 120 white cut-paper dots in three depth bands, each a random 1-3x of a 2.5 px dot (~2-9 px),
         34-59 px/s with a breeze drift, only while the card is
         open (transform/opacity only); aurora: two tissue curtains (bright hem, fold
         strands, sparse rays) sliding 19-34 s under a static clip box, paper moon, 46 stars in three sizes,
@@ -263,8 +262,12 @@ body{
 }
 
 .art{ position:absolute; inset:0; width:100%; height:100%; display:block; pointer-events:none; }
-.blur-near .art{ filter: blur(1.6px); }
-.blur-far  .art{ filter: blur(.8px); }
+/* depth blur sits on the leaning plane itself (.riser), never on a child of it: a filtered child inside a
+   3D-transformed preserve-3d plane makes the iOS compositor leak an uninitialized (magenta) edge along
+   the layer while the hinge animation runs (verified on an iPhone: 7/14 frames before, 0/14 after).
+   These risers hold flat prints only, so the flattening a filter forces costs nothing. */
+.blur-near .riser{ filter: blur(1.6px); }
+.blur-far  .riser{ filter: blur(.8px); }
 
 /* tree: layered tier card */
 .tree-plane{ position:absolute; inset:0; }
@@ -298,15 +301,14 @@ body{
 /* ---------- cottage idle sway ----------
    A wrapper inside the piece, between the cottage and its riser + chimney, so the riser's hinge rise
    (rotateX) and the fold-down are composed with, never replaced. While the scene is open the wrapper
-   turns about the bottom-centre of the card: rotateZ only, never a shear (on iOS the compositor cannot
-   decompose a skew on a preserve-3d layer and draws the layer's edge as a stray coloured line).
-   rotateZ alone would lift one wall corner and dig in the other at this amplitude, so the flat print
-   inside gets the equal and opposite skewY about the same bottom-centre: rotateZ(t) + skewY(-t) keeps
-   the base edge planted while the roof swings. skewY is a plain 2D transform on a flat SVG leaf, which
-   every engine rasterises safely. 4.3-5.6 s per cycle, a different period and start for each cottage so
-   they never move in lockstep; the two animations share duration, delay and easing, so they stay in step.
-   The delay holds them back until the pieces have settled (2.6 s ~ SETTLE_WAIT_MS); each cycle begins
-   and ends at 0 deg (no snap), and it goes away with the fold. Off under prefers-reduced-motion. */
+   SHEARS about the bottom edge of the card (skewX, origin 50% 100%): the whole base edge stays planted,
+   only the upper part swings left and right. (A rotateZ about the bottom-centre point would lift one
+   wall corner and dig in the other at this amplitude, and counter-skewing the SVG print instead made
+   iOS repaint the tiled layer every frame: the cottage walls flickered out, 4/36 frames on an iPhone.)
+   One compositor-driven animation, transform only. 4.3-5.6 s per cycle, a different period and start
+   for each cottage so they never move in lockstep. Its delay holds it back until the pieces have settled
+   (2.6 s ~ SETTLE_WAIT_MS); each cycle begins and ends at 0 deg (no snap), and it goes away with the
+   fold. Off under prefers-reduced-motion. */
 .sway{
   position:absolute; inset:0;
   transform-origin:50% 100%;
@@ -321,24 +323,10 @@ body{
   will-change: transform;
 }
 @keyframes idle-sway{
-  0%   { transform: rotateZ(0deg); }
-  25%  { transform: rotateZ(var(--sway-deg, 5.5deg)); }
-  75%  { transform: rotateZ(calc(var(--sway-deg, 5.5deg) * -1)); }
-  100% { transform: rotateZ(0deg); }
-}
-.scene.open .sway .art{
-  transform-origin:50% 100%;
-  animation-name: idle-sway-print;
-  animation-duration: var(--sway-s, 5s);
-  animation-timing-function: ease-in-out;
-  animation-delay: calc(2.6s + var(--sway-delay, 0s));
-  animation-iteration-count: infinite;
-}
-@keyframes idle-sway-print{
-  0%   { transform: skewY(0deg); }
-  25%  { transform: skewY(calc(var(--sway-deg, 5.5deg) * -1)); }
-  75%  { transform: skewY(var(--sway-deg, 5.5deg)); }
-  100% { transform: skewY(0deg); }
+  0%   { transform: skewX(0deg); }
+  25%  { transform: skewX(var(--sway-deg, 5.5deg)); }
+  75%  { transform: skewX(calc(var(--sway-deg, 5.5deg) * -1)); }
+  100% { transform: skewX(0deg); }
 }
 
 /* tree lights (off by default: dim amber paper beads that read as part of the print) */
@@ -384,11 +372,11 @@ body:not(.card-open) .flake, body:not(.card-open) .flake-body{ animation-play-st
 .flake-body{
   display:block;
   width:100%; height:100%; border-radius:50%; background:#fdfdff;
-  box-shadow:0 2px 2px rgba(36,50,82,.45), 0 0 0 1.5px rgba(36,50,82,.26);
+  box-shadow:0 1px 2px rgba(36,50,82,.42), 0 0 0 1px rgba(36,50,82,.28);
   animation: flake-sway ease-in-out infinite alternate;
 }
-.flake-far  .flake-body{ box-shadow:0 1px 1px rgba(36,50,82,.5), 0 0 0 1px rgba(36,50,82,.34); }
-.flake-near .flake-body{ box-shadow:0 3px 4px rgba(36,50,82,.32), 0 0 0 2px rgba(36,50,82,.18); }
+.flake-far  .flake-body{ box-shadow:0 .5px 1px rgba(36,50,82,.48), 0 0 0 .5px rgba(36,50,82,.34); }
+.flake-near .flake-body{ box-shadow:0 2px 3px rgba(36,50,82,.3), 0 0 0 1.5px rgba(36,50,82,.18); }
 @keyframes flake-fall{ to{ transform: translate3d(var(--drift-x,20px), 108vh, 0); } }
 @keyframes flake-sway{ from{ transform:translateX(calc(var(--sway,9px) * -1));} to{ transform:translateX(var(--sway,9px));} }
 
@@ -403,7 +391,11 @@ body:not(.card-open) .flake, body:not(.card-open) .flake-body{ animation-play-st
 .greeting{
   position:fixed; left:50%; bottom:12%; transform:translateX(-50%);
   z-index:35; width:min(86%, 380px); padding:14px 10px 16px;
-  text-align:center; font-size:16px; line-height:1.75; letter-spacing:.04em;
+  text-align:center; font-size:19px; line-height:1.75; letter-spacing:.02em;
+  /* system fonts only, nothing to download: a flowing script for the Latin line (built into macOS/iOS;
+     Windows falls through to Brush Script MT / Segoe Script / Lucida Handwriting), and the CJK line
+     takes the platform's own face */
+  font-family:"Snell Roundhand","Apple Chancery","Savoye LET","Brush Script MT","Segoe Script","Lucida Handwriting",cursive,"Kaiti TC","STKaiti","DFKai-SB",serif;
   color:var(--night-ink);
   background:radial-gradient(closest-side, rgba(251,246,234,.95) 0%, rgba(251,246,234,.82) 52%, rgba(251,246,234,0) 100%);
   text-shadow:0 0 2px rgba(251,246,234,.9), 0 0 1px rgba(251,246,234,.9);
@@ -468,7 +460,7 @@ body.ui-ready .ui, body.ui-ready .replay{ opacity:1; visibility:visible; transit
 
 /* ---------- reduced motion: settled scene immediately ---------- */
 @media (prefers-reduced-motion: reduce){
-  .riser,.sub,.sway,.sway .art{
+  .riser,.sub,.sway{
     animation:none !important; transition:none !important;
   }
   /* flat under the closed cover; the settled pose only once the card is open (no poke-through) */
@@ -912,15 +904,15 @@ const MUSIC_BASE_VOLUME = 0.9;
 const MUSIC_SEAM_FADE_S = 1.4;
 /* three depth bands, far to near. Fall speed = 108 vh / fall seconds, about 34-59 px/s on a phone;
    far dots are small, slow and crisp, near dots larger, softer and quicker, all drifting on a breeze.
-   A dot's size is a random 3-5x of FLAKE_BASE_PX, nudged by its band's sizeFactor: ~5-16 px on a phone */
+   A dot's size is a random 1-3x of FLAKE_BASE_PX, nudged by its band's sizeFactor: ~2-9 px on a phone */
 const FLAKE_BANDS = [
   { name: 'far',  share: .36, sizeFactor: .7,  minFallS: 22,   maxFallS: 27,   swayPx: 5,  minSwayS: 3.4, maxSwayS: 5,   opacityMin: .6,  opacityMax: .8 },
   { name: 'mid',  share: .4,  sizeFactor: 1,   minFallS: 17.5, maxFallS: 21.5, swayPx: 9,  minSwayS: 2.8, maxSwayS: 4.2, opacityMin: .72, opacityMax: .92 },
   { name: 'near', share: .24, sizeFactor: 1.25, minFallS: 15.5, maxFallS: 17.5, swayPx: 14, minSwayS: 2.4, maxSwayS: 3.6, opacityMin: .86, opacityMax: 1 },
 ];
 const FLAKE_BASE_PX = 2.5;
-const FLAKE_SIZE_SCALE_MIN = 3;    // each dot's random size multiplier
-const FLAKE_SIZE_SCALE_MAX = 5;
+const FLAKE_SIZE_SCALE_MIN = 1;    // each dot's random size multiplier
+const FLAKE_SIZE_SCALE_MAX = 3;
 const FLAKE_COUNT = 120;
 const AUDIO_ERROR_CODE = 'christmas-card/audio';
 
