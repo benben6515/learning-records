@@ -272,6 +272,23 @@
 38. 同框回歸（12-22 隔日新句面 **雙 ✓ ＝判斷層站住、家族收掉**）：
     a. Seldom ___ (my neighbor / complain) about the noise — the walls are thick. → **has my neighbor complained**｜the walls are thick 是解釋、不是對照 → 無錨 → has + p.p.
     b. Rarely ___ (our wifi / go) down, but last night it cut out three times. → **does our wifi go**｜but last night = 平常/例外對照 → does + 原形
+39. 混考 6 格（12-28 晚自加＝0 全、2 半、4 錯＝**四路混流全沖亂，判斷層回退**）：
+    a. Seldom ___ (my dad / cook) — he thinks kitchens are stressful.（寫 does my dad cook：解釋原因誤判成對照＝allergic 同型陷阱）→ **has my dad cooked**｜原因子句不算對照 → 無錨 → has + p.p.
+    b. Never ___ (I / imagine) that this tiny shop would become so famous.（**have I ✓**；imgained 拼字）→ **have I imagined**
+    c. No sooner ___ (I / hang) up the phone than it rang again.（**had I ✓**；自己標 not sure p.p.）→ **had I hung**｜hang-hung-hung
+    d. Not until the lights went out ___ (he / find) his flashlight.（寫 had he found＝Not until 被 had 搶）→ **did he find**｜直到...才＝單一動作那次發生 → did + 原形；had 是賽跑句專利
+    e. Rarely ___ (our team / lose) twice in a row.（寫 does＝無對照格被 do 搶 + 缺 p.p.）→ **has our team lost**｜無對照 → have/has + p.p.
+    f. Rarely ___ (our team / lose) twice in a row, but last month they did.（寫 did our team lost＝對照格被 did 搶 + did 後誤放 lost）→ **do our team lose**｜對照句講「平常」→ do + 原形
+    補課（12-28 當天，一條路一格）：a. Never ___ (she / text) me first — she says waiting builds character. → 寫 **has she texted ✓✓（陷阱格過）**；b. Not until the meeting ended ___ (we / eat) → 寫 had we eaten ✗＝Not until 再被 had 搶（當日二犯）；c. No sooner ___ (the movie / start) → 寫 **had the movie started ✓✓**；d. Rarely ___ (this café / open) on Sundays, but today it did. → 寫 does the cafe ~~opened~~＝**路線 ✓、原形缺**（半對）；二輪（12-28 夜出、12-29 交）＝**Not until vs No sooner 展開講（鬧鐘 vs 賽跑、開頭詞認路）→ 3/3 全對**：a. did I realize ✓、b. had the store closed ✓（同場景 a did/b had 都對＝認路黏住）、c. did the kids come ✓＝Not until 當天修復；12-29 隔日混考掃描驗收
+40. 隔日混考掃描 7 格（12-29，無標籤四路混流＋陷阱＋同框）＝2 全、5 錯：
+    a. Never ___ (my grandma / use) a smartphone.（寫 does＋缺 used）→ **has my grandma used**｜無對照 → have/has + p.p.
+    b. 同框雙對調（＝12-17 #35 同型病復發）：Seldom ___ (I / hear) him complain about the food.（寫 do）→ **have I heard**｜無對照｜/ but at that restaurant he did nothing else.（寫 have heard）→ **do I hear**｜對照 → do + 原形
+    c. Hardly ___ (the dog / see) the mail carrier when it started barking. → 寫 **had the dog seen ✓✓＝賽跑路二日站住**
+    d. Not until the waiter brought the menu ___ (they / order). → 寫 **did they order ✓✓＝Not until 修復後站住**
+    e. Rarely ___ (the buses / run) on time, but this morning they all did.（寫 have run）→ **do the buses run**｜對照 → do + 原形
+    f. Seldom ___ (my uncle / dress) up — he says comfort comes first.（寫 does＝陷阱再中，同 12-28 #39a）→ **has my uncle dressed**｜原因子句不算對照 → 無錨 → has
+    **診斷＝有標籤補課全會、無標籤混考倒：缺「先掃句尾再選路」的執行動作**（had/did 新修路反而站住）→ 新鷹架：筆先不寫，先答「句尾有沒有平常/就那一次的對照？」有→do/does、沒有→看開頭（Hardly/No sooner→had、Not until→did、其他→have/has）
+    補課（12-29 當天交，新格式＝先答「對照？有/沒有」再寫句；未寫出該行但路線 4/4 全對＝掃句尾已在心裡跑）：a. Never ___ (he / finish) his homework before dinner. → 寫 have he ~~finish~~＝**路 ✓、形狀雙崩**（he→has 主詞一致 + finished p.p.，半對，歸 §08）；b. Rarely ___ (she / wear) dresses, but today she put one on. → 寫 **does she wear ✓✓**；c. Seldom ___ (our cat / climb) onto the table — it hates heights. → 寫 **has our cat climbed ✓✓＝陷阱格過（原因 ≠ 對照，12-28/29 連中兩日後首過）**；d. Hardly ___ (the game / begin) when the power went out. → 寫 **had the game begun ✓✓**（begin-began-begun）＝**判斷層四路全過、當日修復**；殘留僅形狀（has 後 p.p.、主詞 has）歸 §08；12-30 隔日混考驗收
 
 ## 05 片語動詞
 
@@ -414,7 +431,7 @@
 
 5. 假設 were vs 事實 was（11-04 混淆）：The waiter **was** rude（真實過去事實）vs If I **were** you / I wish I **were**（假設 → were 萬用）
    判斷：真的發生過嗎？真的 → was/were；假的、許願 → were
-6. 規則動詞三態（12-22 掃描新臉）：work → **worked** → **worked**（12-22 寫 work, work 兩格全缺 -ed＝printer 格缺 worked 同型再現）；double → doubled → doubled；plan → **planned** → **planned**（12-23 寫 planed：-ed 有加 ✓、雙寫 n 缺——短母音+單子音結尾先雙寫再加 -ed；12-24 默寫 planned ✓ 隔日站住）
+6. 規則動詞三態（12-22 掃描新臉）：work → **worked** → **worked**（12-22 寫 work, work 兩格全缺 -ed＝printer 格缺 worked 同型再現）；double → doubled → doubled；plan → **planned** → **planned**（12-23 寫 planed：-ed 有加 ✓、雙寫 n 缺——短母音+單子音結尾先雙寫再加 -ed；12-24 默寫 planned ✓ 隔日站住）；finish → **finished** → **finished**（12-29 寫 finish 原形＝has 後 p.p. 缺）
    鐵律同不規則表：**did/do/does + 原式｜have/has/had + p.p.**——規則動詞的過去式和 p.p. 都是原式 + -ed，掃表時蓋住右欄默寫
 
 ## 09 寫作診斷新家族
