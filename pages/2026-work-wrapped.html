@@ -117,7 +117,8 @@ radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.6) 100%)}
 
 .facts{display:grid;gap:var(--sp);margin-top:var(--sp);text-align:left}
 .fact{padding:var(--fact-pad);font-size:22px;line-height:33px}
-.card.in .fact{animation:fact-in .45s steps(8,end) both;animation-delay:calc(var(--i) * 300ms)}
+/* backwards, not both: WebKit skips the final frame of a steps() animation that ends last, so a forwards fill kept the 4th fact clipped at 12.5% */
+.card.in .fact{animation:fact-in .45s steps(8,end) backwards;animation-delay:calc(var(--i) * 300ms)}
 @keyframes fact-in{0%{opacity:0;clip-path:inset(0 100% 0 0)}25%{opacity:1;clip-path:inset(0 100% 0 0)}100%{opacity:1;clip-path:inset(0 0 0 0)}}
 .js .card:not(.in) .fact,.js .card:not(.in) .toast{opacity:0}
 
