@@ -178,6 +178,9 @@
     → **had I closed**｜先排時間：closed 先、pushed 後 → 先發生 → had；轉換法：正常句 I had closed the door when... → Hardly had I closed
 13. Hardly ___ (she / open) the door when the phone rang.（12-17 隔日新句 **had she opened ✓**＝單點收掉）
     → **had she opened**｜先排時間：open 先、rang 後 → 先發生 → had
+14. Hardly ___ (she / sit) down when the phone rang.（12-28 寫 did she sit——收掉後斷 11 天回退＝did 回歸；did + 原形形狀對、判斷層錯，當天補課）
+    → **had she sat**｜先排時間：sat 先、rang 後 → 先發生 → had；sit-sat-sat（p.p. = sat）；did 只給 Not until／具體那次過去
+    補課（12-28 當天交 3 格）：a. Hardly ___ (he / get) → 寫 had he ~~get~~（**had ✓ 判斷 3/3 全對＝當天收掉**；get→gotten p.p. 缺歸 §08）；b. had we arrived ✓；c. had I closed ✓；12-29 隔日掃描
 
 ## 04 倒裝
 
@@ -269,6 +272,23 @@
 38. 同框回歸（12-22 隔日新句面 **雙 ✓ ＝判斷層站住、家族收掉**）：
     a. Seldom ___ (my neighbor / complain) about the noise — the walls are thick. → **has my neighbor complained**｜the walls are thick 是解釋、不是對照 → 無錨 → has + p.p.
     b. Rarely ___ (our wifi / go) down, but last night it cut out three times. → **does our wifi go**｜but last night = 平常/例外對照 → does + 原形
+39. 混考 6 格（12-28 晚自加＝0 全、2 半、4 錯＝**四路混流全沖亂，判斷層回退**）：
+    a. Seldom ___ (my dad / cook) — he thinks kitchens are stressful.（寫 does my dad cook：解釋原因誤判成對照＝allergic 同型陷阱）→ **has my dad cooked**｜原因子句不算對照 → 無錨 → has + p.p.
+    b. Never ___ (I / imagine) that this tiny shop would become so famous.（**have I ✓**；imgained 拼字）→ **have I imagined**
+    c. No sooner ___ (I / hang) up the phone than it rang again.（**had I ✓**；自己標 not sure p.p.）→ **had I hung**｜hang-hung-hung
+    d. Not until the lights went out ___ (he / find) his flashlight.（寫 had he found＝Not until 被 had 搶）→ **did he find**｜直到...才＝單一動作那次發生 → did + 原形；had 是賽跑句專利
+    e. Rarely ___ (our team / lose) twice in a row.（寫 does＝無對照格被 do 搶 + 缺 p.p.）→ **has our team lost**｜無對照 → have/has + p.p.
+    f. Rarely ___ (our team / lose) twice in a row, but last month they did.（寫 did our team lost＝對照格被 did 搶 + did 後誤放 lost）→ **do our team lose**｜對照句講「平常」→ do + 原形
+    補課（12-28 當天，一條路一格）：a. Never ___ (she / text) me first — she says waiting builds character. → 寫 **has she texted ✓✓（陷阱格過）**；b. Not until the meeting ended ___ (we / eat) → 寫 had we eaten ✗＝Not until 再被 had 搶（當日二犯）；c. No sooner ___ (the movie / start) → 寫 **had the movie started ✓✓**；d. Rarely ___ (this café / open) on Sundays, but today it did. → 寫 does the cafe ~~opened~~＝**路線 ✓、原形缺**（半對）；二輪（12-28 夜出、12-29 交）＝**Not until vs No sooner 展開講（鬧鐘 vs 賽跑、開頭詞認路）→ 3/3 全對**：a. did I realize ✓、b. had the store closed ✓（同場景 a did/b had 都對＝認路黏住）、c. did the kids come ✓＝Not until 當天修復；12-29 隔日混考掃描驗收
+40. 隔日混考掃描 7 格（12-29，無標籤四路混流＋陷阱＋同框）＝2 全、5 錯：
+    a. Never ___ (my grandma / use) a smartphone.（寫 does＋缺 used）→ **has my grandma used**｜無對照 → have/has + p.p.
+    b. 同框雙對調（＝12-17 #35 同型病復發）：Seldom ___ (I / hear) him complain about the food.（寫 do）→ **have I heard**｜無對照｜/ but at that restaurant he did nothing else.（寫 have heard）→ **do I hear**｜對照 → do + 原形
+    c. Hardly ___ (the dog / see) the mail carrier when it started barking. → 寫 **had the dog seen ✓✓＝賽跑路二日站住**
+    d. Not until the waiter brought the menu ___ (they / order). → 寫 **did they order ✓✓＝Not until 修復後站住**
+    e. Rarely ___ (the buses / run) on time, but this morning they all did.（寫 have run）→ **do the buses run**｜對照 → do + 原形
+    f. Seldom ___ (my uncle / dress) up — he says comfort comes first.（寫 does＝陷阱再中，同 12-28 #39a）→ **has my uncle dressed**｜原因子句不算對照 → 無錨 → has
+    **診斷＝有標籤補課全會、無標籤混考倒：缺「先掃句尾再選路」的執行動作**（had/did 新修路反而站住）→ 新鷹架：筆先不寫，先答「句尾有沒有平常/就那一次的對照？」有→do/does、沒有→看開頭（Hardly/No sooner→had、Not until→did、其他→have/has）
+    補課（12-29 當天交，新格式＝先答「對照？有/沒有」再寫句；未寫出該行但路線 4/4 全對＝掃句尾已在心裡跑）：a. Never ___ (he / finish) his homework before dinner. → 寫 have he ~~finish~~＝**路 ✓、形狀雙崩**（he→has 主詞一致 + finished p.p.，半對，歸 §08）；b. Rarely ___ (she / wear) dresses, but today she put one on. → 寫 **does she wear ✓✓**；c. Seldom ___ (our cat / climb) onto the table — it hates heights. → 寫 **has our cat climbed ✓✓＝陷阱格過（原因 ≠ 對照，12-28/29 連中兩日後首過）**；d. Hardly ___ (the game / begin) when the power went out. → 寫 **had the game begun ✓✓**（begin-began-begun）＝**判斷層四路全過、當日修復**；殘留僅形狀（has 後 p.p.、主詞 has）歸 §08；12-30 隔日混考驗收
 
 ## 05 片語動詞
 
@@ -304,6 +324,16 @@
     → **The concert was put off until December.**｜被動 be + p.p. 框架 ✓；put-put-put 永不加 -ed（三犯）；延期「到」= until
 16. 翻譯：我們把發表會延期到下個月了。（12-22 寫 we put off our new product exhait to next month——**put off 首次產出 ✓**（12-17 postpone 閃過的目標達成）；exhait 拼字 + to→until 殘留）
     → **We have put off the exhibition / launch until next month.**｜put off = 延期（12-08、12-09 putted 四犯後主動產出）；延期「到」= until（to 是 postpone 的）；exhibit 拼字；現在完成 have put off 或過去 put off 皆可（中文「了」）
+17. She ___ the job offer last week because the salary was too low.（12-23 回歸 **turned down ✓**）
+    → **turned down**｜拒絕（offer / proposal）；down = 壓掉
+18. I can't ___ his handwriting — it's too messy.（12-23 回歸 **make out ✓**）
+    → **make out**｜辨認（字跡、噪音中的話）
+19. Every evening she ___ an hour to practice the guitar.（12-23 寫 sit aside）
+    → **sets aside**｜預留；set（擺放）≠ sit（坐）——12-03 後 20 天回退二犯，見 §08 set；習慣 → -s
+20. 翻譯：面試被延期到下週了。（12-23 寫 The interview puted off until next week——until ✓、缺 was）
+    → **The interview was put off until next week.**｜被動 be + p.p.（was broken 12-23 ✓ 表示框架會）；put-put-put 永不加 -ed（puted 五犯）；延期「到」= until（to 殘留收掉）
+21. 翻譯：足球賽被延期到星期日了。（12-24 寫 The scooct match was put off until Sunday——**文法全 ✓＝五犯破關**；scooct 拼字）
+    → **The soccer match was put off until Sunday.**｜was + put 原形 + until 全對；soccer 拼字歸 §09 #8
 
 ## 06 雜項
 
@@ -354,6 +384,13 @@
     → **has gone**｜主詞 = rent（in this area 只是修飾，真主詞在最前面）→ 單數 has；go-went-**gone**；since + 過去點 → 現在完成
 17. The number of tourists here ___ (double) since the new train line opened.（12-22 寫 have doubled）
     → **has doubled**｜真主詞 = The number（單數）；of tourists 只是修飾——修飾是複數名詞也不跟著變；since + 過去點 → 現在完成；double-doubled（規則 + d）
+18. 翻譯：自從新的自行車道開通，騎自行車的人數增加了。（12-24 中翻英寫 The number of bike riders has increased since... **✓＝修飾蓋主詞臉首過**）
+    → **The number of cyclists has increased since the new bike path opened.**｜真主詞 = The number（單數）→ has；since + 過去點 → 現在完成；increase 規則 +d；自行車道 = bike path/lane
+19. 同框 historic / historical（12-24 雙 ✓＝12-02 翻轉犯後隔 22 天站住，收掉進過關家族；保留掃描）：
+    a. It was a ___ decision that changed the whole country. → **historic**｜有歷史意義的（decision/moment）
+    b. The book is based on ___ events from the 19th century. → **historical**｜有關歷史的（events/documents）
+20. 翻譯：自從捷運新線通車，乘客的人數成長了很多。（12-28 寫 The number of passagers has increased a lot since the new line of MRT opened.——**has ✓ 二連（斷 3 天站住）**；passagers 拼字）
+    → **The number of passengers has grown a lot since the new MRT line opened.**｜真主詞 = The number（單數）→ has；since + 過去點 → 現在完成；grow-grew-grown；passengers 雙 s、有 n
 
 ## 08 動詞形狀與三態
 
@@ -382,18 +419,19 @@
    | sit | sat | ★sat | 11-12 p.p. 誤用原形 sit |
    | meet | met | met | 11-13 自創 meeted |
    | drink | drank | ★drunk | 11-13 drank 當 p.p. |
+   | get | got | ★gotten | 美式 gotten／英式 got；12-28 had he get（had ✓、p.p. 缺） |
    | pay | paid | ★paid | 11-13 拼 paied；11-27 paid ✓ |
    | tell | told | told | 11-13、11-20 had 後誤用原形 tell |
    | raise | raised | raised | 規則動詞；11-16 raisen、12-02 raisen、12-07 rasied、12-09 rasie（第四自創形）、12-17 raisend（第五自創形） |
-   | set | set | set | set-set-set；12-03 誤用 sit aside（set/sit 混） |
+   | set | set | set | set-set-set 永不加 -ed；12-03 sit aside、12-23 再犯、12-28 setted 自創 -ed |
    | come | came | ★come | p.p. 與原形同形；11-16 had came |
-   | wear | wore | ★worn | 11-18 自創 worned |
+   | wear | wore | ★worn | 11-18 自創 worned；12-24 has been wear（p.p. 位置放原形）；12-28 默寫 wear 當 p.p. 二犯 |
    | hear | heard | heard | 過去式 = p.p. 同形；11-27 三態考過 ✓ |
    | ride | rode | ★ridden | 11-23 p.p. 誤用原形 ride；11-27 ridden ✓ |
 
 5. 假設 were vs 事實 was（11-04 混淆）：The waiter **was** rude（真實過去事實）vs If I **were** you / I wish I **were**（假設 → were 萬用）
    判斷：真的發生過嗎？真的 → was/were；假的、許願 → were
-6. 規則動詞三態（12-22 掃描新臉）：work → **worked** → **worked**（12-22 寫 work, work 兩格全缺 -ed＝printer 格缺 worked 同型再現）；double → doubled → doubled
+6. 規則動詞三態（12-22 掃描新臉）：work → **worked** → **worked**（12-22 寫 work, work 兩格全缺 -ed＝printer 格缺 worked 同型再現）；double → doubled → doubled；plan → **planned** → **planned**（12-23 寫 planed：-ed 有加 ✓、雙寫 n 缺——短母音+單子音結尾先雙寫再加 -ed；12-24 默寫 planned ✓ 隔日站住）；finish → **finished** → **finished**（12-29 寫 finish 原形＝has 後 p.p. 缺）
    鐵律同不規則表：**did/do/does + 原式｜have/has/had + p.p.**——規則動詞的過去式和 p.p. 都是原式 + -ed，掃表時蓋住右欄默寫
 
 ## 09 寫作診斷新家族
@@ -414,7 +452,7 @@
    → **for**｜for + 期間；since + 起點
 7. 改錯：This new policy is consider of the diverting attention of public.
    → **is seen as an attempt to divert public attention**｜被動 = be + p.p.；divert attention from（C1 題，照天花板）
-8. 拼字清單：rainy、tomorrow、picnic、ambitious、perspective、colleague（≠ college；11-27 二犯，12-08 ✓ 過）、pandemic、economic（≠ economical）、compensation、receive、newspapers、every、convenience（三犯，12-09 ✓ 過）、community（三犯，12-09 ✓ 過）、shops（12-09 寫 shopes）、restaurant（resturant）、elevator（elevactor）、usually（usullay）、morning（moring）、developer（12-16 寫 devevloper）、opinion（opionion）、exhibit（12-22 寫 exhait）
+8. 拼字清單：rainy、tomorrow、picnic、ambitious、perspective、colleague（≠ college；11-27 二犯，12-08 ✓ 過）、pandemic、economic（≠ economical）、compensation、receive、newspapers、every、convenience（三犯，12-09 ✓ 過）、community（三犯，12-09 ✓ 過）、shops（12-09 寫 shopes）、restaurant（resturant）、elevator（elevactor）、usually（usullay）、morning（moring）、developer（12-16 寫 devevloper）、opinion（opionion）、exhibit（12-22 寫 exhait）、employees（12-23 寫 empolyees，y-o-ee 順序）、soccer（12-24 寫 scooct）、passengers（12-28 寫 passagers，雙 s 有 n）、shoes（12-28 寫 shooes）
 9. 改錯：It was very awesome for me. Because we usually grab lunch from convenention store.（11-27 日記）
    → **It was awesome, because we usually grab lunch from convenience stores.**｜Because 不單獨成句（fragment 併回前句）；awesome 本身極端、不加 very；常態習慣 → 複數
 10. 改錯：Afternoon, I bought some egg white.（11-27 日記）
@@ -434,7 +472,7 @@
 17. 翻譯：我們大樓的電梯常常壞。（12-09 寫 broke in our building）
     → **The elevator in our building often breaks down.**｜習慣現在 + 單數主詞 → breaks；壞掉 = break down（down 必帶）
 18. 翻譯：我妹妹每天洗碗。（12-16 寫 wash the dishes everyday）
-    → **My sister washes the dishes every day.**｜單數主詞 → washes（寫完圈主詞找 -s）；every day 兩字 = 每天（everyday 連字 = 日常的，形容詞）
+    → **My sister washes the dishes every day.**｜單數主詞 → washes（寫完圈主詞找 -s）；every day 兩字 = 每天（everyday 連字 = 日常的，形容詞）；12-23 二犯
 19. 改錯：They got ideas from other team. It is kind of nightmare.（12-16 日記雙犯）
     → **from other teams / another team**｜光溜單數必帶複數或限定詞（四犯+，自由寫作最頑固）
     → **kind of a nightmare**｜kind of + a + 單數可數；未來語境 is → will be
@@ -442,3 +480,13 @@
     → **My older sister checks all the classrooms every morning.**｜單數主詞 -s 已黏 ✓（隔日守住）；check 結尾是 ck → checks（不加 e）；「所有的教室」特定全部 → all **the** classrooms；every morning 兩字 ✓
 21. 翻譯：那個團隊的意見很有幫助。（12-17 寫 That opinion of the team was helpful）
     → **The team's opinion is very helpful.**｜「團隊的」= team's 所有格（that opinion of the team 會讀成「關於那個團隊的意見」）；中文無過去訊號 → is（寫 was = 時態滑）；opinion 拼字 ✓ 二過
+22. 翻譯：我爸爸每天遛狗。（12-23 寫 My father woke the dog everyday）
+    → **My father walks the dog every day.**｜每天 = 習慣現在 → walks；walk（遛）≠ wake（醒，woke 是 wake 的過去式）；every day 兩字（二犯）
+23. 翻譯：那是一間賣二手書的書店。（12-23 寫 That is book store which sell second-hand books）
+    → **That is a bookstore that sells second-hand books.**｜光溜單數要 a（複數+限定詞家族）；which/that 自己是主詞 → 動詞 -s（12-08 同型二犯）；二手書複數 books ✓
+24. 翻譯：住在我樓上的鄰居每天彈鋼琴。（12-24 寫 The neighbor who lives on my floor play piano every day）
+    → **The neighbor who lives upstairs plays the piano every day.**｜一個主詞吃兩個動詞，每個都圈一次：who lives ✓ plays ✗（主句動詞 play 吃的主詞 = the neighbor）；樓上 = upstairs（on my floor = 同一層）；樂器要 the：play **the** piano
+25. 翻譯：我在派對上認識了幾個新朋友。（12-28 寫 I have make fews friends on the party）
+    → **I made a few new friends at the party.**｜過去聚會發生 → made（have make＝助動詞後形狀回退，has 後只接 p.p.）；幾個 = a few / some（few 不加 s，fews 自創）；**at** the party；friends 複數 ✓
+26. 翻譯：這雙舊鞋已經被穿了兩年了。（12-28 寫 This old shooes have wore for two years）
+    → **These old shoes have been worn for two years.**｜複數 → These；被動 = have **been** + p.p.（been 必在、worn 當 p.p.）；shoes 拼字；worn 二犯（12-24 默寫也缺）
