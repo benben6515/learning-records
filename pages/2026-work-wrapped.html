@@ -173,12 +173,17 @@ radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.6) 100%)}
 /* height tiers: keep every card inside the viewport without inner scroll */
 @media (max-height:879px){
 :root{--chart-h:110px;--chart-title-gap:11px;--pad-bottom:33px}
+.timeline{margin-top:11px;row-gap:11px}
 }
 @media (max-height:779px){
 :root{--sp:11px;--sp-lg:22px;--pad-top:11px;--pad-bottom:11px;--fact-pad:0 11px;--toast-pad:0 11px;--stat-pad:0 11px;--chart-h:88px;--chart-title-gap:0px;--lab-gap:0px}
 .stage{margin-bottom:0}
 .timeline{margin-top:0}
 .cell:not(.peak) .val{display:none}
+}
+/* short desktop: tighter timeline leading so STAGE 11 fits; phones keep 33px because their list scrolls */
+@media (min-width:1000px) and (max-height:779px){
+#timeline-card .event p{line-height:22px}
 }
 @media (prefers-reduced-motion: reduce){
 *,*::before,*::after{animation:none!important;transition:none!important}
@@ -209,9 +214,9 @@ radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.6) 100%)}
 <div class="card-body"><div class="card-inner">
 <p class="stage">STAGE 0</p>
 <h2 class="heading">YEAR ONE</h2>
-<p class="huge"><span class="num" data-count="351">351</span><span class="unit">天</span></p>
-<p class="text">入職 01/02 到 12/18，共 <span class="nowrap"><span class="num" data-count="351">351</span> 天。</span></p>
-<p class="sub">DAY 1 → DAY 351</p>
+<p class="huge"><span class="num" data-count="364">364</span><span class="unit">天</span></p>
+<p class="text">入職 01/02 到 12/31，共 <span class="nowrap"><span class="num" data-count="364">364</span> 天。</span></p>
+<p class="sub">DAY 1 → DAY 364</p>
 </div></div>
 </section>
 
@@ -219,11 +224,11 @@ radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.6) 100%)}
 <div class="card-body"><div class="card-inner">
 <p class="stage">STAGE 1</p>
 <h2 class="heading">全年總覽</h2>
-<p class="huge"><span class="num" id="total" data-count="2184">2,184</span><span class="unit">個 commit</span></p>
+<p class="huge"><span class="num" id="total" data-count="2398">2,398</span><span class="unit">個 commit</span></p>
 <ul class="stats">
-<li class="frame stat"><b class="num" data-count="206">206</b><span>活躍天數</span></li>
+<li class="frame stat"><b class="num" data-count="214">214</b><span>活躍天數</span></li>
 <li class="frame stat"><b class="num" data-count="4">4</b><span>個 repo</span></li>
-<li class="frame stat"><b class="num" data-count="214">214</b><span>個 PR</span></li>
+<li class="frame stat"><b class="num" data-count="222">222</b><span>個 PR</span></li>
 <li class="frame stat"><b class="num" data-count="31">31</b><span>個 tag</span></li>
 </ul>
 </div></div>
@@ -234,10 +239,10 @@ radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.6) 100%)}
 <p class="stage">STAGE 2</p>
 <h2 class="heading">專案佔比</h2>
 <ul class="bars" id="share">
-<li style="--c:#7aa2f7"><div class="bar-row"><code>dashboard_frontend</code><span><b class="num" data-count="1732">1,732</b> <span class="dim">commits</span><b class="pct">79.3%</b></span></div><div class="track"><i class="bar" style="--v:79.3%"></i></div></li>
-<li style="--c:#bb9af7"><div class="bar-row"><code>super-controller</code><span><b class="num" data-count="253">253</b> <span class="dim">commits</span><b class="pct">11.6%</b></span></div><div class="track"><i class="bar" style="--v:11.6%"></i></div></li>
-<li style="--c:#9ece6a"><div class="bar-row"><code>main_frontend</code><span><b class="num" data-count="158">158</b> <span class="dim">commits</span><b class="pct">7.2%</b></span></div><div class="track"><i class="bar" style="--v:7.2%"></i></div></li>
-<li style="--c:#e0af68"><div class="bar-row"><code>wiki</code><span><b class="num" data-count="41">41</b> <span class="dim">commits</span><b class="pct">1.9%</b></span></div><div class="track"><i class="bar" style="--v:1.9%"></i></div></li>
+<li style="--c:#7aa2f7"><div class="bar-row"><code>dashboard_frontend</code><span><b class="num" data-count="1859">1,859</b> <span class="dim">commits</span><b class="pct">77.5%</b></span></div><div class="track"><i class="bar" style="--v:77.5%"></i></div></li>
+<li style="--c:#bb9af7"><div class="bar-row"><code>super-controller</code><span><b class="num" data-count="253">253</b> <span class="dim">commits</span><b class="pct">10.6%</b></span></div><div class="track"><i class="bar" style="--v:10.6%"></i></div></li>
+<li style="--c:#9ece6a"><div class="bar-row"><code>main_frontend</code><span><b class="num" data-count="245">245</b> <span class="dim">commits</span><b class="pct">10.2%</b></span></div><div class="track"><i class="bar" style="--v:10.2%"></i></div></li>
+<li style="--c:#e0af68"><div class="bar-row"><code>wiki</code><span><b class="num" data-count="41">41</b> <span class="dim">commits</span><b class="pct">1.7%</b></span></div><div class="track"><i class="bar" style="--v:1.7%"></i></div></li>
 </ul>
 </div></div>
 </section>
@@ -248,9 +253,9 @@ radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.6) 100%)}
 <h2 class="heading code">dashboard_frontend</h2>
 <p class="text">射出成型機台的戰情 dashboard。機台狀態、參數、歷史、notebook、除錯。</p>
 <ul class="stats">
-<li class="frame stat"><b class="num" data-count="1732">1,732</b><span>commits</span></li>
-<li class="frame stat"><b class="num" data-count="203">203</b><span>活躍天數</span></li>
-<li class="frame stat"><b class="num" data-count="166">166</b><span>個 PR</span></li>
+<li class="frame stat"><b class="num" data-count="1859">1,859</b><span>commits</span></li>
+<li class="frame stat"><b class="num" data-count="211">211</b><span>活躍天數</span></li>
+<li class="frame stat"><b class="num" data-count="172">172</b><span>個 PR</span></li>
 <li class="frame stat"><b>01/07</b><span>第一個 commit</span></li>
 </ul>
 </div></div>
@@ -262,10 +267,10 @@ radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.6) 100%)}
 <h2 class="heading"><code>dashboard_frontend</code> 最常改的區域</h2>
 <p class="sub">單位：觸及該區域的 commits</p>
 <ul class="bars" id="areas">
-<li><div class="bar-row"><code>notebook</code><b class="num" data-count="266">266</b></div><div class="track"><i class="bar" style="--v:100%"></i></div></li>
-<li><div class="bar-row"><code>stroubleshooting</code><b class="num" data-count="229">229</b></div><div class="track"><i class="bar" style="--v:86.1%"></i></div></li>
-<li><div class="bar-row"><code>history</code><b class="num" data-count="227">227</b></div><div class="track"><i class="bar" style="--v:85.3%"></i></div></li>
-<li><div class="bar-row"><code>machineStatus</code><b class="num" data-count="218">218</b></div><div class="track"><i class="bar" style="--v:82%"></i></div></li>
+<li><div class="bar-row"><code>notebook</code><b class="num" data-count="279">279</b></div><div class="track"><i class="bar" style="--v:100%"></i></div></li>
+<li><div class="bar-row"><code>stroubleshooting</code><b class="num" data-count="242">242</b></div><div class="track"><i class="bar" style="--v:86.7%"></i></div></li>
+<li><div class="bar-row"><code>history</code><b class="num" data-count="242">242</b></div><div class="track"><i class="bar" style="--v:86.7%"></i></div></li>
+<li><div class="bar-row"><code>machineStatus</code><b class="num" data-count="234">234</b></div><div class="track"><i class="bar" style="--v:83.9%"></i></div></li>
 </ul>
 </div></div>
 </section>
@@ -288,11 +293,11 @@ radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.6) 100%)}
 <div class="card-body"><div class="card-inner">
 <p class="stage">STAGE 5</p>
 <h2 class="heading code">main_frontend</h2>
-<p class="text">公司官網前端。官網加會員與購買流程，繁中／簡中／EN 三語。</p>
+<p class="text">公司官網前端。官網加會員與購買流程，繁中／簡中／日文／EN 四語。</p>
 <ul class="stats">
-<li class="frame stat"><b class="num" data-count="158">158</b><span>commits</span></li>
-<li class="frame stat"><b class="num" data-count="48">48</b><span>活躍天數</span></li>
-<li class="frame stat"><b class="num" data-count="45">45</b><span>個 PR</span></li>
+<li class="frame stat"><b class="num" data-count="245">245</b><span>commits</span></li>
+<li class="frame stat"><b class="num" data-count="56">56</b><span>活躍天數</span></li>
+<li class="frame stat"><b class="num" data-count="47">47</b><span>個 PR</span></li>
 <li class="frame stat"><b>02/26</b><span>第一個 commit</span></li>
 </ul>
 </div></div>
@@ -319,39 +324,39 @@ radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.6) 100%)}
 <div class="charts">
 <div class="chart" id="months">
 <h3 class="chart-title">月份</h3>
-<div class="cols" role="img" aria-label="每月 commit 數，最高是 7 月 393 個">
-<div class="cell" style="--v:17.8%"><i class="col" data-count="70"></i><b class="val">70</b></div>
-<div class="cell" style="--v:6.1%"><i class="col" data-count="24"></i><b class="val">24</b></div>
-<div class="cell" style="--v:44.3%"><i class="col" data-count="174"></i><b class="val">174</b></div>
-<div class="cell" style="--v:24.2%"><i class="col" data-count="95"></i><b class="val">95</b></div>
-<div class="cell" style="--v:31.6%"><i class="col" data-count="124"></i><b class="val">124</b></div>
-<div class="cell" style="--v:67.2%"><i class="col" data-count="264"></i><b class="val">264</b></div>
-<div class="cell peak" style="--v:100%"><i class="col" data-count="393"></i><b class="val">7 月 <span class="num" data-count="393">393</span></b></div>
-<div class="cell" style="--v:47.1%"><i class="col" data-count="185"></i><b class="val">185</b></div>
-<div class="cell" style="--v:41.5%"><i class="col" data-count="163"></i><b class="val">163</b></div>
-<div class="cell" style="--v:53.4%"><i class="col" data-count="210"></i><b class="val">210</b></div>
-<div class="cell" style="--v:68.2%"><i class="col" data-count="268"></i><b class="val">268</b></div>
-<div class="cell" style="--v:54.5%"><i class="col" data-count="214"></i><b class="val">214</b></div>
+<div class="cols" role="img" aria-label="每月 commit 數，最高是 12 月 428 個">
+<div class="cell" style="--v:16.4%"><i class="col" data-count="70"></i><b class="val">70</b></div>
+<div class="cell" style="--v:5.6%"><i class="col" data-count="24"></i><b class="val">24</b></div>
+<div class="cell" style="--v:40.7%"><i class="col" data-count="174"></i><b class="val">174</b></div>
+<div class="cell" style="--v:22.2%"><i class="col" data-count="95"></i><b class="val">95</b></div>
+<div class="cell" style="--v:29%"><i class="col" data-count="124"></i><b class="val">124</b></div>
+<div class="cell" style="--v:61.7%"><i class="col" data-count="264"></i><b class="val">264</b></div>
+<div class="cell" style="--v:91.8%"><i class="col" data-count="393"></i><b class="val">393</b></div>
+<div class="cell" style="--v:43.2%"><i class="col" data-count="185"></i><b class="val">185</b></div>
+<div class="cell" style="--v:38.1%"><i class="col" data-count="163"></i><b class="val">163</b></div>
+<div class="cell" style="--v:49.1%"><i class="col" data-count="210"></i><b class="val">210</b></div>
+<div class="cell" style="--v:62.6%"><i class="col" data-count="268"></i><b class="val">268</b></div>
+<div class="cell peak" style="--v:100%"><i class="col" data-count="428"></i><b class="val">12 月 <span class="num" data-count="428">428</span></b></div>
 </div>
 <div class="labs" aria-hidden="true"><span>1月</span><span>2月</span><span>3月</span><span>4月</span><span>5月</span><span>6月</span><span>7月</span><span>8月</span><span>9月</span><span>10月</span><span>11月</span><span>12月</span></div>
 </div>
 <div class="chart" id="weekdays">
 <h3 class="chart-title">星期</h3>
-<div class="cols" role="img" aria-label="各星期 commit 數，最高是週三 522 個，週日 0 個">
-<div class="cell" style="--v:77.2%"><i class="col" data-count="403"></i><b class="val">403</b></div>
-<div class="cell" style="--v:93.1%"><i class="col" data-count="486"></i><b class="val">486</b></div>
-<div class="cell peak" style="--v:100%"><i class="col" data-count="522"></i><b class="val">週三 <span class="num" data-count="522">522</span></b></div>
-<div class="cell" style="--v:81.2%"><i class="col" data-count="424"></i><b class="val">424</b></div>
-<div class="cell" style="--v:65.5%"><i class="col" data-count="342"></i><b class="val">342</b></div>
-<div class="cell" style="--v:1.3%"><i class="col" data-count="7"></i><b class="val">7</b></div>
+<div class="cols" role="img" aria-label="各星期 commit 數，最高是週二 579 個，週日 0 個">
+<div class="cell" style="--v:76.7%"><i class="col" data-count="444"></i><b class="val">444</b></div>
+<div class="cell peak" style="--v:100%"><i class="col" data-count="579"></i><b class="val">週二 <span class="num" data-count="579">579</span></b></div>
+<div class="cell" style="--v:98.8%"><i class="col" data-count="572"></i><b class="val">572</b></div>
+<div class="cell" style="--v:78.4%"><i class="col" data-count="454"></i><b class="val">454</b></div>
+<div class="cell" style="--v:59.1%"><i class="col" data-count="342"></i><b class="val">342</b></div>
+<div class="cell" style="--v:1.2%"><i class="col" data-count="7"></i><b class="val">7</b></div>
 <div class="cell" style="--v:0%"><i class="col" data-count="0"></i><b class="val">0</b></div>
 </div>
 <div class="labs" aria-hidden="true"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span></div>
 </div>
 <div class="chart" id="hours">
 <h3 class="chart-title">時段</h3>
-<div class="cols" role="img" aria-label="各時段 commit 數，最高是 17 時 300 個">
-<div class="cell" style="--v:1%"><i class="col" data-count="3"></i></div>
+<div class="cols" role="img" aria-label="各時段 commit 數，最高是 11 時 328 個">
+<div class="cell" style="--v:0.9%"><i class="col" data-count="3"></i></div>
 <div class="cell" style="--v:0%"><i class="col" data-count="0"></i></div>
 <div class="cell" style="--v:0%"><i class="col" data-count="0"></i></div>
 <div class="cell" style="--v:0%"><i class="col" data-count="0"></i></div>
@@ -360,19 +365,19 @@ radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.6) 100%)}
 <div class="cell" style="--v:0%"><i class="col" data-count="0"></i></div>
 <div class="cell" style="--v:0%"><i class="col" data-count="0"></i></div>
 <div class="cell" style="--v:0%"><i class="col" data-count="0"></i></div>
-<div class="cell" style="--v:15.3%"><i class="col" data-count="46"></i></div>
-<div class="cell" style="--v:77.3%"><i class="col" data-count="232"></i></div>
-<div class="cell" style="--v:98.7%"><i class="col" data-count="296"></i></div>
-<div class="cell" style="--v:26%"><i class="col" data-count="78"></i></div>
-<div class="cell" style="--v:90.3%"><i class="col" data-count="271"></i></div>
-<div class="cell" style="--v:93.7%"><i class="col" data-count="281"></i></div>
-<div class="cell" style="--v:92.3%"><i class="col" data-count="277"></i></div>
-<div class="cell" style="--v:94.3%"><i class="col" data-count="283"></i></div>
-<div class="cell peak" style="--v:100%"><i class="col" data-count="300"></i><b class="val">17 時 <span class="num" data-count="300">300</span></b></div>
-<div class="cell" style="--v:30.3%"><i class="col" data-count="91"></i></div>
-<div class="cell" style="--v:5%"><i class="col" data-count="15"></i></div>
-<div class="cell" style="--v:1%"><i class="col" data-count="3"></i></div>
-<div class="cell" style="--v:2.3%"><i class="col" data-count="7"></i></div>
+<div class="cell" style="--v:16.5%"><i class="col" data-count="54"></i></div>
+<div class="cell" style="--v:84.5%"><i class="col" data-count="277"></i></div>
+<div class="cell peak" style="--v:100%"><i class="col" data-count="328"></i><b class="val">11 時 <span class="num" data-count="328">328</span></b></div>
+<div class="cell" style="--v:33.8%"><i class="col" data-count="111"></i></div>
+<div class="cell" style="--v:88.7%"><i class="col" data-count="291"></i></div>
+<div class="cell" style="--v:89%"><i class="col" data-count="292"></i></div>
+<div class="cell" style="--v:91.8%"><i class="col" data-count="301"></i></div>
+<div class="cell" style="--v:93.6%"><i class="col" data-count="307"></i></div>
+<div class="cell" style="--v:96%"><i class="col" data-count="315"></i></div>
+<div class="cell" style="--v:28%"><i class="col" data-count="92"></i></div>
+<div class="cell" style="--v:4.9%"><i class="col" data-count="16"></i></div>
+<div class="cell" style="--v:0.9%"><i class="col" data-count="3"></i></div>
+<div class="cell" style="--v:2.1%"><i class="col" data-count="7"></i></div>
 <div class="cell" style="--v:0.3%"><i class="col" data-count="1"></i></div>
 <div class="cell" style="--v:0%"><i class="col" data-count="0"></i></div>
 </div>
@@ -387,10 +392,10 @@ radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.6) 100%)}
 <p class="stage">STAGE 8</p>
 <h2 class="heading">趣味卡</h2>
 <ul class="facts">
-<li class="frame fact" style="--i:0">19:00 後只有 26 個 commit，23:00 是 0，週日也是 0。準時下班型。</li>
-<li class="frame fact" style="--i:1">週三最猛，522 個 commit。7 月是高峰，393 個。</li>
-<li class="frame fact" style="--i:2">最忙的一天是 07/15，39 個 commit。</li>
-<li class="frame fact" style="--i:3"><code>fix</code> 開頭的 commit 有 727 個，約佔 1/3。</li>
+<li class="frame fact" style="--i:0">19:00 後只有 27 個 commit，23:00 是 0，週日也是 0。準時下班型。</li>
+<li class="frame fact" style="--i:1">週二最猛，579 個 commit。12 月是高峰，428 個。</li>
+<li class="frame fact" style="--i:2">最忙的一天是 12/22，56 個 commit。</li>
+<li class="frame fact" style="--i:3"><code>fix</code> 開頭的 commit 有 798 個，約佔 1/3。</li>
 </ul>
 </div></div>
 </section>
@@ -399,8 +404,8 @@ radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.6) 100%)}
 <div class="card-body"><div class="card-inner">
 <p class="stage">STAGE 9</p>
 <h2 class="heading">今年刪的行數比寫的多</h2>
-<p class="loc"><span class="add">+<span class="num" data-count="87.1">87.1</span> 萬</span><span class="slash">/</span><span class="del">−<span class="num" data-count="100.9">100.9</span> 萬</span></p>
-<p class="net">淨 −<span class="num" data-count="13.8">13.8</span> 萬行</p>
+<p class="loc"><span class="add">+<span class="num" data-count="92.3">92.3</span> 萬</span><span class="slash">/</span><span class="del">−<span class="num" data-count="107.3">107.3</span> 萬</span></p>
+<p class="net">淨 −<span class="num" data-count="15.0">15.0</span> 萬行</p>
 <p><span class="tag">含格式化 commit</span></p>
 </div></div>
 </section>
@@ -414,10 +419,10 @@ radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.6) 100%)}
 <li class="frame toast"><b>第 2,000 個 commit</b><span>2026-12-01</span></li>
 <li class="frame toast"><b>最長連續 commit</b><span>5 天</span></li>
 <li class="frame toast"><b>週一到週五天天有 commit</b><span>27 週</span></li>
-<li class="frame toast"><b>單日最多</b><span>07/15，39 個</span></li>
-<li class="frame toast"><b>單月高峰</b><span>7 月，393 個</span></li>
+<li class="frame toast"><b>單日最多</b><span>12/22，56 個</span></li>
+<li class="frame toast"><b>單月高峰</b><span>12 月，428 個</span></li>
 <li class="frame toast"><b>tag</b><span>31 個</span></li>
-<li class="frame toast"><b>PR</b><span>214 個</span></li>
+<li class="frame toast"><b>PR</b><span>222 個</span></li>
 <li class="frame toast"><b>從零建立的 repo</b><span>2 個</span></li>
 </ul>
 </div></div>
@@ -434,8 +439,8 @@ radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.6) 100%)}
 <li class="event"><b>06 月・大遷徙</b><p><code>dashboard_frontend</code> 從 Vue 2 升到 Vue 3、Webpack 5 換成 Vite、拔掉 jQuery。自適應成型功能整個重寫。</p></li>
 <li class="event"><b>07–10 月・架構大掃除</b><p>Vuex 換成 Pinia 並刪除 Vuex，Bootstrap 換成 UnoCSS（ADR 0013）。</p></li>
 <li class="event"><b>08–09 月・多射（multi-shot）全套</b><p>專案建立與編輯、歷史、notebook 逐射編輯、ParamTransfer 機台轉移。</p></li>
-<li class="event"><b>全年・部署與 PR</b><p><code>dashboard_frontend</code> 的 CHANGELOG 記了 6 次部署，其中 3 次上正式站，166 個 PR。四個 repo 合計 214 個 PR。</p></li>
-<li class="event"><b>官網 main_frontend</b><p>定價頁、robo waiting list、HubSpot 表單。上架 2026 年兩座獎項與多篇媒體報導，12 月把首頁拆成獨立元件。</p></li>
+<li class="event"><b>全年・部署與 PR</b><p><code>dashboard_frontend</code> 的 CHANGELOG 記了 6 次部署，其中 3 次上正式站，172 個 PR。四個 repo 合計 222 個 PR。</p></li>
+<li class="event"><b>官網 <code>main_frontend</code></b><p>定價頁、robo waiting list、HubSpot 表單，上架 2026 年兩座獎項與多篇媒體報導。12 月啟動 v6 改版：新首頁與 3D stage、新導覽列、可搜尋的 FAQ、日文與四語切換，並移除 Bootstrap。</p></li>
 </ol>
 </div></div>
 </section>
@@ -445,10 +450,10 @@ radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.6) 100%)}
 <div class="card-body"><div class="card-inner">
 <p class="stage">FINAL</p>
 <h2 class="heading">YEAR 1 CLEAR</h2>
-<p class="text"><span class="num" data-count="2184">2,184</span> 個 commit、<span class="num" data-count="4">4</span> 個專案、<span class="num" data-count="2">2</span> 個從零建立。</p>
+<p class="text"><span class="num" data-count="2398">2,398</span> 個 commit、<span class="num" data-count="4">4</span> 個專案、<span class="num" data-count="2">2</span> 個從零建立。</p>
 <p class="final-line">2027，繼續。</p>
 <p class="btn-row"><button class="frame btn" id="replay" type="button">再玩一次</button></p>
-<p class="foot">統計至 2026-12-18。資料來源：4 個 repo 的 git 歷史。</p>
+<p class="foot">統計至 2026-12-31。資料來源：4 個 repo 的 git 歷史。</p>
 </div></div>
 </section>
 
@@ -554,11 +559,16 @@ mainLayer.innerHTML = fullHtml;
 }, Math.max(24, 800 / fullText.length));
 }
 
+// Renders with as many decimals as data-count carries, so 15.0 keeps its trailing zero.
+function formatCount(value, count) {
+const digits = (count.split('.')[1] || '').length;
+return value.toLocaleString('en-US', { minimumFractionDigits: digits, maximumFractionDigits: digits });
+}
+
 function countUp(readout) {
 cancelAnimationFrame(readout.countFrame);
 const target = Number(readout.dataset.count);
-const digits = (readout.dataset.count.split('.')[1] || '').length;
-const format = (value) => value.toLocaleString('en-US', { minimumFractionDigits: digits, maximumFractionDigits: digits });
+const format = (value) => formatCount(value, readout.dataset.count);
 const startedAt = performance.now();
 readout.textContent = format(0);
 const frame = (now) => {
@@ -677,7 +687,7 @@ console.assert(sum(document.getElementById('share'), '.num') === total, 'repo co
 console.assert(sum(document.getElementById('months'), '.col') === total, 'months do not add up to the total');
 console.assert(sum(document.getElementById('weekdays'), '.col') === total, 'weekdays do not add up to the total');
 console.assert(sum(document.getElementById('hours'), '.col') === total, 'hours do not add up to the total');
-const renderedAsWritten = [...story.querySelectorAll('.num[data-count]')].every((readout) => readout.textContent === Number(readout.dataset.count).toLocaleString('en-US', { maximumFractionDigits: 1 }));
+const renderedAsWritten = [...story.querySelectorAll('.num[data-count]')].every((readout) => readout.textContent === formatCount(Number(readout.dataset.count), readout.dataset.count));
 console.assert(renderedAsWritten, 'a rendered number differs from its data-count');
 
 updateOverflowHints();
